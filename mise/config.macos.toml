@@ -1,5 +1,8 @@
 # 読む環境: macOS。MISE_ENV=macos。brew packages、launchd、macOS 専用 dotfiles
 
+[tools]
+cloudflared = "latest"
+
 # Bootstrap / Dotfiles — macOS 専用分（OS 非依存分は config.toml）
 
 [bootstrap.packages]
