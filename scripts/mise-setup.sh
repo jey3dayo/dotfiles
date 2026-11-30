@@ -12,7 +12,7 @@ python_path="$(mise where python)/bin/python3"
 
 echo ""
 echo "🐍 Verifying pynvim..."
-"$python_path" -c "import pynvim; print('✓ pynvim:', pynvim.__version__)" || echo "⚠️  pynvim not found"
+"$python_path" -c "import pynvim; print('✓ pynvim:', pynvim.__version__)"
 
 echo ""
 echo "✅ Setup complete. Run 'mise tasks' to see available tasks."
