@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { execSync, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -9,26 +9,25 @@ import { repoFile } from "./repo-file.ts";
 
 const scriptPath = repoFile("scripts", "replace-bold-headings.ts");
 
-const runScript = (target: string) => execSync(`tsx "${scriptPath}" "${target}"`, { encoding: "utf8", stdio: "pipe" });
+const runScript = (target: string) => execFileSync("tsx", [scriptPath, target], { encoding: "utf8", stdio: "pipe" });
 
-// ============================================================
-// Bold heading conversion
-// ============================================================
 describe("replace-bold-headings: conversion rules", () => {
+  let tmpRoot: string;
   let tmpFile: string;
 
   const check = (input: string, expected: string) => {
     fs.writeFileSync(tmpFile, `${input}\n`, "utf8");
     runScript(tmpFile);
-    expect(fs.readFileSync(tmpFile, "utf8").trimEnd()).toBe(expected);
+    expect(fs.readFileSync(tmpFile, "utf8")).toBe(`${expected}\n`);
   };
 
   beforeEach(() => {
-    tmpFile = path.join(os.tmpdir(), `rbh-test-${Date.now()}.md`);
+    tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rbh-test-"));
+    tmpFile = path.join(tmpRoot, "input.md");
   });
 
   afterEach(() => {
-    if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
   });
 
   it("converts standalone bold heading", () => check("**Overview**", "### Overview"));
@@ -71,7 +70,6 @@ describe("replace-bold-headings: conversion rules", () => {
       "2. **Workers & Pages** → **keep-on** → **Metrics** タブ",
     ));
 
-  // Table cell bold stripping
   it("strips bold from table cell label", () => check("| **スキル名** | 説明 |", "| スキル名 | 説明 |"));
 
   it("strips bold from multiple table cells", () => check("| **A** | **B** | **C** |", "| A | B | C |"));
@@ -81,9 +79,6 @@ describe("replace-bold-headings: conversion rules", () => {
   it("strips bold from row with dashes in first cell", () => check("| --- | **value** |", "| --- | value |"));
 });
 
-// ============================================================
-// Dry-run gate
-// ============================================================
 describe("replace-bold-headings: dry-run gate", () => {
   let tmpRoot: string;
 
@@ -115,9 +110,6 @@ describe("replace-bold-headings: dry-run gate", () => {
   });
 });
 
-// ============================================================
-// Directory exclusion
-// ============================================================
 describe("replace-bold-headings: directory exclusion", () => {
   const boldContent = "**Overview**\n";
   let tmpRoot: string;
@@ -183,9 +175,6 @@ describe("replace-bold-headings: directory exclusion", () => {
   });
 });
 
-// ============================================================
-// Workspace-aware target resolution
-// ============================================================
 describe("replace-bold-headings: workspace-aware resolution", () => {
   const boldContent = "**Overview**\n";
   let tmpRoot: string;
@@ -208,7 +197,7 @@ describe("replace-bold-headings: workspace-aware resolution", () => {
     fs.writeFileSync(legacyCatalogFile, boldContent, "utf8");
     fs.writeFileSync(path.join(tmpRoot, "apm.yml"), "name: tmp\n", "utf8");
 
-    execSync(`cd "${tmpRoot}" && tsx "${scriptPath}" .`, { encoding: "utf8", stdio: "pipe" });
+    execFileSync("tsx", [scriptPath, "."], { cwd: tmpRoot, encoding: "utf8", stdio: "pipe" });
 
     expect(fs.readFileSync(personalFile, "utf8")).toBe("### Overview\n");
     expect(fs.readFileSync(legacyCatalogFile, "utf8")).toBe(boldContent);

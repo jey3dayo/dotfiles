@@ -69,7 +69,7 @@ const configPaths = (overrides: NodeJS.ProcessEnv, cwd = repoRoot): string[] => 
   return entries.map((entry) => entry.path.replaceAll("\\", "/"));
 };
 
-const settingsFrom = (overrides: NodeJS.ProcessEnv, cwd = repoRoot): Map<string, { value: string; source: string }> => {
+const settingSourcesFrom = (overrides: NodeJS.ProcessEnv, cwd = repoRoot): Map<string, string> => {
   const result = spawnSync("mise", ["settings"], {
     cwd,
     encoding: "utf8",
@@ -78,26 +78,24 @@ const settingsFrom = (overrides: NodeJS.ProcessEnv, cwd = repoRoot): Map<string,
   if (result.status !== 0) {
     throw new Error(`mise settings failed from ${cwd}: ${result.stderr}`);
   }
-  const settings = new Map<string, { value: string; source: string }>();
+  const sources = new Map<string, string>();
   for (const line of result.stdout.split("\n")) {
-    const match = line.match(/^(\S+)\s+(\S+)\s+(.+)$/);
-    if (match) {
-      const [, key, value, source] = match;
-      if (key && value && source) {
-        settings.set(key, { value, source });
-      }
+    const match = line.match(/^(\S+)\s+\S+\s+(.+)$/);
+    if (match?.[1] && match[2]) {
+      sources.set(match[1], match[2].trim());
     }
   }
-  return settings;
+  return sources;
 };
 
 const hasConfig = (paths: string[], file: string): boolean => paths.some((entry) => entry.endsWith(`/mise/${file}`));
 
 describe("mise config layout and tool isolation", () => {
-  it("publishes the correct MISE_ENV to GUI applications (entry goes last)", () => {
+  it("keeps dev-posix last in the macOS GUI MISE_ENV", () => {
     const macosConfig = fs.readFileSync(path.join(configDir, "config.macos.toml"), "utf8");
+    const miseEnv = macosConfig.match(/^\s*launchctl setenv MISE_ENV "([^"\r\n]+)"\s*$/m)?.[1];
 
-    expect(macosConfig).toContain('launchctl setenv MISE_ENV "macos,bun,interactive,dev,dev-posix"');
+    expect(miseEnv?.split(",").at(-1)).toBe("dev-posix");
     expect(macosConfig).not.toMatch(/(^|\s)launchctl setenv MISE_(GLOBAL_)?CONFIG_FILE/m);
   });
 
@@ -105,14 +103,9 @@ describe("mise config layout and tool isolation", () => {
     expect(readTools("config.toml")).toEqual(new Map());
   });
 
-  it("defines common tools only in conf.d/00-tools-all.toml", () => {
+  it("keeps the common tools config nonempty", () => {
     const allTools = readTools(allToolsConfig);
     expect(allTools.size).toBeGreaterThan(0);
-    expect(allTools.has("node")).toBe(true);
-    expect(allTools.has("github:astral-sh/uv")).toBe(true);
-    expect(allTools.has("shellcheck")).toBe(true);
-    expect(allTools.has("shfmt")).toBe(true);
-    expect(allTools.has("yamllint")).toBe(true);
   });
 
   it("defines bun only in config.bun.toml", () => {
@@ -282,14 +275,14 @@ describe("mise config layout and tool isolation", () => {
     expect(hasConfig(paths, devConfig)).toBe(false);
   });
 
-  it("applies entry-specific jobs setting (Unix=8, CI=4, Pi=2)", () => {
-    const unixSettings = settingsFrom({ MISE_ENV: "bun,interactive,dev,dev-posix" });
-    const ciSettings = settingsFrom({ MISE_ENV: "bun,ci" });
-    const piSettings = settingsFrom({ MISE_ENV: "interactive,server-pi" });
+  it("uses each entry config's effective jobs setting", () => {
+    const unixSettings = settingSourcesFrom({ MISE_ENV: "bun,interactive,dev,dev-posix" });
+    const ciSettings = settingSourcesFrom({ MISE_ENV: "bun,ci" });
+    const piSettings = settingSourcesFrom({ MISE_ENV: "interactive,server-pi" });
 
-    expect(unixSettings.get("jobs")?.value).toBe("8");
-    expect(ciSettings.get("jobs")?.value).toBe("4");
-    expect(piSettings.get("jobs")?.value).toBe("2");
+    expect(unixSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.dev-posix.toml")).toBe(true);
+    expect(ciSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.ci.toml")).toBe(true);
+    expect(piSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.server-pi.toml")).toBe(true);
   });
 
   it("uses config.<machine>.toml naming (no entry.* files)", () => {

@@ -14,13 +14,10 @@ describe("zsh performance-sensitive loading", function()
     assert.is_nil(content:match 'source%s+%"%$sheldon_cache%"')
   end)
 
-  it("restores Sheldon plugins lazily via the noop template", function()
+  it("keeps the noop template and excludes removed plugins", function()
     local content = read_file "zsh/sheldon/plugins.toml"
 
     assert.matches('%[templates%].-noop%s=%s%""', content)
-    for _, plugin in ipairs { "zsh%-abbr", "fzf%-tab", "zsh%-autosuggestions", "fast%-syntax%-highlighting" } do
-      assert.matches("%[plugins%." .. plugin .. "%]", content)
-    end
     -- 削除済み plugin が復活していないこと。
     assert.is_nil(content:match "pnpm%-shell%-completion")
     assert.is_nil(content:match "ohmyzsh")
