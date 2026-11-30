@@ -2,7 +2,7 @@ name: CI - Format and Lint
 
 on:
   push:
-    paths:
+    paths: &ci_paths
       - "**/*.md"
       - "**/*.yml"
       - "**/*.yaml"
@@ -36,39 +36,7 @@ on:
       - ".github/workflows/ci.yml"
       - ".github/workflows/actions.lock"
   pull_request:
-    paths:
-      - "**/*.md"
-      - "**/*.yml"
-      - "**/*.yaml"
-      - "**/*.lua"
-      - "**/*.sh"
-      - "**/*.ps1"
-      - "**/*.zsh"
-      - "zsh/.zlogin"
-      - "zsh/.zprofile"
-      - "zsh/.zshenv"
-      - "zsh/.zshrc"
-      - "**/*.ts"
-      - "**/*.js"
-      - "**/*.mjs"
-      - "**/*.cjs"
-      - "**/*.mts"
-      - "**/*.jsx"
-      - "**/*.tsx"
-      - "bin/**"
-      - "zsh/bin/**"
-      - "**/*.json"
-      - "**/*.jsonc"
-      - "biome.json"
-      - "stylua.toml"
-      - ".styluaignore"
-      - ".mise.toml"
-      - "mise.toml"
-      - "mise/**/*.toml"
-      - ".markdown-link-check.json"
-      - ".prettierignore"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/actions.lock"
+    paths: *ci_paths
   workflow_dispatch:
 
 jobs:

@@ -9,7 +9,7 @@ tags:
   - tool/nvim
   - environment/cross-platform
   - audience/advanced
-timestamp: 2026-11-27
+timestamp: 2026-11-30
 audience: advanced
 owner: dotfiles
 ---
@@ -76,7 +76,7 @@ nvim/
 
 - `nvim/lua/plugins/*.lua` は `lazy.nvim` 形式の spec をそのまま使用します。ローダーは `vim.pack.add` を 1 回だけ呼び、`dependencies`（循環は許容）、`cond`、`enabled`、`priority`、`init`、`config` / `opts` を解釈します。
 - ローダーが未実装の spec キーを指定すると `error` になります。`opts` または `config = true` を使う spec では、setup 対象のモジュールを `main` で明示します。
-- トリガーのないプラグインのうち、`config` / `opts` を持たないライブラリは起動時に `runtimepath` へ載せます。`config` / `opts` を持つものは、依存元のロード時、対象モジュールを `require` した際（`package.loaders` に登録したフック経由で設定付きロードを実行）、または対象カラースキームの使用時（`ColorSchemePre` で `colors/` を持つプラグインをロード）に読み込みます。
+- `lazy = false` を指定したプラグインは起動時にロードします。それ以外のトリガーのないプラグインのうち、`config` / `opts` を持たないライブラリは起動時に `runtimepath` へ載せます。`config` / `opts` を持つものは、依存元のロード時、対象モジュールを `require` した際（`package.loaders` に登録したフック経由で設定付きロードを実行）、または対象カラースキームの使用時（`ColorSchemePre` で `colors/` を持つプラグインをロード）に読み込みます。
 - イベントでロードしたプラグインは、ロード後に同じイベントを対象バッファへ再発火します（最初のバッファでも `gitsigns` などが有効になります）。`VeryLazy` は `UIEnter` 後に発火します。
 - `lazy.nvim` が無効化していた内蔵プラグイン（`gzip`, `matchit`, `matchparen`, `netrwPlugin`, `tarPlugin`, `zipPlugin`, `tutor`）は、`nvim/lua/pack/init.lua` の `loaded_*` ガード変数で無効化しています。
 
@@ -178,7 +178,7 @@ gt / gT         -- タブ切り替え（次 / 前）
 
 ## テーマ・UI
 
-- メインテーマ: `0x96f.nvim`（`filipjanevski/0x96f.nvim`、`lua/settings/colorscheme.lua` で適用）。`kanagawa.nvim` / `tokyonight.nvim` も遅延ロード対象として登録されており、`:colorscheme` 実行時（`ColorSchemePre`）に読み込まれて手動切り替えできます。
+- メインテーマ: `0x96f.nvim`（`filipjanevski/0x96f.nvim`、`lua/settings/colorscheme.lua` で適用）。`:colorscheme` で `kanagawa.nvim` や `tokyonight.nvim` に切り替えられます。`kanagawa.nvim` は起動時に `runtimepath` に加わります。`tokyonight.nvim` が未ロードの場合は、テーマを選んだときに `ColorSchemePre` でロードします。
 - 透明背景: `Normal` / `SignColumn` などを `guibg=NONE` にし、ターミナル背景と調和させています。
 - ステータスライン: モード、Git ブランチ、LSP 状態、診断情報を表示します（`lualine.nvim`）。
 
@@ -195,7 +195,6 @@ vim.g.loaded_python3_provider = 0 -- 同期的な mise コマンド実行を回�
 -- gzip, matchit, matchparen, netrwPlugin, tarPlugin, zipPlugin, tutor
 ```
 
-- トリガー（`event` / `cmd` / `keys` / `ft`）のないプラグインは、起動時に `runtimepath` へ載せるのみで `config` は実行しません。
 - 大ファイル対策: `lua/core/utils.lua` の `is_large_file`（既定 2MB 超）を `lua/core/ftplugin_loader.lua` が参照し、超過時は Treesitter の `vim.treesitter.start` をスキップします。
 
 ## カスタマイズ
