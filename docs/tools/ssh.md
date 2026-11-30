@@ -24,24 +24,26 @@ Claude 向けの短いルールは [`.claude/rules/tools/ssh.md`](../../.claude/
 
 エントリポイントの [`ssh/config`](../../ssh/config) は、共通設定、実行環境に一致するプラットフォーム別設定、ローカル設定をこの順で Include します。共通設定ファイルは英数字順に読み込みます。
 
-| 設定                                                                                                         | 内容                                                 |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| [`config.d/common/00-global.sshconfig`](../../ssh/config.d/common/00-global.sshconfig)                       | 全ホスト共通の接続・認証設定                         |
-| [`config.d/common/01-1password.sshconfig`](../../ssh/config.d/common/01-1password.sshconfig)                 | 1Password SSH Agent の設定                           |
-| [`config.d/common/10-dev-services.sshconfig`](../../ssh/config.d/common/10-dev-services.sshconfig)           | 開発サービスの設定                                   |
-| [`config.d/common/20-home-network.sshconfig`](../../ssh/config.d/common/20-home-network.sshconfig)           | LAN・ローカル（`pi`、`pi-local`、`synology`、`mac`） |
-| [`config.d/common/21-tailscale.sshconfig`](../../ssh/config.d/common/21-tailscale.sshconfig)                 | Tailnet（`pi-tailscale`、`synology-tailscale`）      |
-| [`config.d/common/22-cloudflare-access.sshconfig`](../../ssh/config.d/common/22-cloudflare-access.sshconfig) | Cloudflare Access（`pi-cloudflare`）                 |
-| [`config.d/macos/settings.sshconfig`](../../ssh/config.d/macos/settings.sshconfig)                           | `uname -s` が `Darwin` のときに読み込む設定          |
-| [`config.d/linux/settings.sshconfig`](../../ssh/config.d/linux/settings.sshconfig)                           | `uname` が `Linux` を含むときに読み込む設定          |
+| 設定                                                                                                         | 内容                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| [`config.d/common/00-global.sshconfig`](../../ssh/config.d/common/00-global.sshconfig)                       | 全ホスト共通の接続・認証設定                                |
+| [`config.d/common/01-1password.sshconfig`](../../ssh/config.d/common/01-1password.sshconfig)                 | 1Password SSH Agent の設定                                  |
+| [`config.d/common/10-dev-services.sshconfig`](../../ssh/config.d/common/10-dev-services.sshconfig)           | 開発サービスの設定                                          |
+| [`config.d/common/20-home-network.sshconfig`](../../ssh/config.d/common/20-home-network.sshconfig)           | LAN・ローカル（`pi`、`pi-local`、`synology`、`mac`）        |
+| [`config.d/common/21-tailscale.sshconfig`](../../ssh/config.d/common/21-tailscale.sshconfig)                 | Tailnet（`pi-tailscale`、`synology-tailscale`）             |
+| [`config.d/common/22-cloudflare-access.sshconfig`](../../ssh/config.d/common/22-cloudflare-access.sshconfig) | Cloudflare Access（`pi-cloudflare`、`synology-cloudflare`） |
+| [`config.d/macos/settings.sshconfig`](../../ssh/config.d/macos/settings.sshconfig)                           | `uname -s` が `Darwin` のときに読み込む設定                 |
+| [`config.d/linux/settings.sshconfig`](../../ssh/config.d/linux/settings.sshconfig)                           | `uname` が `Linux` を含むときに読み込む設定                 |
 
 ローカル設定は `~/.ssh/ssh_config.d/*` に置きます。このディレクトリは Git 管理外です。
 
-## Cloudflare Access 経由で Raspberry Pi に接続
+## Cloudflare Access 経由で Raspberry Pi または Synology に接続
 
-Mac では mise で導入した `cloudflared` が `PATH` にある状態で `ssh pi-cloudflare` を実行します。`ProxyCommand cloudflared access ssh --hostname %h` が Cloudflare Access 経由で接続します。
+Mac では mise で導入した `cloudflared` が `PATH` にある状態で `ssh pi-cloudflare` または `ssh synology-cloudflare` を実行します。`ProxyCommand cloudflared access ssh --hostname %h` が Cloudflare Access 経由で接続します。
 
-初回はブラウザが開きます。SSH コマンドを実行したまま、Zero Trust 組織 `jey3dayo` で SSO を完了します。認証が完了すると `cloudflared` が Access トークンをキャッシュし、有効期限内の接続に再利用します。Pi の `sshd` では引き続き既存の SSH 鍵で認証します。
+初回はブラウザが開きます。SSH コマンドを実行したまま、Zero Trust 組織 `jey3dayo` で SSO を完了します。認証が完了すると `cloudflared` が Access トークンをキャッシュし、有効期限内の接続に再利用します。Pi と Synology の `sshd` では引き続き既存の SSH 鍵で認証します。
+
+接続経路の選び方とサーバー側の設計は [Raspberry Pi と Synology への接続経路](https://github.com/jey3dayo/homelab-k3s/blob/main/docs/architecture/home-access.md) を参照してください。
 
 ## プラットフォーム固有設定
 

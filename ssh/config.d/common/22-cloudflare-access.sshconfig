@@ -10,3 +10,11 @@ Host pi-cloudflare
   IdentityFile ~/.ssh/id_ed25519
   IdentitiesOnly yes
   ProxyCommand cloudflared access ssh --hostname %h
+
+# Synology via Cloudflare Access
+Host synology-cloudflare
+  HostName ssh-synology.jey3dayo.net
+  User jey3dayo
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  ProxyCommand cloudflared access ssh --hostname %h
