@@ -43,7 +43,7 @@ tmp_home="$(mktemp -d "${TMPDIR:-/tmp}/aicommits.XXXXXX")"
 cleanup() {
   rm -rf "$tmp_home"
 }
-trap cleanup EXIT INT TERM
+trap 'cleanup' EXIT INT TERM
 chmod 700 "$tmp_home"
 
 tmp_config="${tmp_home}/.aicommits"
@@ -67,4 +67,4 @@ if [ -r "$git_config_global" ]; then
   export GIT_CONFIG_GLOBAL="$git_config_global"
 fi
 
-exec env HOME="$tmp_home" "$real_aicommits" "$@"
+env HOME="$tmp_home" "$real_aicommits" "$@"

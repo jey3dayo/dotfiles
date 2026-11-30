@@ -1,0 +1,64 @@
+#!/usr/bin/env bun
+
+import { afterAll, describe, expect, it } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const scriptPath = path.join(__dirname, "aicommits-with-env");
+const isWindows = process.platform === "win32";
+
+(isWindows ? describe.skip : describe)("bin/aicommits-with-env", () => {
+  const stubPath = path.join(os.tmpdir(), `aicommits-stub-${process.pid}-${Date.now()}`);
+
+  writeFileSync(stubPath, '#!/bin/sh\nexit "$AICOMMITS_STUB_EXIT_CODE"\n', "utf8");
+  chmodSync(stubPath, 0o755);
+
+  afterAll(() => {
+    rmSync(stubPath, { force: true });
+  });
+
+  const runWrapper = (exitCode: number) => {
+    const testRoot = mkdtempSync(path.join(os.tmpdir(), "aicommits-with-env-test-"));
+    const home = path.join(testRoot, "home");
+    const configHome = path.join(testRoot, "config");
+    const templateConfig = path.join(testRoot, "template.aicommits");
+    mkdirSync(home);
+    mkdirSync(configHome);
+    writeFileSync(templateConfig, "", "utf8");
+
+    const env = {
+      ...process.env,
+      AICOMMITS_BIN: stubPath,
+      AICOMMITS_CONFIG_TEMPLATE: templateConfig,
+      AICOMMITS_STUB_EXIT_CODE: String(exitCode),
+      HOME: home,
+      OPENAI_API_KEY: "test-placeholder-key",
+      TMPDIR: testRoot,
+      XDG_CONFIG_HOME: configHome,
+    };
+    const result = spawnSync("bash", [scriptPath], { encoding: "utf8", env });
+    const leftovers = readdirSync(testRoot).filter((entry) => entry.startsWith("aicommits."));
+
+    rmSync(testRoot, { recursive: true, force: true });
+    return { leftovers, result };
+  };
+
+  it("removes the temporary HOME after a successful child", () => {
+    const { leftovers, result } = runWrapper(0);
+
+    expect(result.status).toBe(0);
+    expect(leftovers).toEqual([]);
+  });
+
+  it("removes the temporary HOME and preserves a failed child status", () => {
+    const { leftovers, result } = runWrapper(3);
+
+    expect(result.status).toBe(3);
+    expect(leftovers).toEqual([]);
+  });
+});
