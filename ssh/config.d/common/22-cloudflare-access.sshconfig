@@ -1,0 +1,12 @@
+# Cloudflare Access Configuration
+# Hosts reached through Cloudflare Tunnel + Access (cloudflared access ssh)
+# Requires the cloudflared binary on PATH. Access authentication happens in
+# the browser on first use; the SSH key below is still used for sshd itself.
+
+# Raspberry Pi via Cloudflare Access
+Host pi-cloudflare
+  HostName ssh-pi.jey3dayo.net
+  User pi
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  ProxyCommand cloudflared access ssh --hostname %h

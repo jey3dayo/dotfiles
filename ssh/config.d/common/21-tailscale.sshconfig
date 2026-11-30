@@ -1,0 +1,18 @@
+# Tailscale Configuration
+# Home devices reached over the tailnet (MagicDNS names)
+
+# Raspberry Pi via Tailscale (remote access)
+Host pi-tailscale
+  HostName raspberrypi.tailfd232.ts.net
+  User pi
+  Port 10022
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+
+# Synology NAS via Tailscale
+Host synology-tailscale
+  HostName synology.tailfd232.ts.net
+  User jey3dayo
+  Port 10022
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes

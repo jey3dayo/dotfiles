@@ -1,5 +1,6 @@
 # Home Network Configuration
-# Local devices and home lab infrastructure
+# Local devices and home lab infrastructure (LAN / local names only)
+# Remote routes live in their own files: 21-tailscale, 22-cloudflare-access
 
 # Raspberry Pi (unified configuration)
 Host pi
@@ -16,24 +17,9 @@ Host pi-local
   IdentityFile ~/.ssh/id_ed25519
   IdentitiesOnly yes
 
-# Raspberry Pi via Tailscale (remote access)
-Host pi-tailscale
-  HostName raspberrypi.tailfd232.ts.net
-  User pi
-  Port 10022
-  IdentityFile ~/.ssh/id_ed25519
-  IdentitiesOnly yes
-
 # Synology NAS
 Host synology
   HostName synology.local
-  User jey3dayo
-  Port 10022
-  IdentityFile ~/.ssh/id_ed25519
-  IdentitiesOnly yes
-
-Host synology-tailscale
-  HostName synology.tailfd232.ts.net
   User jey3dayo
   Port 10022
   IdentityFile ~/.ssh/id_ed25519
