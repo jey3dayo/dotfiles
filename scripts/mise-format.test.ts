@@ -34,7 +34,7 @@ const createFixture = (): Fixture => {
     "visible.lua",
     "skip/ignored.lua",
     "settings.toml",
-    "nvim/stylua.toml",
+    "stylua.toml",
   ]) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -120,14 +120,14 @@ describe("mise format helper", () => {
     });
   });
 
-  it("excludes nvim/stylua.toml from TOML discovery and sets RUST_LOG", () => {
+  it("discovers the root stylua.toml in TOML discovery and sets RUST_LOG", () => {
     withFixture((fixture) => {
       const result = runHelper(fixture, "toml", "check");
       const [call] = readCalls(fixture.log);
       expect(result.status).toBe(0);
       expect(call?.tool).toBe("taplo");
       expect(call?.args).toContain("./settings.toml");
-      expect(call?.args).not.toContain("stylua.toml");
+      expect(call?.args).toContain("./stylua.toml");
       expect(call?.rustLog).toBe("taplo=warn");
     });
   });
