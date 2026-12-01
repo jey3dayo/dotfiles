@@ -14,8 +14,6 @@ function M.with(handler, overrides)
   end
 end
 
--- Hover/signatureHelp are absent on purpose: lsp.ui overrides them globally,
--- and a per-config handler here would take precedence over it.
 M.handlers = {
   ["textDocument/publishDiagnostics"] = M.with(vim.lsp.diagnostic.on_publish_diagnostics, {
     virtual_text = true,

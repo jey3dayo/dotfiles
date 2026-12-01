@@ -288,7 +288,7 @@ end
 -- Manual LSP start function
 function M.start_lsp_manually(server_name)
   -- Enable debug logging
-  vim.lsp.set_log_level "debug"
+  vim.lsp.log.set_level "debug"
 
   if server_name == "eslint" then
     -- Server config (capabilities/on_attach/settings) comes from lsp.setup's

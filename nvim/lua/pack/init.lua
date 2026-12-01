@@ -203,7 +203,7 @@ local function scan_directory(dir)
 end
 
 local module_index
-local SEARCHERS = package.searchers or package.loaders
+local SEARCHERS = package.loaders
 
 local function has_module_file(plugin_name, modname)
   local base = string.format("%s/lua/%s", M.plugins[plugin_name].dir, (modname:gsub("%.", "/")))

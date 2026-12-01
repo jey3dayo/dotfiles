@@ -27,21 +27,12 @@ local function use_lsp_picker(scope, fallback)
 end
 
 local function jump_diagnostic(count)
-  local jump = vim.diagnostic.jump
-  if type(jump) == "function" then
-    jump {
-      count = count,
-      on_jump = function(_, bufnr)
-        vim.diagnostic.open_float(bufnr, { scope = "cursor", focus = false })
-      end,
-    }
-    return
-  end
-
-  -- Neovim 0.10 fallback
-  local move = count > 0 and vim.diagnostic.goto_next or vim.diagnostic.goto_prev
-  move()
-  vim.diagnostic.open_float(0, { scope = "cursor", focus = false })
+  vim.diagnostic.jump {
+    count = count,
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float { bufnr = bufnr, scope = "cursor", focus = false }
+    end,
+  }
 end
 
 local function setup_workspace_keymaps(buf_opts)
@@ -79,7 +70,7 @@ local function setup_keymaps(client, bufnr)
     jump_diagnostic(-1)
   end, buf_opts)
   vim.keymap.set("n", "<C-l>", vim.diagnostic.open_float, buf_opts)
-  vim.keymap.set("n", "K", vim.lsp.buf.hover, buf_opts)
+  vim.keymap.set("n", "K", require("lsp.ui").hover, buf_opts)
   vim.keymap.set("n", "<C-[>", function()
     -- Get active LSP clients for current buffer
     local clients = vim.lsp.get_clients { bufnr = bufnr }

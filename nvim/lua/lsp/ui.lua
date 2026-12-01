@@ -1,5 +1,3 @@
-local with_handler = require("lsp.handlers").with
-
 if vim.lsp.inlay_hint then vim.lsp.inlay_hint.enable(true) end
 
 local ui_theme = {
@@ -7,17 +5,6 @@ local ui_theme = {
   max_width = 80,
   max_height = 20,
 }
-
-vim.lsp.handlers["textDocument/hover"] = with_handler(vim.lsp.handlers.hover, {
-  border = ui_theme.border,
-  max_width = ui_theme.max_width,
-  max_height = ui_theme.max_height,
-})
-
-vim.lsp.handlers["textDocument/signatureHelp"] = with_handler(vim.lsp.handlers.signature_help, {
-  border = ui_theme.border,
-  max_width = ui_theme.max_width,
-})
 
 vim.diagnostic.config {
   virtual_text = {
@@ -57,3 +44,15 @@ vim.diagnostic.config {
     end,
   },
 }
+
+local M = {}
+
+function M.hover()
+  vim.lsp.buf.hover {
+    border = ui_theme.border,
+    max_width = ui_theme.max_width,
+    max_height = ui_theme.max_height,
+  }
+end
+
+return M
