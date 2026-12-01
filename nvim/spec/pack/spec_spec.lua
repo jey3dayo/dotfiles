@@ -113,7 +113,7 @@ describe("pack.spec", function()
     assert.has_error(function()
       spec.normalize { { "a/c", config = true } }
     end, "pack: c uses opts or config=true and needs an explicit `main`")
-    assert.has_no.errors(function()
+    assert.has_no.error(function()
       spec.normalize { { "a/d", opts = {}, config = function() end }, { "a/e", opts = {}, main = "e" } }
     end)
   end)

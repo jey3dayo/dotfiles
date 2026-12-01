@@ -32,7 +32,7 @@ describe("lsp.utils", function()
 
       local result = root_pattern_fn "/path/to/project/package.json"
       assert.is_not_nil(result)
-      assert.equals("/path/to/project", result)
+      assert.are.equal("/path/to/project", result)
     end)
 
     it("returns nil when no pattern matches", function()
@@ -95,7 +95,7 @@ describe("lsp.utils", function()
       }
 
       local result = lsp_utils.get_mason_package_path "typescript-language-server"
-      assert.equals("/path/to/mason/packages/typescript-language-server", result)
+      assert.are.equal("/path/to/mason/packages/typescript-language-server", result)
     end)
 
     it("should return full path when relative_path is provided and exists", function()
@@ -130,7 +130,7 @@ describe("lsp.utils", function()
       }
 
       local result = lsp_utils.get_mason_package_path("pkg", "bin/cmd")
-      assert.equals("/path/to/mason/packages/pkg/bin/cmd", result)
+      assert.are.equal("/path/to/mason/packages/pkg/bin/cmd", result)
     end)
 
     it("should return nil when relative_path does not exist", function()

@@ -46,12 +46,12 @@ describe("lsp.formatter_selector", function()
 
   describe("get_formatter_priority", function()
     it("returns the configured priority", function()
-      assert.equals(1, formatter_selector.get_formatter_priority "biome")
-      assert.equals(2, formatter_selector.get_formatter_priority "prettier")
+      assert.are.equal(1, formatter_selector.get_formatter_priority "biome")
+      assert.are.equal(2, formatter_selector.get_formatter_priority "prettier")
     end)
 
     it("returns 99 for unknown formatters", function()
-      assert.equals(99, formatter_selector.get_formatter_priority "unknown_formatter")
+      assert.are.equal(99, formatter_selector.get_formatter_priority "unknown_formatter")
     end)
   end)
 
@@ -109,7 +109,7 @@ describe("lsp.formatter_selector", function()
 
       local result = formatter_selector.get_best_formatter(1)
       assert.is_not_nil(result)
-      assert.equals("biome", result.name)
+      assert.are.equal("biome", result.name)
     end)
 
     it("should skip clients that don't support formatting", function()
@@ -139,7 +139,7 @@ describe("lsp.formatter_selector", function()
 
       local result = formatter_selector.get_best_formatter(1)
       assert.is_not_nil(result)
-      assert.equals("prettier", result.name)
+      assert.are.equal("prettier", result.name)
     end)
   end)
 end)
