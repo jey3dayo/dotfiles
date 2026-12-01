@@ -241,6 +241,40 @@ printf '%s\\n' "SECRET=decrypted"
     }
   });
 
+  it("does not put the cwd on the sanitized PATH when node is not found", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
+    const configHome = path.join(tempRoot, "config");
+    const fakeBin = path.join(tempRoot, "bin");
+    const pathLog = path.join(tempRoot, "path.log");
+    fs.mkdirSync(configHome, { recursive: true });
+    fs.mkdirSync(fakeBin, { recursive: true });
+
+    fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
+    fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
+
+    makeExecutable(
+      path.join(fakeBin, "dotenvx"),
+      `#!/usr/bin/env sh
+printf '%s' "$PATH" > "${pathLog}"
+printf '%s\\n' "SECRET=decrypted"
+`,
+    );
+
+    try {
+      const result = runSetupEnv({
+        xdgConfigHome: configHome,
+        pathPrefix: [fakeBin],
+      });
+
+      expect(result.status).toBe(0);
+      const entries = fs.readFileSync(pathLog, "utf8").split(":");
+      expect(entries).not.toContain(".");
+      expect(entries).not.toContain("");
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
   it("keeps decrypt temp file mode 0600 before plaintext is written", async () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
     const configHome = path.join(tempRoot, "config");
