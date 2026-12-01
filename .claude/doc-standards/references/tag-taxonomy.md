@@ -42,6 +42,7 @@
 - tool/nvim
 - tool/wezterm
 - tool/ghostty
+- tool/rex
 - tool/karabiner
 - tool/tmux
 - tool/git

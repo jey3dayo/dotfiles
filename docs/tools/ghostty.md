@@ -9,7 +9,7 @@ tags:
   - tool/ghostty
   - environment/macos
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-01
 audience: developer
 owner: dotfiles
 ---
@@ -24,7 +24,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/ghostty.md`](../../.cla
 
 - テーマ・フォント: テーマは `0x96f`、背景不透明度は `0.94`、フォントは `UDEV Gothic 35NFLG` を使用しています。
 - macOS の Option キー: `macos-option-as-alt = left` により左 Option のみを Alt として扱い、右 Option は文字合成（`~` など）用に残しています。
-- リーダーキー: **`ctrl+b`** を使用します。Ghostty 内で動作する `herdr` がプレフィックスに `ctrl+x`（およびリサイズモードに `alt+r`）を使うため、競合を避ける目的で分離しています。リーダーキーを変更する際は、`~/.config/herdr/config.toml` の `keys.prefix` と重複しないことを必ず確認してください。
+- リーダーキー: **`ctrl+b`** を使用します。Ghostty 内で動作する `herdr` がプレフィックスに `ctrl+x`（およびリサイズモードに `alt+r`）を使うため、競合を避ける目的で分離しています。Rex も `ctrl+x` をプレフィックスに使う（`rex/init.lua`）ため、`ctrl+b` を維持します。リーダーキーを変更する際は、`~/.config/herdr/config.toml` の `keys.prefix` と重複しないことを必ず確認してください。
 
 ## シーケンス構文の注意点
 

@@ -41,6 +41,7 @@ owner: dotfiles
 - [Zsh](tools/zsh.md) - シェル構成、遅延ロード方針、読み込み順
 - [FZF](tools/fzf-integration.md) - Git・シェル間の統合とキーバインド
 - [Neovim](tools/nvim.md) - エディタ設定、LSP、プラグイン管理
+- [Rex](tools/rex.md) - Rex ターミナルの設定と `Ctrl+X` プレフィックス
 - [Ghostty](tools/ghostty.md) - Ghostty ターミナルの設定と `Ctrl+B` リーダーキー
 - [WezTerm](tools/wezterm.md) - WezTerm ターミナルの設定とキーバインド
 - [Karabiner-Elements](tools/karabiner.md) - macOS のキーバインド設定とリーダーキー実装パターン
