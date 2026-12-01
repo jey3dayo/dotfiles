@@ -11,7 +11,7 @@ return {
       -- Client tracking is now handled by simplified client_utils.lua
       -- Performance monitoring removed - use :LspInfo and built-in tools
       require "lsp.handlers" -- Setup LSP handlers (including client/registerCapability)
-      require "lsp.ui" -- Configure UI handlers
+      require "lsp.ui"
       require "lsp.debug" -- Debug commands
     end,
   },
