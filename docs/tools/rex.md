@@ -22,10 +22,10 @@ Claude 向けの短いルールは [`.claude/rules/tools/rex.md`](../../.claude/
 
 ## 設定の所在
 
-- 設定ファイル: 環境変数 `REX_CONFIG` が未設定の場合、`$XDG_CONFIG_HOME/rex/init.lua` を読み込みます。この repo では [`rex/init.lua`](../../rex/init.lua) が該当します。
-- 型補完: [`rex/.luarc.json`](../../rex/.luarc.json) は lua_ls にグローバル `rex` を認識させるための設定です。
+- 設定ファイル: 環境変数 `REX_CONFIG` があればそのファイルを読み込みます。未設定の場合、`XDG_CONFIG_HOME` が設定されていれば `$XDG_CONFIG_HOME/rex/init.lua`、未設定であれば `~/.config/rex/init.lua` を読み込みます。`REX_CONFIG` は Rex サーバープロセスの環境に設定する必要があります。この repo では [`rex/init.lua`](../../rex/init.lua) が該当します。
+- LuaLS の診断: [`rex/.luarc.json`](../../rex/.luarc.json) は `diagnostics.globals` に `rex` を登録し、未定義グローバルの警告を出さないための設定です。
 - 導入: `/Applications/Rex.app` を使用します。Brewfile と mise では管理していません。
-- 併用: Ghostty と `herdr` の設定は移行期間中も残しています。
+- 主ターミナル: Rex を主ターミナルとして使います。`herdr` と Ghostty（[`docs/tools/ghostty.md`](ghostty.md)）の設定は、併用できる設定として残しています。
 
 ## プレフィックスの方針
 
@@ -37,15 +37,15 @@ Claude 向けの短いルールは [`.claude/rules/tools/rex.md`](../../.claude/
 
 ### セッション操作
 
-| Ctrl+X →  | アクション             | Rex action           |
-| --------- | ---------------------- | -------------------- |
-| `Shift+P` | 前のセッション         | `session.previous`   |
-| `Shift+N` | 次のセッション         | `session.next`       |
-| `Shift+C` | 新しいセッション       | `session.new`        |
-| `,`       | セッション名を変更     | `session.rename`     |
-| `w` / `g` | セッションを切り替え   | `session.switch`     |
-| `d`       | セッションを閉じる     | `session.close`      |
-| `Shift+D` | 閉じたセッションを戻す | `session.undo_close` |
+| Ctrl+X →  | アクション                                               | Rex action           |
+| --------- | -------------------------------------------------------- | -------------------- |
+| `Shift+P` | 前のセッション                                           | `session.previous`   |
+| `Shift+N` | 次のセッション                                           | `session.next`       |
+| `Shift+C` | 新しいセッション                                         | `session.new`        |
+| `,`       | セッション名を変更                                       | `session.rename`     |
+| `w` / `g` | セッションを切り替え                                     | `session.switch`     |
+| `d`       | セッションを閉じる                                       | `session.close`      |
+| `Shift+D` | 最後に閉じたペインを開き直す（繰り返すとその前のペイン） | `session.undo_close` |
 
 ### タブ操作
 
@@ -157,4 +157,6 @@ rex.unbind("ctrl+x>KEY")
 
 ## 公式リファレンス
 
-- [Rex Docs](https://www.superlogical.com/rex/docs) — 設定とアクションの公式文書
+- [Rex Docs](https://www.superlogical.com/rex/docs) — 公式文書
+- [Config](https://www.superlogical.com/rex/docs/customize/config) — 設定ファイル
+- [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions) — アクション一覧

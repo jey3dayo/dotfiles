@@ -18,6 +18,8 @@ owner: dotfiles
 
 Ghostty ターミナルの設定とキーバインドの正本です。すべての設定は [`ghostty/config`](../../ghostty/config) で一元管理しています。
 
+主ターミナルは Rex です（[`docs/tools/rex.md`](rex.md)）。この文書は、併用できる設定として残している Ghostty 設定の正本です。
+
 Claude 向けの短いルールは [`.claude/rules/tools/ghostty.md`](../../.claude/rules/tools/ghostty.md) にあります。
 
 ## 基本設定とリーダーキーの方針
