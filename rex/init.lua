@@ -7,6 +7,7 @@ rex.bind("ctrl+x>,", "session.rename")
 rex.bind("ctrl+x>w", "session.switch")
 rex.bind("ctrl+x>g", "session.switch")
 rex.bind("ctrl+x>d", "session.close")
+rex.bind("ctrl+x>shift+d", "session.undo_close")
 
 rex.bind("ctrl+x>c", "client.tab.new")
 rex.bind("ctrl+x>n", "client.tab.next")
