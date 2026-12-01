@@ -10,7 +10,7 @@ local M = {}
 -- Ensure mini.pick is loaded before mini.extra pickers to keep MiniPick global available
 local function ensure_minipick()
   local ok, mini_pick = pcall(require, "mini.pick")
-  if ok and _G.MiniPick == nil then mini_pick.setup() end
+  if ok and rawget(_G, "MiniPick") == nil then mini_pick.setup() end
   return ok
 end
 
@@ -71,6 +71,7 @@ local function setup_keymaps(client, bufnr)
   end, buf_opts)
   vim.keymap.set("n", "<C-l>", vim.diagnostic.open_float, buf_opts)
   vim.keymap.set("n", "K", require("lsp.ui").hover, buf_opts)
+  vim.keymap.set("i", "<C-s>", require("lsp.ui").signature_help, buf_opts)
   vim.keymap.set("n", "<C-[>", function()
     -- Get active LSP clients for current buffer
     local clients = vim.lsp.get_clients { bufnr = bufnr }

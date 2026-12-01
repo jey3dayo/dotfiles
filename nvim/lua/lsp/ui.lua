@@ -55,4 +55,11 @@ function M.hover()
   }
 end
 
+function M.signature_help()
+  vim.lsp.buf.signature_help {
+    border = ui_theme.border,
+    max_width = ui_theme.max_width,
+  }
+end
+
 return M

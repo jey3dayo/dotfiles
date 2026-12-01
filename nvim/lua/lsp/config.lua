@@ -1,5 +1,4 @@
 --- LSP Configuration - Central management for all LSP settings
---- @module lsp.config
 local M = {}
 
 --- Debug mode flag for LSP operations

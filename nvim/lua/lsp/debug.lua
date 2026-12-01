@@ -326,7 +326,7 @@ function M.check_diagnostics()
   echo_header "Diagnostic Configuration"
 
   -- Check if diagnostics are enabled
-  local diag_config = vim.diagnostic.config()
+  local diag_config = vim.diagnostic.config() or {}
   echo("• Diagnostics enabled: ", "Normal")
   echo(diag_config.virtual_text and "Yes" or "No", diag_config.virtual_text and "DiagnosticOk" or "DiagnosticError")
   echo_newline()

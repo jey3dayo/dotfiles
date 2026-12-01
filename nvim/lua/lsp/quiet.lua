@@ -1,5 +1,4 @@
 --- Clean LSP notification control at protocol level
---- @module lsp.quiet
 --- Provides noise suppression for LSP notifications while preserving errors
 local M = {}
 

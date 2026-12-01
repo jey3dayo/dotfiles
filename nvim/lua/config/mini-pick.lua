@@ -162,7 +162,9 @@ local mappings = {
     lhs = "<leader>Fn",
     desc = "Show notification history",
     rhs = function()
-      local ok = pcall(vim.cmd, "Noice history")
+      local ok = pcall(function()
+        vim.cmd "Noice history"
+      end)
       if not ok then
         vim.notify("Noice not available, showing vim messages", vim.log.levels.WARN)
         vim.cmd "messages"

@@ -1,7 +1,9 @@
 local M = {}
 
 local function close_files()
-  pcall(vim.cmd, "MiniFilesClose")
+  pcall(function()
+    vim.cmd "MiniFilesClose"
+  end)
 end
 
 local function session_name()

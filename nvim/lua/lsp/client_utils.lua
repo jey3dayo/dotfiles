@@ -1,6 +1,5 @@
 --- Simplified LSP client utilities
 --- Replaces client_manager.lua, client_tracker.lua, and safe_client.lua
---- @module lsp.client_utils
 local M = {}
 
 --- Safely get LSP client by ID
@@ -81,7 +80,7 @@ end
 
 --- Get formatting LSP client names for buffer (for lualine)
 --- @param bufnr number|nil Buffer number (defaults to current buffer)
---- @return string Comma-separated list of formatting client names
+--- @return string[] Formatter names (LSP clients, or conform formatters when none)
 function M.get_lsp_client_names(bufnr)
   local formatters = {}
 
