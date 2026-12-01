@@ -29,7 +29,7 @@ vim.diagnostic.config {
   severity_sort = true,
   float = {
     border = ui_theme.border,
-    source = "always",
+    source = true,
     header = "",
     prefix = "",
     format = function(diagnostic)
