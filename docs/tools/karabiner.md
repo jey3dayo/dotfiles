@@ -37,7 +37,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/karabiner.md`](../../.c
 
 ## リーダーキー実装パターン（参考）
 
-tmux や `herdr` の `Ctrl+X` → `KEY` のような 2 段階プレフィックスを持たないアプリに対し、Karabiner でリーダーモードを後付けするための汎用パターンです。対象アプリを限定する場合は `frontmost_application_if` で絞り込みます。
+Rex、tmux、`herdr` の `Ctrl+X` → `KEY` のような 2 段階プレフィックスを持たないアプリに対し、Karabiner でリーダーモードを後付けするための汎用パターンです。対象アプリを限定する場合は `frontmost_application_if` で絞り込みます。
 
 - 変数（例: `xxx_leader`）を立ててリーダーモード ON を表現し、続くキー入力を任意の macOS ショートカットへ変換します。
 - `to_delayed_action` には `to_if_canceled` を入れないでください。次のキーが押された瞬間に変数がリセットされ、後続キーのルールが条件不一致になります。タイムアウト解除用の `to_if_invoked` のみを使用します。
