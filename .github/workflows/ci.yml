@@ -27,6 +27,7 @@ on:
       - "**/*.jsonc"
       - "biome.json"
       - "stylua.toml"
+      - ".luacheckrc"
       - ".styluaignore"
       - ".mise.toml"
       - "mise.toml"
