@@ -208,6 +208,73 @@ printf '%s\\n' "SECRET=new"
     }
   });
 
+  it("decrypts with node on the sanitized PATH and an explicit keys file", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
+    const configHome = path.join(tempRoot, "config");
+    const fakeBin = path.join(tempRoot, "bin");
+    fs.mkdirSync(configHome, { recursive: true });
+    fs.mkdirSync(fakeBin, { recursive: true });
+
+    fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
+    fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
+
+    makeExecutable(path.join(fakeBin, "node"), "#!/usr/bin/env sh\nexit 0\n");
+    makeExecutable(
+      path.join(fakeBin, "dotenvx"),
+      `#!/usr/bin/env sh
+[ "$(command -v node)" = "${path.join(fakeBin, "node")}" ] || exit 127
+case "$*" in *"-fk ${path.join(configHome, ".env.keys")}"*) ;; *) exit 2 ;; esac
+printf '%s\\n' "SECRET=decrypted"
+`,
+    );
+
+    try {
+      const result = runSetupEnv({
+        xdgConfigHome: configHome,
+        pathPrefix: [fakeBin],
+      });
+
+      expect(result.status).toBe(0);
+      expect(fs.readFileSync(path.join(configHome, ".env.local"), "utf8")).toBe("SECRET=decrypted\n");
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("does not put the cwd on the sanitized PATH when node is not found", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
+    const configHome = path.join(tempRoot, "config");
+    const fakeBin = path.join(tempRoot, "bin");
+    const pathLog = path.join(tempRoot, "path.log");
+    fs.mkdirSync(configHome, { recursive: true });
+    fs.mkdirSync(fakeBin, { recursive: true });
+
+    fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
+    fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
+
+    makeExecutable(
+      path.join(fakeBin, "dotenvx"),
+      `#!/usr/bin/env sh
+printf '%s' "$PATH" > "${pathLog}"
+printf '%s\\n' "SECRET=decrypted"
+`,
+    );
+
+    try {
+      const result = runSetupEnv({
+        xdgConfigHome: configHome,
+        pathPrefix: [fakeBin],
+      });
+
+      expect(result.status).toBe(0);
+      const entries = fs.readFileSync(pathLog, "utf8").split(":");
+      expect(entries).not.toContain(".");
+      expect(entries).not.toContain("");
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
   it("keeps decrypt temp file mode 0600 before plaintext is written", async () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
     const configHome = path.join(tempRoot, "config");

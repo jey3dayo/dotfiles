@@ -75,6 +75,14 @@ describe("zsh/.zshenv", () => {
   });
 });
 
+// XDG_CONFIG_HOME を repoRoot へ向けるため、worktree では実 ~/.config/mise が non-global 扱いになり WARN が出る。
+const withoutMiseIgnoredConfigWarnings = (stderr: string): string =>
+  stderr
+    .split("\n")
+    .filter((line) => !/^mise WARN .* is ignored for security reasons$/.test(line))
+    .join("\n")
+    .trim();
+
 describe("zsh plugin bootstrap", () => {
   it("keeps minimal interactive startup on PATH without loading Sheldon plugins", () => {
     const expectedMise = fs.existsSync(localMise) ? localMise : homebrewMise;
@@ -91,6 +99,7 @@ describe("zsh plugin bootstrap", () => {
         ["-lic", ["command -v zsh-benchmark", "command -v mise", "command -v abbr || true"].join("; ")],
         {
           encoding: "utf8",
+          cwd: os.homedir(),
           env: {
             HOME: os.homedir(),
             XDG_CACHE_HOME: cacheHome,
@@ -104,7 +113,7 @@ describe("zsh plugin bootstrap", () => {
       );
 
       expect(result.status).toBe(0);
-      expect(result.stderr.trim()).toBe("");
+      expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
       // login shell は実 HOME の ZDOTDIR（配置先）を読むので、checkout 位置に依存しない形で確認する
       expect(result.stdout).toMatch(/\/zsh\/bin\/zsh-benchmark$/m);
       expect(result.stdout).toContain("mise");
@@ -121,6 +130,7 @@ describe("zsh plugin bootstrap", () => {
       ["-lic", ["command -v abbr >/dev/null || exit 0", "command -v abbr", "abbr expand gst"].join("; ")],
       {
         encoding: "utf8",
+        cwd: os.homedir(),
         env: {
           ...process.env,
           HOME: os.homedir(),
@@ -137,7 +147,7 @@ describe("zsh plugin bootstrap", () => {
     );
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
     if (result.stdout.trim() !== "") {
       expect(result.stdout).toContain("abbr");
       expect(result.stdout).toContain("git status -sb .");
@@ -153,6 +163,7 @@ describe("zsh plugin bootstrap", () => {
         ["-lic", ['bindkey "^]"', 'bindkey "^T"', 'bindkey "^[c"', 'bindkey "^gx"', 'bindkey "^g^x"'].join("; ")],
         {
           encoding: "utf8",
+          cwd: os.homedir(),
           env: {
             ...process.env,
             HOME: os.homedir(),
@@ -169,7 +180,7 @@ describe("zsh plugin bootstrap", () => {
       );
 
       expect(result.status).toBe(0);
-      expect(result.stderr.trim()).toBe("");
+      expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
       expect(result.stdout).toContain('"^]" _zsh_fzf_ghq_widget');
       expect(result.stdout).toContain('"^T" _zsh_fzf_file_widget');
       expect(result.stdout).toContain('"^[c" _zsh_fzf_cd_widget');
@@ -183,6 +194,7 @@ describe("zsh plugin bootstrap", () => {
   it("binds Ctrl-R when atuin is explicitly loaded", () => {
     const result = spawnSync("zsh", ["-lic", 'command -v atuin >/dev/null || exit 0; bindkey "^R"'], {
       encoding: "utf8",
+      cwd: os.homedir(),
       env: {
         ...process.env,
         HOME: os.homedir(),
@@ -198,7 +210,7 @@ describe("zsh plugin bootstrap", () => {
     });
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
     if (result.stdout.trim() !== "") {
       expect(result.stdout).toContain("^R");
       expect(result.stdout).toContain("atuin");
@@ -220,6 +232,7 @@ describe("zsh plugin bootstrap", () => {
       ],
       {
         encoding: "utf8",
+        cwd: os.homedir(),
         env: {
           ...process.env,
           HOME: os.homedir(),
@@ -237,7 +250,7 @@ describe("zsh plugin bootstrap", () => {
     );
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
     if (result.stdout.trim() !== "") {
       // The lazy path filters exactly this one init line; a change upstream means the EIO workaround needs revisiting.
       const lines = result.stdout.split("\n");
@@ -256,6 +269,7 @@ describe("zsh plugin bootstrap", () => {
       ],
       {
         encoding: "utf8",
+        cwd: os.homedir(),
         env: {
           ...process.env,
           HOME: os.homedir(),
@@ -271,7 +285,7 @@ describe("zsh plugin bootstrap", () => {
     );
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
     if (result.stdout.trim() !== "") {
       expect(result.stdout).toContain("z:");
       expect(result.stdout).toContain("j:");
@@ -303,6 +317,7 @@ describe("zsh plugin bootstrap", () => {
       ],
       {
         encoding: "utf8",
+        cwd: os.homedir(),
         env: {
           ...process.env,
           HOME: os.homedir(),
@@ -325,7 +340,7 @@ describe("zsh plugin bootstrap", () => {
     );
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
     expect(result.stdout).toContain("gh");
     expect(result.stdout).toContain("_gh");
     if (result.stdout.includes("__has_zoxide")) {
@@ -368,6 +383,7 @@ describe("zsh plugin bootstrap", () => {
       ["-lic", 'print -r -- "__git_widgets=$+ZSH_GIT_WIDGETS_LOADED"; bindkey -M emacs'],
       {
         encoding: "utf8",
+        cwd: os.homedir(),
         env: {
           ...process.env,
           HOME: os.homedir(),
@@ -390,7 +406,7 @@ describe("zsh plugin bootstrap", () => {
     );
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
 
     // git-widgets.zsh bails out when fzf / fzf-git.sh are absent (CI's minimal toolset),
     // so the bindings can only be asserted where the loader actually ran.
@@ -446,7 +462,7 @@ describe("zsh plugin bootstrap", () => {
     });
 
     expect(result.status).toBe(0);
-    expect(result.stderr.trim()).toBe("");
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
     expect(result.stdout.trim()).toBe(permanAwsVault);
   });
 });

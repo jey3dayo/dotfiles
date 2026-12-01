@@ -53,15 +53,19 @@ fi
 
 # Decrypt .env to .env.local (use a process-specific temp file for atomicity)
 # dotenvx はプロセス環境変数をファイルの復号値より優先するため、mise の env_file 注入
-# (.env.local の旧値) を引き継ぐと古い値を書き戻してしまう。env -i + shim 迂回で実行する
+# (.env.local の旧値) を引き継ぐと古い値を書き戻してしまう。env -i + shim 迂回で実行する。
+# dotenvx の wrapper は PATH 上の node を要るので、env -i の PATH へ node の場所を足す。
+# 鍵は -fk で渡す（DOTENV_PRIVATE_KEY_PATH は dotenvx に無く、cwd の .env.keys に頼ると復号できない）
 DOTENVX_BIN="$(mise which dotenvx 2>/dev/null || command -v dotenvx)"
+NODE_BIN="$(mise which node 2>/dev/null || command -v node || true)"
+DECRYPT_PATH="${NODE_BIN:+$(dirname "$NODE_BIN"):}/opt/homebrew/bin:/usr/bin:/bin"
 TEMP_FILE="$ENV_LOCAL.tmp.$$"
 old_umask=$(umask)
 umask 077
 : >"$TEMP_FILE"
 # Truncate can reuse a leftover path without rewriting mode; force 0600 before plaintext lands.
 chmod 600 "$TEMP_FILE"
-if env -i PATH=/opt/homebrew/bin:/usr/bin:/bin DOTENV_PRIVATE_KEY_PATH="$ENV_KEYS" "$DOTENVX_BIN" decrypt -f "$ENV_FILE" --stdout >>"$TEMP_FILE" 2>/dev/null; then
+if env -i PATH="$DECRYPT_PATH" "$DOTENVX_BIN" decrypt -f "$ENV_FILE" -fk "$ENV_KEYS" --stdout >>"$TEMP_FILE" 2>/dev/null; then
   umask "$old_umask"
   mv "$TEMP_FILE" "$ENV_LOCAL"
   chmod 600 "$ENV_LOCAL"
