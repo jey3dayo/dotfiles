@@ -208,6 +208,41 @@ printf '%s\\n' "SECRET=new"
     }
   });
 
+  it("decrypts with node on the sanitized PATH and an explicit keys file", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
+    const configHome = path.join(tempRoot, "config");
+    const fakeBin = path.join(tempRoot, "bin");
+    fs.mkdirSync(configHome, { recursive: true });
+    fs.mkdirSync(fakeBin, { recursive: true });
+
+    fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
+    fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
+
+    makeExecutable(path.join(fakeBin, "node"), "#!/usr/bin/env sh\nexit 0\n");
+    makeExecutable(
+      path.join(fakeBin, "dotenvx"),
+      `#!/usr/bin/env sh
+# mise の npm backend が作る wrapper と同じく、PATH 上の node に依存する。
+[ "$(command -v node)" = "${path.join(fakeBin, "node")}" ] || exit 127
+# 鍵は cwd の .env.keys ではなく -fk で明示される。
+case "$*" in *"-fk ${path.join(configHome, ".env.keys")}"*) ;; *) exit 2 ;; esac
+printf '%s\\n' "SECRET=decrypted"
+`,
+    );
+
+    try {
+      const result = runSetupEnv({
+        xdgConfigHome: configHome,
+        pathPrefix: [fakeBin],
+      });
+
+      expect(result.status).toBe(0);
+      expect(fs.readFileSync(path.join(configHome, ".env.local"), "utf8")).toBe("SECRET=decrypted\n");
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
   it("keeps decrypt temp file mode 0600 before plaintext is written", async () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
     const configHome = path.join(tempRoot, "config");
