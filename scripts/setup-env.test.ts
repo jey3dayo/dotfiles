@@ -222,9 +222,7 @@ printf '%s\\n' "SECRET=new"
     makeExecutable(
       path.join(fakeBin, "dotenvx"),
       `#!/usr/bin/env sh
-# mise の npm backend が作る wrapper と同じく、PATH 上の node に依存する。
 [ "$(command -v node)" = "${path.join(fakeBin, "node")}" ] || exit 127
-# 鍵は cwd の .env.keys ではなく -fk で明示される。
 case "$*" in *"-fk ${path.join(configHome, ".env.keys")}"*) ;; *) exit 2 ;; esac
 printf '%s\\n' "SECRET=decrypted"
 `,
