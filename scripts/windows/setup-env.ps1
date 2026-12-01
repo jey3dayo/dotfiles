@@ -5,7 +5,7 @@ $envFile = Join-Path $configRoot ".env"
 $envKeys = Join-Path $configRoot ".env.keys"
 $envLocal = Join-Path $configRoot ".env.local"
 $tempFile = "$envLocal.tmp.$PID"
-$opDotenvKeysVault = if ($env:OP_DOTENV_KEYS_VAULT) { $env:OP_DOTENV_KEYS_VAULT } else { "Dotfiles Automation" }
+$opDotenvKeysVault = if ($env:OP_DOTENV_KEYS_VAULT) { $env:OP_DOTENV_KEYS_VAULT } else { "Automation" }
 $previousMiseEnv = $env:MISE_ENV
 $usingWindowsMiseEnv = $false
 
