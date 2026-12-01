@@ -29,8 +29,11 @@ ignore = {
 
 -- Exclude directories
 exclude_files = {
-  "lua/plugins/",
   ".luarocks/",
   ".git/",
   "result/",
+}
+
+files["rex/"] = {
+  read_globals = { "rex" },
 }

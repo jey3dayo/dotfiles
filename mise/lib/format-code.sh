@@ -56,8 +56,8 @@ run_discovery() {
     yaml:check) fd -e yml -e yaml "${excludes[@]}" -X prettier --check --log-level error ;;
     lua:write) fd --hidden -e lua "${excludes[@]}" -X stylua ;;
     lua:check) fd --hidden -e lua "${excludes[@]}" -X stylua --check ;;
-    toml:write) fd -e toml "${excludes[@]}" --exclude nvim/stylua.toml -X env RUST_LOG=taplo=warn taplo format ;;
-    toml:check) fd -e toml "${excludes[@]}" --exclude nvim/stylua.toml -X env RUST_LOG=taplo=warn taplo format --check ;;
+    toml:write) fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format ;;
+    toml:check) fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format --check ;;
     python:write) fd -e py "${excludes[@]}" -X uvx ruff format ;;
     python:check) fd -e py "${excludes[@]}" -X uvx ruff format --check ;;
   esac
