@@ -96,9 +96,7 @@ if (Test-Path -LiteralPath $envLocal) {
 }
 
 try {
-  $previousKeyPath = $env:DOTENV_PRIVATE_KEY_PATH
-  $env:DOTENV_PRIVATE_KEY_PATH = $envKeys
-  $output = & $dotenvx.Source decrypt -f $envFile --stdout 2>$null
+  $output = & $dotenvx.Source decrypt -f $envFile -fk $envKeys --stdout 2>$null
   if ($LASTEXITCODE -ne 0) {
     throw "decrypt failed"
   }
@@ -121,12 +119,6 @@ try {
   [Console]::Error.WriteLine("")
   exit 1
 } finally {
-  if ($null -eq $previousKeyPath) {
-    Remove-Item Env:DOTENV_PRIVATE_KEY_PATH -ErrorAction SilentlyContinue
-  } else {
-    $env:DOTENV_PRIVATE_KEY_PATH = $previousKeyPath
-  }
-
   if ($usingWindowsMiseEnv) {
     if ($null -eq $previousMiseEnv) {
       Remove-Item Env:MISE_ENV -ErrorAction SilentlyContinue

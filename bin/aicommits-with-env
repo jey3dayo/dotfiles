@@ -11,7 +11,6 @@ git_config_global="${GIT_CONFIG_GLOBAL:-$HOME/.gitconfig}"
 env_secrets="${config_home}/.env.secrets"
 if [ -z "${OPENAI_API_KEY:-}" ] && [ -z "${_AIC_SECRETS_TRIED:-}" ] && [ -r "$env_secrets" ] && command -v dotenvx >/dev/null 2>&1; then
   export _AIC_SECRETS_TRIED=1
-  export DOTENV_PRIVATE_KEY_PATH="${config_home}/.env.keys"
   exec dotenvx run --quiet -f "$env_secrets" -- "$0" "$@"
 fi
 

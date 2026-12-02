@@ -3,6 +3,5 @@
 # 必要なコマンドだけ `ws <cmd>` で実行時に注入する（例: ws aicommits, ws op vault list）
 ws() {
   local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-  DOTENV_PRIVATE_KEY_PATH="$config_home/.env.keys" \
-    dotenvx run --quiet -f "$config_home/.env.secrets" -- "$@"
+  dotenvx run --quiet -f "$config_home/.env.secrets" -- "$@"
 }
