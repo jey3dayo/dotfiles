@@ -30,18 +30,7 @@ run = [
 # lint:links（外部URLチェック）を含む完全版。ci タスク経由で GitHub Actions でも実行される。
 # 高速版は lint:quick を使うこと（lint:links 除外、~3-5s）。
 description = "静的解析・構文チェックの集約タスク（書き込みなし）"
-depends = [
-  "lint:biome",
-  "lint:markdown",
-  "lint:yaml",
-  "lint:lua",
-  "lint:shell",
-  "lint:python",
-  "lint:dockerfile",
-  "lint:links",
-  "lint:actions",
-  "actions-lock:verify",
-]
+depends = ["lint:quick", "lint:links"]
 
 ["lint:quick"]
 description = "静的解析・構文チェックの軽量集約（lint:links を除外）"

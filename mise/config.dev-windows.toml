@@ -12,10 +12,8 @@ windows_default_file_shell_args = "cmd /c"
 corepack = false
 
 [env]
-YAMLLINT_CONFIG_FILE = "yamllint/config"
-MD_GLOB = "**/*.md"
+# MD_EXCLUDES は共通の除外から fisher と zsh/.zinit を外している。他の環境変数は config.toml が共通値を持つ
 MD_EXCLUDES = "#node_modules #.worktrees #.apm/skills #.claude/skills #.claude/worktrees #.codex/skills #result #result-* #tmp #.kiro #opencode/agents/*.md #opencode/commands/*.md"
-TASK_EXCLUDES = "--exclude .worktrees --exclude .apm/skills --exclude .claude/skills --exclude .claude/worktrees --exclude .codex/skills --exclude result --exclude tmp --exclude .luarocks --exclude .kiro --exclude opencode/agents --exclude opencode/commands --exclude apm.lock.yaml --exclude codexbar"
 
 [tools]
 # 共通 tools: conf.d/00-tools-all.toml（shellcheck / shfmt / yamllint は registry が Windows でも aqua / pipx に解決する）

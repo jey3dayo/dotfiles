@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-02
 audience: developer
 owner: dotfiles
 ---
@@ -22,7 +22,7 @@ owner: dotfiles
 
 | 影響             | 例                                                                                                          | 実行前の確認事項                                                                                                                                                                                                 |
 | ---------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 検証のみ         | `ci`、`ci:quick`、`check`、`format:*:check`、`brewfile:diff`、`audit:orphans`、`mise dotfiles status`       | 通常の品質確認として実行できます。                                                                                                                                                                               |
+| 検証のみ         | `ci`、`ci:quick`、`check`、`format:*:check`、`brewfile:diff`、`audit:orphans`、`mise dotfiles status`       | 通常の品質確認として実行できます。`ci` は `busted` が無い・壊れているときだけ `luarocks install --local busted` で導入します。                                                                                   |
 | 作業ツリー変更   | `format`、書き込みを行う `format:*`                                                                         | `format:*:check` はファイルを書き換えません。書き込みタスクは対象と差分を確認します。                                                                                                                            |
 | ローカル状態変更 | `ci:full`、`ci:verify-deploy`、`mise bootstrap`、`setup`、`brewfile:restore`、`mise dotfiles apply --force` | `ci:full` と `ci:verify-deploy` は内部で `mise dotfiles apply --yes --force` を実行し、既存の配布対象ファイルを上書きします。これらと `mise dotfiles apply --force` は、ユーザー確認なしで実行しないでください。 |
 | 外部取得・更新   | `update`、`update:brew`、`update:mise`                                                                      | 取得元と更新対象を確認します。                                                                                                                                                                                   |
