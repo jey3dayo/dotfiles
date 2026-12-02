@@ -1,0 +1,2 @@
+# cwd に関わらず、2027.6.0 で既定になる platform config の自動読み込みを使わない
+auto_env = false

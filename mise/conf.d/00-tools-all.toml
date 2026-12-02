@@ -3,7 +3,7 @@
 
 [tools]
 # Language Runtimes
-node = "lts"
+node = "26"
 
 # Package Managers
 "github:astral-sh/uv" = "latest"
