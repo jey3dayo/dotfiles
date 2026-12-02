@@ -42,4 +42,4 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 
 ## スキルが配布されない・古いとき
 
-`~/.claude/skills/` が空または古い場合は、apm-workspace checkout で `mise -C ~/src/github.com/jey3dayo/apm-workspace run native:sync` と `mise -C ~/src/github.com/jey3dayo/apm-workspace run doctor` の実行をユーザーに案内する（この repo のセッションからは操作しない）。手順の正本は apm-workspace の `docs/native-distribution.md` で、配布先は直接編集しない。
+`~/.claude/skills/` が空または古い場合は、apm-workspace checkout で `mise -C ~/src/github.com/jey3dayo/apm-workspace run native:sync` と `mise -C ~/src/github.com/jey3dayo/apm-workspace run doctor` の実行をユーザーに案内する（この repo のセッションからは操作しない）。手順の正本は `apm-workspace/docs/native-distribution.md` で、配布先は直接編集しない。
