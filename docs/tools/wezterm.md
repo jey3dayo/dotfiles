@@ -9,7 +9,7 @@ tags:
   - tool/wezterm
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-02
 audience: developer
 owner: dotfiles
 ---
@@ -129,7 +129,7 @@ return is_windows and win or {}
 
 ## 統合機能
 
-- テーマ: WezTerm と Alacritty は Gruvbox 系配色です。一方で Ghostty と Neovim は `0x96f` を採用しており、tmux の Gruvbox テーマも未適用（コメントアウト）のため、全ツールでの配色統一は行っていません。
+- テーマ: WezTerm は Gruvbox 系配色です。一方で Ghostty と Neovim は `0x96f` を採用しており、tmux の Gruvbox テーマも未適用（コメントアウト）のため、全ツールでの配色統一は行っていません。
 - 透明背景: 透過設定により、tmux やシェルと自然に調和する見た目にしています。
 - クロスプラットフォーム: macOS / Windows / Linux に対応しています。
 

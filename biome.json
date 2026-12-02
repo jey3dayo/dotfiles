@@ -23,7 +23,6 @@
       "!**/.venv",
       "!**/karabiner",
       "!**/raycast",
-      "!**/.vimperator",
       "!**/rest-client",
       "!**/fisher",
       "!**/Brewfile.lock.json",

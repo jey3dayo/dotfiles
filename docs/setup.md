@@ -9,7 +9,7 @@ tags:
   - layer/core
   - environment/cross-platform
   - audience/beginner
-timestamp: 2026-11-27
+timestamp: 2026-12-02
 audience: beginner
 owner: dotfiles
 ---
@@ -250,7 +250,7 @@ atuin status   # Last sync / Username / Sync frequency を表示
 
 - 仕事用環境: 職場固有の Git 設定は `~/.gitconfig_local` に記述します。
 - SSH 鍵: `ssh-keygen -t ed25519 -C "email@example.com"` で生成します。
-- ターミナル: Rex は `Ctrl+X` → `r`、Ghostty は `Ctrl+B` → `r` で再読み込み、WezTerm は設定を自動再読み込みしますが、Alacritty は再起動が必要です。
+- ターミナル: Rex は `Ctrl+X` → `r`、Ghostty は `Ctrl+B` → `r` で再読み込み、WezTerm は設定を自動再読み込みします。
 - 秘密情報・環境変数: `dotenvx` / `.env.keys` / 1Password service account の運用は [1Password CLI](tools/1password.md) を参照してください。
 
 ## Maintenance

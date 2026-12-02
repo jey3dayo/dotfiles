@@ -9,7 +9,7 @@ tags:
   - tool/zsh
   - environment/cross-platform
   - audience/advanced
-timestamp: 2026-11-27
+timestamp: 2026-12-02
 audience: advanced
 owner: dotfiles
 ---
@@ -56,7 +56,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/zsh.md`](../../.claude/
 4. 対話シェルでは `zsh/.zshrc` が以下の順に読み込みます。
    - Core shell state: `lib/core/path.zsh`（直後に `mise activate zsh` を実行）、`lib/core/options.zsh`、`lib/core/history.zsh`
    - Completion setup: `lib/completion/completion.zsh`, `lib/completion/ni.zsh`, `lib/completion/gh-completion.zsh`, `lib/integrations/aicommits.zsh`
-   - Agent integrations: `lib/integrations/agmsg.zsh`, `lib/integrations/codex.zsh`, `lib/integrations/secrets.zsh`
+   - Agent integrations: `lib/integrations/codex.zsh`, `lib/integrations/secrets.zsh`
    - Key bindings and widgets: `lib/widgets/fzf.zsh`, `lib/widgets/fzf-tab.zsh`, `lib/widgets/git-widgets.zsh`
    - Interactive input integrations: `lib/integrations/abbr.zsh`, `lib/integrations/atuin.zsh`, `lib/integrations/zoxide.zsh`, `lib/widgets/autosuggestions.zsh`
    - Platform-specific setup: `lib/platform/wsl.zsh`
@@ -88,7 +88,6 @@ zsh/
 │   │   └── prompt.zsh
 │   ├── integrations/
 │   │   ├── abbr.zsh
-│   │   ├── agmsg.zsh
 │   │   ├── aicommits.zsh
 │   │   ├── atuin.zsh
 │   │   ├── codex.zsh

@@ -23,7 +23,6 @@ source_zsh_lib completion/gh-completion.zsh
 source_zsh_lib integrations/aicommits.zsh
 
 # Agent integrations
-source_zsh_lib integrations/agmsg.zsh
 source_zsh_lib integrations/codex.zsh
 source_zsh_lib integrations/secrets.zsh
 
