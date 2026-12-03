@@ -85,6 +85,7 @@ pre-commit:
       run: gitleaks git --staged --config=.gitleaks.toml --redact
 
 pre-push:
+  parallel: true
   jobs:
     - name: format
       glob:
