@@ -13,12 +13,22 @@ fpath=(
   "${fpath[@]}"
 )
 
-# mise completion is regenerated locally (not tracked in git; its output
-# embeds a version string that would otherwise churn every commit).
-if (( ${+commands[mise]} )); then
-  local mise_comp="${ZDOTDIR:-$HOME/.config/zsh}/completions/_mise"
-  [[ -f "$mise_comp" ]] || mise completion zsh >| "$mise_comp" 2>/dev/null
-fi
+# Generated completions are created locally when missing (not tracked in git:
+# their output embeds tool versions and churns on every tool update).
+# `mise run update:completions` refreshes them.
+local -A generated_comps=(
+  _mise "mise completion zsh"
+  _sheldon "sheldon completions --shell zsh"
+  _task "task --completion zsh"
+)
+local comp_name comp_file comp_out
+for comp_name in "${(k)generated_comps[@]}"; do
+  comp_file="${ZDOTDIR:-$HOME/.config/zsh}/completions/$comp_name"
+  [[ -f "$comp_file" ]] && continue
+  (( ${+commands[${generated_comps[$comp_name][(w)1]}]} )) || continue
+  comp_out="$(${=generated_comps[$comp_name]} 2>/dev/null)" && [[ -n "$comp_out" ]] && print -r -- "$comp_out" >| "$comp_file"
+done
+unset generated_comps comp_name comp_file comp_out
 
 add_fpath "${XDG_DATA_HOME:-$HOME/.local/share}/sheldon/repos/github.com/eza-community/eza/completions/zsh"
 add_fpath "$HOME/.bun"
