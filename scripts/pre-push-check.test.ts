@@ -15,7 +15,7 @@ const classify = (files: string[]) =>
 
 (isWindows ? describe.skip : describe)("mise/lib/pre-push-check.sh --classify", () => {
   it("selects TypeScript tests for bin and scripts paths", () => {
-    const result = classify(["bin/send-telegram", "README.md"]);
+    const result = classify(["bin/copypath", "README.md"]);
     expect(result.status).toBe(0);
     expect(result.stdout.trim()).toBe("1 0");
   });
