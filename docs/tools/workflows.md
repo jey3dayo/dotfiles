@@ -54,10 +54,15 @@ hook やタスクの対象・引数を変えるときは `lefthook.yml` と該�
 
 ツールをどの層で管理するかは [Package Management Philosophy](../setup.md#package-management-philosophy) を参照してください。formula の宣言管理は mise bootstrap が担い、Brewfile は cask / MAS / VS Code 拡張と例外を保持します。
 
-| パッケージ | 設定                        | 理由                     |
-| ---------- | --------------------------- | ------------------------ |
-| `mysql`    | `restart_service: :changed` | 更新時にサービスを再起動 |
-| `utf8proc` | `args: ["HEAD"]`            | Julia の依存関係         |
+| パッケージ                    | 設定                        | 理由                            |
+| ----------------------------- | --------------------------- | ------------------------------- |
+| `mysql`                       | `restart_service: :changed` | 更新時にサービスを再起動        |
+| `utf8proc`                    | `args: ["HEAD"]`            | Julia の依存関係                |
+| `daipeihust/tap/im-select`    | `trusted: true`             | macOS の入力ソース切替          |
+| `steipete/tap/peekaboo`       | `trusted: true`             | macOS の画面操作・キャプチャ    |
+| `steipete/tap/remindctl`      | `trusted: true`             | Apple Reminders の CLI 操作     |
+| `perman/tap/perman-aws-vault` | `trusted: true`             | AWS 認証情報の管理（aws-vault） |
+| `olets/tap/zsh-abbr@6`        | `trusted: true`             | zsh の abbreviation 展開        |
 
 `mise run brewfile:diff` はインストール状態と Brewfile の差分を報告し、Brewfile は変更しません。「未インストール」はマシン構成の違いによって生じるため、それだけを理由に削除対象にはしません。
 
