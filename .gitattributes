@@ -3,7 +3,6 @@
 
 # Lock files (auto-generated, suppress diff, use ours on merge)
 nvim/lazy-lock.json linguist-generated=true -diff merge=ours
-Brewfile.lock.json linguist-generated=true -diff merge=ours
 
 # Scripts and config files (force LF)
 *.sh text eol=lf

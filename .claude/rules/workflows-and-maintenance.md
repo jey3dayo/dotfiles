@@ -6,7 +6,6 @@ paths:
   - ".mise.toml"
   - "mise/config.toml"
   - "Brewfile"
-  - "Brewfile.lock.json"
 source: docs/tools/workflows.md
 ---
 

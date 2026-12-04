@@ -25,7 +25,6 @@
       "!**/raycast",
       "!**/rest-client",
       "!**/fisher",
-      "!**/Brewfile.lock.json",
       "!**/.vim/lazy-lock.json",
       "!**/.surfingkeys.js",
       "!**/agents/scripts",
