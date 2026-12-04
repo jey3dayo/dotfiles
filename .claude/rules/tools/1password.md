@@ -14,31 +14,13 @@ Purpose: enforce 1Password CLI usage, service account boundaries, and token stor
 
 Detailed Reference: See [docs/tools/1password.md](../../../docs/tools/1password.md) for the full operational guide and rotation steps.
 
-## Authentication modes
+## Hard rules
 
-- Use desktop app integration for human, interactive `op` usage.
-- Use `OP_SERVICE_ACCOUNT_TOKEN` for automation and non-interactive agent flows.
-- Do not rely on service accounts to access built-in vaults such as `Private`, `Personal`, or `Employee`.
-
-## Vault and item rules
-
-- Automation secrets belong in the normal vault `Automation`.
-- The dotenv private key item is `.env.keys | dotfiles` with item ID `mzy4lhfwqbtbtr3rm466qhrouq`.
-- Keep user-facing restore hints aligned with the current item title and vault name.
-
-## Token handling
-
-- Store `OP_SERVICE_ACCOUNT_TOKEN` in the dotenvx-managed `~/.config/.env.secrets`
-  file as an `encrypted:` value.
-- Do not keep a plaintext token cache under `~/.config/op/`.
-- Rotate tokens by updating the dotenvx value and invalidating the old token or
-  service account in 1Password.
-
-## Shell integration
-
-- PowerShell loads the token from `powershell/profile.d/env.ps1`.
-- Zsh loads the token from `zsh/lib/integrations/secrets.zsh`.
-- Use `dotenvx run -f ~/.config/.env.secrets -- op ...` or the shell helper wrappers
-  for service-account automation.
-- When `OP_SERVICE_ACCOUNT_TOKEN` is present, avoid forcing `--account`; only pass `--account` for app-integration flows.
+- Interactive human `op` usage goes through the desktop app integration; automation and non-interactive agent flows use `OP_SERVICE_ACCOUNT_TOKEN`.
+- Service accounts cannot access built-in vaults (`Private`, `Personal`, `Employee`); automation secrets belong in the `Automation` vault only, with the minimum permissions required.
+- The dotenv private key item is `.env.keys | dotfiles` (item ID `mzy4lhfwqbtbtr3rm466qhrouq`, vault `Automation`). Keep user-facing restore hints aligned with this item title and vault name.
+- Store `OP_SERVICE_ACCOUNT_TOKEN` only as an `encrypted:` value in the dotenvx-managed `~/.config/.env.secrets`; never keep a plaintext token cache under `~/.config/op/`.
+- Run service-account commands as `dotenvx run -f ~/.config/.env.secrets -- op ...` or via the shell helper wrappers. When `OP_SERVICE_ACCOUNT_TOKEN` is present, do not force `--account`; pass it only for app-integration flows.
 - macOS GUI apps do not source `~/.config/.env.local`; expose only required keys through mise bootstrap managed LaunchAgents (`[bootstrap.macos.launchd.agents]`) and `launchctl setenv`.
+
+The two-layer dotenvx layout (`.env` / `.env.secrets`), token rotation steps, and the post-rotation verification checklist live in the Detailed Reference.
