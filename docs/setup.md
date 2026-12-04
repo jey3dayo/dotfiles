@@ -198,7 +198,7 @@ sudo pacman -S --noconfirm git zsh curl
 2. 以下のコマンドで定期的に重複を確認します。
    - `npm -g list --depth=0` — ローカルリンク（`astro-my-profile`, `zx-scripts`）のみであること
    - `brew list --formula` — `mise` 管理ツールが含まれていないこと
-   - `windows/chocolatey/packages.config` — `mise/config.dev-windows.toml` にある CLI / ランタイムを重複追加していないこと
+   - `windows/chocolatey/packages.config` — `mise/conf.d/00-tools-all.toml`（共通）や `mise/config.dev.toml` 等で mise 管理している CLI / ランタイムを重複追加していないこと
 
 詳細は [Mise Reference](tools/mise.md) と [Workflows & Maintenance](tools/workflows.md) を参照してください。
 

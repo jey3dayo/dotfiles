@@ -30,7 +30,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 ├── ghq.gitconfig               # ghq のルート設定
 ├── 1password.gitconfig         # 1Password 署名設定（任意で include）
 ├── attributes                  # グローバル gitattributes
-├── local.gitconfig             # ローカル用サンプル（自動読み込みはしません）
+├── local.gitconfig             # 個人の [user] 設定（自動読み込みはしません）
 ├── hooks/
 │   └── post-checkout           # 新規 worktree へ gitignore 対象の .env 系を symlink するフック
 ├── template/
