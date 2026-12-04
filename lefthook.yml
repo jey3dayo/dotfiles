@@ -110,6 +110,7 @@ pre-push:
     - name: test-ts
       glob:
         - "bin/**"
+        - ".claude/skills/**"
         - "scripts/**"
         - "zsh/**"
         - "mise/lib/**"

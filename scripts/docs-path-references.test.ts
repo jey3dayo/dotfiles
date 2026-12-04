@@ -26,6 +26,16 @@ describe("docs path references", () => {
     expect(findBrokenReferences(root, tracked)).toEqual([{ doc: "docs/guide.md", reference: "scripts/removed.sh" }]);
   });
 
+  it("also scans skill documents under .agents", () => {
+    const { root, tracked } = writeTree({
+      "scripts/setup.sh": "",
+      ".agents/skills/demo/SKILL.md": "See `scripts/removed.sh`.\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: ".agents/skills/demo/SKILL.md", reference: "scripts/removed.sh" },
+    ]);
+  });
+
   it("accepts existing directories and the ~/.config prefix, and reports a missing prefixed path", () => {
     const { root, tracked } = writeTree({
       "scripts/setup.sh": "",
