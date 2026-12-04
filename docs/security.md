@@ -84,9 +84,9 @@ cp .config/newtool/config.local .config/newtool/config.local.example
 ```bash
 mise install           # lefthook と gitleaks をインストール
 lefthook install       # Git hook をインストール
-sh ./scripts/setup-gitleaks.sh
-sh ./scripts/setup-gitleaks.sh --create-baseline  # ベースラインを作成（既存の検出結果を除外）
 ```
+
+フックは lefthook が管理します。`pre-commit` でステージ済みファイルを gitleaks が検査し、`pre-push` で `mise run ci:gitleaks`（履歴全体）が毎回自動実行されます。`scripts/setup-gitleaks.sh` は `pre-commit` フレームワーク前提（`pre-commit install` を実行する）のため、このリポジトリでは使いません。
 
 ### 日常的な使用
 
@@ -99,13 +99,7 @@ mise run ci:gitleaks                      # CI と同じシークレットスキ
 
 ### 誤検知（False Positive）への対応
 
-ベースラインへ追加する場合:
-
-```bash
-sh ./scripts/setup-gitleaks.sh --create-baseline
-```
-
-該当行を個別に除外する場合（コメント付与）:
+誤検知は該当行を個別に除外します（コメント付与）。ベースライン方式（`.gitleaksignore`）は `scripts/setup-gitleaks.sh --create-baseline` で作成する前提でしたが、同スクリプトは `pre-commit` フレームワーク必須のためこのリポジトリでは使いません。
 
 ```python
 API_KEY = "example_key_for_documentation"  # gitleaks:allow

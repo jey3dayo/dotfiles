@@ -3,7 +3,6 @@ paths:
   - "ghostty/**/*"
   - "docs/tools/ghostty.md"
 source: docs/tools/ghostty.md
-references: karabiner/karabiner.json
 ---
 
 # Ghostty Rules
