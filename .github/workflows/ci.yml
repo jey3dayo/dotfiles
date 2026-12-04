@@ -23,6 +23,7 @@ on:
       - "**/*.tsx"
       - "bin/**"
       - "zsh/bin/**"
+      - ".claude/skills/**"
       - "**/*.json"
       - "**/*.jsonc"
       - "biome.json"
