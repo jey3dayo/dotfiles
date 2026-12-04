@@ -11,7 +11,7 @@ const INLINE_CODE = /(?<!`)`([^`\n]+)`(?!`)/g;
 const isDocFile = (file: string): boolean =>
   file === "AGENTS.md" ||
   file === "CLAUDE.md" ||
-  ((file.startsWith("docs/") || file.startsWith(".claude/")) && file.endsWith(".md"));
+  ((file.startsWith("docs/") || file.startsWith(".claude/") || file.startsWith(".agents/")) && file.endsWith(".md"));
 
 const ancestorDirs = (file: string): string[] => {
   const dirs: string[] = [];

@@ -15,18 +15,15 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 
 ## repo-local skill の扱い
 
-`apm.yml` の `dependencies.apm` が自リポジトリの `skills/*` を宣言している場合（この repo の `skills/{nvim,wezterm,zsh}` が該当）、その skill は managed catalog に属さない。
+この repo の `nvim` / `wezterm` / `zsh` は managed catalog に属さない repo-local skill。
 
-- 正本は repo 内の `skills/**`。`.claude/skills/**` と `.agents/skills/**` は配布先なので直接編集しない。
-- 依存は SHA で pin する（`jey3dayo/dotfiles/skills/<name>#<40桁 SHA>`）。self-reference でも pin しないと解決が不安定になる。
-- 変更手順は「`skills/**` を編集 → commit → **push** → `apm.yml` の pin を push 済みの SHA へ bump → `apm install` → lock ごと commit」。依存はリモート ref を解決するため、push 前に `apm install` すると配布先が古い内容へ巻き戻る。pin を bump し忘れると、正本を変えても配布先は古い SHA の内容のままになる。
-- `apm audit` は正本の変更を drift として報告するので、drift の解消は push と pin bump のあとに行う。
-- `apm.lock.yaml` の更新はこの再配布の一部であり、上の「APM を操作しない」が禁じる対象には含めない。
-- ドリフトの有無は `apm audit`（read-only）で確認する。`No drift detected` になれば同期済み。
+- 正本は `.agents/skills/<name>/`。`.claude/skills/<name>` はそこへの相対 symlink で、実体を置かない。編集は `.agents/skills/**` に行い、再配布の手順は無い。
+- この repo では APM の依存・pin・lock を使わない（`apm.yml` と `apm.lock.yaml` は置かない）。
+- symlink が実ファイルとして展開される環境（Windows の `core.symlinks=false` など）では、`.claude/skills` が空に見える。
 
 ## 判断基準
 
-- 同名 skill が複数箇所にある場合は ownership を確認してから編集する。まず `apm.yml` の `dependencies.apm` に自リポジトリの宣言があるかを見る。あれば repo-local、なければ managed catalog。
+- 同名 skill が複数箇所にある場合は ownership を確認してから編集する。まず `.agents/skills/<name>/` に実体があるかを見る。あれば repo-local、なければ managed catalog。
 - routing 監査や patch 提案が `~/.claude/skills/**` などの配布先を指していても、そのまま適用せず編集元の path に引き直す。
 - local fix が必要でも、まず apm-workspace checkout の `catalog/**` を正本として扱えるかを確認する。
 

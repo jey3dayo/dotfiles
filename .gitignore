@@ -220,9 +220,6 @@ browser-harness/
 ## rclone (contains credentials)
 rclone/
 
-## APM dependencies
-apm_modules/
-
 # AI Tools
 ## Claude AI
 claude/*
