@@ -45,7 +45,7 @@ ws aicommits                                      # 任意の CLI に注入し�
 dotenvx run -f ~/.config/.env.secrets -- <cmd>    # helper がない環境での直接実行
 ```
 
-- 定常的に使うスクリプトは helper に頼らず、「キーが未設定なら `dotenvx run -f .env.secrets` で自身を再実行する」ガードを冒頭に置きます（実例: `bin/check-telegram-api`）。ガード変数は `exec` の前に必ず `export` してください（bash では `VAR=1 exec cmd` と書いても `exec` 先へ引き継がれず、無限再帰になります）。鍵は `dotenvx run` が `-f` で指したファイルと同じディレクトリの `.env.keys` から読むので、鍵の場所を渡す変数は要りません（`DOTENV_PRIVATE_KEY_PATH` は dotenvx が読まない変数です）。`dotenvx decrypt` は cwd の `.env.keys` を探すため、cwd が違う場所では `-fk` で渡します。
+- 定常的に使うスクリプトは helper に頼らず、「キーが未設定なら `dotenvx run -f .env.secrets` で自身を再実行する」ガードを冒頭に置きます。ガード変数は `exec` の前に必ず `export` してください（bash では `VAR=1 exec cmd` と書いても `exec` 先へ引き継がれず、無限再帰になります）。鍵は `dotenvx run` が `-f` で指したファイルと同じディレクトリの `.env.keys` から読むので、鍵の場所を渡す変数は要りません（`DOTENV_PRIVATE_KEY_PATH` は dotenvx が読まない変数です）。`dotenvx decrypt` は cwd の `.env.keys` を探すため、cwd が違う場所では `-fk` で渡します。
 - 新しい秘密情報は原則 `.env.secrets` に追加します。常時注入層へ入れるのは「全プロセスから見えてよい」と判断できるものに限ります。
 
 ```sh
