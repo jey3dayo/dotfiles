@@ -1,6 +1,4 @@
-package.path = "hammerspoon/?.lua;" .. package.path
-
-local mic_rules = require "mic_rules"
+local mic_rules = require "hammerspoon.mic_rules"
 
 local HOME_DISPLAY = "DELL P3425WE"
 local BUILT_IN_DISPLAY = "Built-in Retina Display"

@@ -36,17 +36,17 @@ local function apply_mic_debounced()
   apply_timer = hs.timer.doAfter(DEBOUNCE_SECONDS, apply_mic)
 end
 
-local screen_watcher = hs.screen.watcher.new(apply_mic_debounced)
-screen_watcher:start()
+mic_screen_watcher = hs.screen.watcher.new(apply_mic_debounced)
+mic_screen_watcher:start()
 
 hs.audiodevice.watcher.setCallback(apply_mic_debounced)
 hs.audiodevice.watcher.start()
 
-local caffeinate_watcher = hs.caffeinate.watcher.new(function(event)
+mic_caffeinate_watcher = hs.caffeinate.watcher.new(function(event)
   if event == hs.caffeinate.watcher.systemDidWake or event == hs.caffeinate.watcher.screensDidWake then
     apply_mic_debounced()
   end
 end)
-caffeinate_watcher:start()
+mic_caffeinate_watcher:start()
 
 apply_mic()
