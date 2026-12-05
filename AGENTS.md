@@ -47,6 +47,7 @@
 | repo-local skill の実体は `.agents/skills/<name>/` の 1 か所に置き、`.claude/skills/<name>` は相対 symlink にする                          | `scripts/repo-local-skills.test.ts`                                           |
 | `docs/` 配下の Markdown は必須 frontmatter 項目、日付形式、タグ接頭辞の規約に従う                                                          | `scripts/docs-metadata.test.ts`（`mise run test:ts`、`ci` に含まれる）        |
 | Ghostty のキーバインドは重複させず、Rex と Herdr のプレフィックスをそろえる。Ghostty はそのプレフィックスと Herdr のリサイズキーを使わない | `scripts/terminal-key-checks.test.ts`（`mise run test:ts`、`ci` に含まれる）  |
+| 追跡ファイル上の mise、Brewfile、npm グローバル、standalone の二重宣言を検査する。OS 別に導入する `gh` は例外                              | `scripts/tool-install-layers.test.ts`（`mise run test:ts`、`ci` に含まれる）  |
 
 - リポジトリ内のパスはルート基準で書ける。`Brewfile` や `.gitignore` などのルートファイルは名前だけでも検査する。その他の Markdown ファイル名だけの参照と `./`・`../` で始まる参照は、その参照を書いた文書のディレクトリを基準とする。
 - ツールの文書・ルール・スキル（ファイル名またはスキル名がルート直下のディレクトリ名と一致するもの）では、ツール直下にあるディレクトリ名で始まる参照はツールを基準とする。ルートにも同名のディレクトリがある場合、ルート側は `~/.config/` から書く。下位ディレクトリの略記も同じツール内で解決する。

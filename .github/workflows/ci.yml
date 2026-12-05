@@ -3,6 +3,7 @@ name: CI - Format and Lint
 on:
   push:
     paths: &ci_paths
+      - "Brewfile"
       - "**/*.md"
       - "**/*.yml"
       - "**/*.yaml"
