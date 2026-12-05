@@ -116,6 +116,9 @@ pre-push:
         - "mise/lib/**"
         - "mise/local-tasks/**"
         - ".mise.toml"
+        - "ghostty/config"
+        - "herdr/config.toml"
+        - "rex/init.lua"
       run: mise run test:ts
     - name: test-lua
       glob: "*.lua"

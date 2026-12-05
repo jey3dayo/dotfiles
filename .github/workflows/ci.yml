@@ -32,6 +32,8 @@ on:
       - ".luacheckrc"
       - ".styluaignore"
       - ".mise.toml"
+      - "ghostty/config"
+      - "herdr/config.toml"
       - "mise.toml"
       - "mise/**/*.toml"
       - ".markdown-link-check.json"

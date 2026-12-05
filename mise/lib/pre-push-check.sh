@@ -70,7 +70,7 @@ changed_files() {
 # TS covers bin/, scripts/, zsh/, mise/; Lua covers *.lua files and spec trees.
 mark_tests_for_file() {
   case "$1" in
-    bin/* | scripts/* | zsh/* | mise/lib/* | mise/local-tasks/* | .mise.toml)
+    bin/* | scripts/* | zsh/* | mise/lib/* | mise/local-tasks/* | .mise.toml | ghostty/config | herdr/config.toml | rex/init.lua)
       run_ts=1
       ;;
   esac
