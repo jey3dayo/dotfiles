@@ -116,6 +116,41 @@ describe("docs path references", () => {
     ]);
   });
 
+  it("prefers the tool directory when it shares a directory name with the root", () => {
+    const { root, tracked } = writeTree({
+      "bin/root-only": "",
+      "zsh/bin/zsh-benchmark": "",
+      "scripts/setup.sh": "",
+      "docs/tools/bin/doc-only": "",
+      "docs/tools/zsh.md": [
+        "`bin/zsh-benchmark` `bin/root-only` `~/.config/bin/root-only`",
+        "`scripts/setup.sh` `./bin/doc-only` `bin/doc-only` `./bin/zsh-benchmark`",
+      ].join("\n"),
+      ".claude/rules/tools/zsh.md": "`bin/zsh-benchmark`\n",
+      ".agents/skills/zsh/SKILL.md": "`bin/zsh-benchmark`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/zsh.md", reference: "bin/root-only" },
+      { doc: "docs/tools/zsh.md", reference: "bin/doc-only" },
+      { doc: "docs/tools/zsh.md", reference: "./bin/zsh-benchmark" },
+    ]);
+  });
+
+  it("does not resolve a tool-relative reference inside an unrelated tool", () => {
+    const { root, tracked } = writeTree({
+      "nvim/init.lua": "",
+      "nvim/lua/settings/options.lua": "",
+      "zsh/lib/core/path.zsh": "",
+      "zsh/settings/options.zsh": "",
+      "docs/tools/nvim.md":
+        "`lib/core/path.zsh` `zsh/lib/core/path.zsh` `settings/options.lua` `settings/options.zsh`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/nvim.md", reference: "lib/core/path.zsh" },
+      { doc: "docs/tools/nvim.md", reference: "settings/options.zsh" },
+    ]);
+  });
+
   it("ignores fenced code, commands, other repositories, home paths, URLs and placeholders", () => {
     const { root, tracked } = writeTree({
       "scripts/setup.sh": "",

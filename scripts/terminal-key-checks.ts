@@ -86,7 +86,7 @@ export const findTerminalKeyCollisions = ({ ghostty, rex, herdr }: TerminalConfi
   const resize = "resize_mode" in keys ? keys.resize_mode : undefined;
   const resizeChords = (Array.isArray(resize) ? resize : [resize])
     .filter((key): key is string => typeof key === "string" && key.length > 0)
-    .map(normalizeChord);
+    .map((key) => normalizeChord(key.replace(/\s+/g, "")));
   const prefixes = rexPrefixes(rex);
   if (typeof prefix !== "string" || !prefix.trim()) {
     issues.push("herdr/config.toml: [keys].prefix must be set");

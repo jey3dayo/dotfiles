@@ -17,7 +17,7 @@ const ROOT_FILES = new Set([
   "CLAUDE.md",
   "README.md",
 ]);
-const NON_REPOSITORY_REFERENCES = [
+const NON_REPOSITORY_REFERENCES: readonly (BrokenReference & { reason: string })[] = [
   {
     doc: ".claude/rules/tools/1password.md",
     reference: "~/.config/op/",
@@ -49,6 +49,12 @@ const isDocFile = (file: string): boolean =>
   file === "AGENTS.md" ||
   file === "CLAUDE.md" ||
   ((file.startsWith("docs/") || file.startsWith(".claude/") || file.startsWith(".agents/")) && file.endsWith(".md"));
+
+const toolDirectoryFor = (doc: string, dirs: ReadonlySet<string>): string | undefined => {
+  const tool =
+    /^(?:docs|\.claude\/rules)\/tools\/([^/]+)\.md$/.exec(doc)?.[1] ?? /^\.agents\/skills\/([^/]+)\//.exec(doc)?.[1];
+  return tool && dirs.has(tool) ? tool : undefined;
+};
 
 const ancestorDirs = (file: string): string[] => {
   const dirs: string[] = [];
@@ -83,13 +89,17 @@ const repositoryCandidates = (span: string, doc: string, known: Set<string>, dir
   }
   if (ROOT_FILES.has(target)) return [target];
   if (!target.includes("/") && target.endsWith(".md")) return [path.posix.join(path.posix.dirname(doc), target)];
-  if (known.has(target)) return [target];
-
   const [first, ...rest] = target.split("/");
-  if (!rest.length && !span.endsWith("/")) return [];
+  if (!rest.length && !span.endsWith("/")) return known.has(target) ? [target] : [];
+
+  const tool = toolDirectoryFor(doc, dirs);
+  if (tool && dirs.has(path.posix.join(tool, first))) return [path.posix.join(tool, target)];
   if (dirs.has(first)) return [path.posix.normalize(target)];
 
-  return [...dirs].filter((dir) => path.posix.basename(dir) === first).map((dir) => path.posix.join(dir, ...rest));
+  const nestedDirs = [...dirs].filter((dir) => path.posix.basename(dir) === first);
+  const scopedDirs = tool ? nestedDirs.filter((dir) => dir.startsWith(`${tool}/`)) : nestedDirs;
+  if (tool && nestedDirs.length && !scopedDirs.length) return [path.posix.join(tool, target)];
+  return scopedDirs.map((dir) => path.posix.join(dir, ...rest));
 };
 
 export const findBrokenReferences = (root: string, trackedFiles: readonly string[]): BrokenReference[] => {

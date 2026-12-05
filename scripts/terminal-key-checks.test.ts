@@ -104,6 +104,18 @@ describe("terminal key collisions", () => {
     ]);
   });
 
+  it("detects both Herdr resize key conflicts when the array entries contain spaces", () => {
+    const issues = findTerminalKeyCollisions({
+      ...configs,
+      herdr: '[keys]\nprefix = "ctrl+x"\nresize_mode = ["alt + r", "alt+t "]\n',
+      ghostty: `${ghostty}keybind = alt+r=ignore\nkeybind = alt+t=ignore`,
+    });
+    expect(issues).toEqual([
+      expect.stringContaining("alt+r conflicts with Herdr [keys].resize_mode"),
+      expect.stringContaining("alt+t conflicts with Herdr [keys].resize_mode"),
+    ]);
+  });
+
   it("ignores Rex binds inside Lua long comments", () => {
     expect(
       findTerminalKeyCollisions({
