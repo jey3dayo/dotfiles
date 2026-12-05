@@ -45,4 +45,5 @@ owner: dotfiles
 - [Ghostty](tools/ghostty.md) - Ghostty ターミナルの設定と `Ctrl+B` リーダーキー
 - [WezTerm](tools/wezterm.md) - WezTerm ターミナルの設定とキーバインド
 - [Karabiner-Elements](tools/karabiner.md) - macOS のキーバインド設定とリーダーキー実装パターン
+- [Hammerspoon](tools/hammerspoon.md) - ディスプレイ接続状況に応じたマイク自動切替
 - [SSH](tools/ssh.md) - SSH の階層設定と診断手順
