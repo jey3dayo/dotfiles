@@ -13,8 +13,7 @@ Detailed Reference: See [docs/tools/wezterm.md](../../../docs/tools/wezterm.md) 
 
 ## Config structure
 
-- Files: wezterm.lua (entry), config.lua (base settings), constants.lua, keybinds.lua, key_tables.lua, ui.lua, events.lua, utils.lua, os.lua, win.lua.
-- Defaults: Gruvbox theme, 92% opacity (`constants.DEFAULT_OPACITY`), tab bar at bottom, `front_end = "OpenGL"` with `max_fps = 60` in config.lua.
+- Entry point is `wezterm/wezterm.lua`. File layout and default values are in `docs/tools/wezterm.md`; rendering is set in `wezterm/config.lua`, the theme and opacity in `wezterm/ui.lua` and `wezterm/constants.lua`.
 
 ## Key bindings
 
@@ -22,9 +21,8 @@ Detailed Reference: See [docs/tools/wezterm.md](../../../docs/tools/wezterm.md) 
 
 ## Platform handling
 
-- os.lua detects Windows via `wezterm.target_triple` and merges win.lua (default_domain WSL:Ubuntu).
-- Troubleshooting options: `wezterm --config 'front_end="Software"' start` for software rendering, `wezterm show-keys` to inspect key assignments.
+- Windows/WSL settings are split out in `wezterm/os.lua` and `wezterm/win.lua`. Software-rendering troubleshooting is in `docs/tools/wezterm.md`; `wezterm show-keys` inspects key assignments.
 
 ## Maintenance
 
-- Installed as the Homebrew cask `wezterm@nightly` (Brewfile); update that cask, not `wezterm`. Theme is not unified across tools (Neovim uses 0x96f); keep the shared key philosophy.
+- Installed as the Homebrew cask `wezterm@nightly` (Brewfile); update that cask, not `wezterm`. Theme is not unified across tools; keep the shared key philosophy.

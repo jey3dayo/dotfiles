@@ -11,11 +11,6 @@ Zsh review should begin by confirming that the target is actually Zsh, then chec
 
 ## When to Use
 
-- `.zshrc` や `.zprofile` をレビューしたい
-- 起動が遅い、plugin load が重い、PATH 順序が怪しい
-- lazy loading や plugin manager の整理をしたい
-- Zsh 設定を modular に保てているか確認したい
-
 使わない場面:
 
 - bash-only 設定をレビューしたい
@@ -65,14 +60,7 @@ Zsh review should begin by confirming that the target is actually Zsh, then chec
 
 ## Dotfiles-Specific Notes
 
-この workspace のように dotfiles 事情が強い場合でも、まず一般的な Zsh レビューを優先する。その後で必要なら:
-
-- Sheldon などの plugin manager 設計
-- 初回プロンプト後の遅延読み込み（`add-zsh-hook precmd`）
-- `.zwc` コンパイル
-- machine-local override
-
-の順に見る。
+この workspace のように dotfiles 事情が強い場合でも、まず一般的な Zsh レビューを優先する。その後で必要なら、Sheldon などの plugin manager 設計、初回プロンプト直前の遅延読み込み（`add-zsh-hook precmd`）、`.zwc` コンパイル、machine-local override の順に見る。
 
 ## Context7
 
