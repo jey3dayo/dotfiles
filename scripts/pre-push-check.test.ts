@@ -32,6 +32,21 @@ const classify = (files: string[]) =>
     expect(result.stdout.trim()).toBe("1 1");
   });
 
+  it.each(["ghostty/config", "herdr/config.toml", "rex/init.lua"])(
+    "selects TypeScript tests for %s read by the terminal key checks",
+    (file) => {
+      const result = classify([file]);
+      expect(result.status).toBe(0);
+      expect(result.stdout.trim().split(" ")[0]).toBe("1");
+    },
+  );
+
+  it("keeps Lua tests selected for rex/init.lua", () => {
+    const result = classify(["rex/init.lua"]);
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe("1 1");
+  });
+
   it("selects neither suite for unrelated docs", () => {
     const result = classify(["docs/setup.md"]);
     expect(result.status).toBe(0);
