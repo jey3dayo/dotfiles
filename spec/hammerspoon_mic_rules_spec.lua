@@ -66,6 +66,20 @@ describe("hammerspoon mic_rules", function()
     end)
   end)
 
+  describe("デバイス名の照合", function()
+    it("接尾辞が付いた名前も部分一致で選ぶ", function()
+      local inputs = { "USB audio CODEC (2)" }
+      local index = mic_rules.select_input({ HOME_DISPLAY }, inputs)
+      assert.are.equal(1, index)
+    end)
+
+    it("適合する候補が複数あれば先頭を選ぶ", function()
+      local inputs = { "Aux", "USB audio CODEC", "USB audio CODEC (2)" }
+      local index = mic_rules.select_input({ HOME_DISPLAY }, inputs)
+      assert.are.equal(2, index)
+    end)
+  end)
+
   describe("入力デバイスの一覧が空", function()
     it("何も選ばない", function()
       assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY }, {}))

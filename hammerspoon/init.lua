@@ -12,6 +12,12 @@ local function screen_names()
   return names
 end
 
+local function is_same_device(a, b)
+  local uid_a, uid_b = a:uid(), b:uid()
+  if uid_a and uid_b then return uid_a == uid_b end
+  return a == b
+end
+
 local function apply_mic()
   local devices = hs.audiodevice.allInputDevices()
   local input_names = {}
@@ -24,7 +30,7 @@ local function apply_mic()
   local target = devices[index]
 
   local current = hs.audiodevice.defaultInputDevice()
-  if current and current:uid() == target:uid() then return end
+  if current and is_same_device(current, target) then return end
 
   if target:setDefaultInputDevice() then
     hs.notify.new({ title = "マイク切替", informativeText = target:name() }):send()

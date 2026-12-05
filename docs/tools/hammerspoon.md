@@ -43,7 +43,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../
 
 ## 導入
 
-1. `mise bootstrap` または `brew bundle` で `Brewfile` の cask `hammerspoon` を入れます。
+1. `brew bundle --file="$HOME/.config/Brewfile"` で `Brewfile` の cask `hammerspoon` を入れます。`mise bootstrap` は `[bootstrap.packages]` の formula だけを扱うため、この cask は入りません。
 2. `mise dotfiles apply --yes` で `~/.hammerspoon` を `~/.config/hammerspoon` への symlink として配置します。Hammerspoon の初回起動より前に実行してください。起動後に `~/.hammerspoon` が実ディレクトリとして作られていると、配置が競合します。
 3. Hammerspoon を起動し、メニューバーのアイコンから「Reload Config」を実行します。初回は macOS が権限を求めたら許可します。
 
@@ -60,9 +60,9 @@ Hammerspoon 1.1.1 のソースでは、設定ファイルの既定値は `~/.ham
 ## 既知の限界
 
 - `mic_screen_watcher` と `mic_caffeinate_watcher` はグローバル変数に保持しています。`local` にすると `init.lua` の終了後に GC で回収され、ディスプレイの接続・切断とスリープ復帰に反応しなくなります（[Getting Started](https://www.hammerspoon.org/go/) の variable lifecycles）。
-- クラムシェル（蓋を閉じて外部ディスプレイ 1 枚だけを使う）では `hs.screen.allScreens()` が 1 枚になり、「MacBook 単体」と判定されます。外部ディスプレイが自宅用でなければ、`MacBook Proのマイク` に切り替わります。内蔵ディスプレイを確実に判定する API がないため、判定は足していません。
+- クラムシェル（蓋を閉じて外部ディスプレイ 1 枚だけを使う）では `hs.screen.allScreens()` が 1 枚になり、「MacBook 単体」と判定されます。外部ディスプレイが `DELL P3425WE` なら `USB audio CODEC` を、それ以外なら `MacBook Proのマイク` を選びます。内蔵ディスプレイを確実に判定する API がないため、判定は足していません。
 - 実機での動作は、Hammerspoon の外では検証できません。テストが保証するのは `hammerspoon/mic_rules.lua` の判定だけで、`hs.*` を呼ぶ `hammerspoon/init.lua` は対象外です。
 
 ## 残件
 
-- 会社のルールは未決です。会社の外部ディスプレイ（Dell S3423DWC など）に接続しているときは、現状どのマイクにも切り替えません。決まったら `hammerspoon/mic_rules.lua` に追加します。
+- 会社のルールは未決です。自宅ディスプレイがなく、会社の外部ディスプレイ（Dell S3423DWC など）と内蔵ディスプレイを併用しているときは、現状どのマイクにも切り替えません。決まったら `hammerspoon/mic_rules.lua` に追加します。
