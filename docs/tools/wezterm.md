@@ -138,7 +138,7 @@ return is_windows and win or {}
 
 ```bash
 # パフォーマンスデバッグ（ソフトウェア描画で起動）
-wezterm start --config 'front_end="Software"'
+wezterm --config 'front_end="Software"' start
 
 # 設定の一時退避
 mv ~/.config/wezterm ~/.config/wezterm.backup
