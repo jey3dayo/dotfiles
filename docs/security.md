@@ -43,14 +43,16 @@ Claude 向けの短いルールは [`.claude/rules/security.md`](../.claude/rule
 
 ### レベル 2: 個人固有の情報（公開非推奨）
 
-- 環境変数ファイル: `.env`, `.env.local`, `.envrc`
+- 環境変数ファイル: `.env.local`, `.env.keys`, `.env.backup.*`（Git 管理外）。dotenvx で暗号化した `.env` と `.env.secrets` は追跡する
+- `.envrc`
 - 設定ファイルのローカル上書き: `config.local`, `*.secret`
 - セッショントークン
 
 ```gitignore
-.env
-.env.*
-!.env.example
+.env.local
+.env.keys
+.env.backup.*
+!.env
 .envrc
 *.local
 *.secret
