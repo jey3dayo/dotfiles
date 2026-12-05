@@ -25,4 +25,4 @@ Detailed Reference: See [docs/tools/wezterm.md](../../../docs/tools/wezterm.md) 
 
 ## Maintenance
 
-- Installed as the Homebrew cask `wezterm@nightly` (Brewfile); update that cask, not `wezterm`. Keep the shared key philosophy across tools.
+- Installed as the Homebrew cask `wezterm@nightly` (Brewfile); update that cask, not `wezterm`. Theme is not unified across tools; keep the shared key philosophy.

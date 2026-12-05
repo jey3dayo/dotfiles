@@ -58,6 +58,10 @@ Zsh review should begin by confirming that the target is actually Zsh, then chec
 - エラーメッセージや fallback があるか
 - machine-specific 設定を混ぜすぎていないか
 
+## Dotfiles-Specific Notes
+
+この workspace のように dotfiles 事情が強い場合でも、まず一般的な Zsh レビューを優先する。
+
 ## Context7
 
 Context7 は oh-my-zsh や zinit など、特定 plugin manager や framework の公式仕様確認が必要なときだけ使う。一般的なレビュー入口としては不要。

@@ -13,6 +13,7 @@ Detailed Reference: See [docs/tools/zsh.md](../../../docs/tools/zsh.md) for comp
 
 ## Core rules
 
+- `ZDOTDIR` is set in `zsh/.zshenv`.
 - Preserve the startup contract: `.zshenv` for XDG and minimal PATH, `.zprofile` for dedupe and full PATH rebuild, `.zshrc` sourcing explicit paths under `zsh/lib/{core,completion,integrations,widgets,platform}/` in the established order. Prefer deferred loading for non-essential tools.
 - PATH priority stays `mise shims -> $HOME/{bin,.local/bin} -> language tools -> Android SDK -> Homebrew -> system`. Use `typeset -gaU path` and rebuild in `.zprofile`.
 - Keep Sheldon as the plugin manager (`zsh/sheldon/plugins.toml`). The completion dump is managed automatically in `zsh/lib/completion/completion.zsh`, so there is no manual rebuild or prune step.
