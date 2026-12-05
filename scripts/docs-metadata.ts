@@ -21,6 +21,13 @@ function readFrontmatter(lines: string[]): Record<string, unknown> {
   if (!frontmatterDelimiter.test(lines[0] ?? "") || end === -1) {
     throw new Error("Expected YAML frontmatter at the start of the document");
   }
+  const seenKeys = new Set<string>();
+  for (const line of lines.slice(1, end)) {
+    const key = /^([^\s#:-][^:]*):(?:\s|$)/.exec(line)?.[1];
+    if (key === undefined) continue;
+    if (seenKeys.has(key)) throw new Error(`Duplicate frontmatter key ${key}`);
+    seenKeys.add(key);
+  }
   const metadata: unknown = Bun.YAML.parse(lines.slice(1, end).join("\n"));
   if (!isMapping(metadata)) {
     throw new Error("Expected YAML frontmatter to be a mapping");

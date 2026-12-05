@@ -19,6 +19,12 @@ describe("documentation metadata", () => {
     expect(checkDocumentationMetadata(documentWith("type: [guide")).errors).toHaveLength(1);
   });
 
+  it("rejects a frontmatter key that appears twice", () => {
+    expect(
+      checkDocumentationMetadata(documentWith("type: guide\ntimestamp: 2025-02-29\ntimestamp: 2024-02-29")).errors,
+    ).toEqual(["Duplicate frontmatter key timestamp"]);
+  });
+
   it("requires a non-empty type", () => {
     for (const frontmatter of ["title: Guide", "type: null", 'type: " "']) {
       expect(checkDocumentationMetadata(documentWith(frontmatter)).errors).toEqual([
@@ -102,8 +108,6 @@ describe("documentation metadata", () => {
   });
 
   it("finds no metadata errors in the repository documentation", () => {
-    const { errors, warnings } = scanDocumentationMetadata();
-    for (const warning of warnings) console.warn(`Warning: ${warning}`);
-    expect(errors).toEqual([]);
+    expect(scanDocumentationMetadata().errors).toEqual([]);
   });
 });

@@ -49,7 +49,7 @@ owner: dotfiles
 ## メタデータ規約
 
 `docs/**/*.md` は、OKF（Open Knowledge Format）互換の YAML frontmatter を正本メタデータとして使用します。
-機械可読な正本は [`.docs-manager-config.json`](../.docs-manager-config.json) です。`mise run test:ts` で必須項目、日付形式、タグ接頭辞を検査します。
+機械可読な正本は [`.docs-manager-config.json`](../.docs-manager-config.json) です。`mise run test:ts` で必須項目、日付形式、タグ接頭辞を検査します。推奨サイズとタグ数の警告は `bun scripts/docs-metadata.ts` で確認します。
 
 ```yaml
 ---
