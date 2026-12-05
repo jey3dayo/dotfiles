@@ -43,6 +43,11 @@
 
 | ルール                                                                                                                                     | 強制                                                                          |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| AGENTS.md・`docs/`・`.claude/`・`.agents/` のインラインコードに書くリポジトリ内パスは実在させる（別リポジトリは `<repo 名>/…` と明記する） | `scripts/docs-path-references.test.ts`（`mise run test:ts`、`ci` に含まれる） |
+| AGENTS.md・`docs/`・`.claude/`・`.agents/` のインラインコードに書くリポジトリ内パスは、下記の表記規約に従い、追跡されている項目を指す      | `scripts/docs-path-references.test.ts`（`mise run test:ts`、`ci` に含まれる） |
 | repo-local skill の実体は `.agents/skills/<name>/` の 1 か所に置き、`.claude/skills/<name>` は相対 symlink にする                          | `scripts/repo-local-skills.test.ts`                                           |
 | `docs/` 配下の Markdown は必須 frontmatter 項目、日付形式、タグ接頭辞の規約に従う                                                          | `scripts/docs-metadata.test.ts`（`mise run test:ts`、`ci` に含まれる）        |
+| Ghostty のキーバインドは重複させず、Rex と Herdr のプレフィックスをそろえる。Ghostty はそのプレフィックスと Herdr のリサイズキーを使わない | `scripts/terminal-key-checks.test.ts`（`mise run test:ts`、`ci` に含まれる）  |
+
+- リポジトリ内のパスはルート基準で書ける。`Brewfile` や `.gitignore` などのルートファイルは名前だけでも検査する。その他の Markdown ファイル名だけの参照と `./`・`../` で始まる参照は、その参照を書いた文書のディレクトリを基準とする。
+- ツールの文書・ルール・スキル（ファイル名またはスキル名がルート直下のディレクトリ名と一致するもの）では、ツール直下にあるディレクトリ名で始まる参照はツールを基準とする。ルートにも同名のディレクトリがある場合、ルート側は `~/.config/` から書く。下位ディレクトリの略記も同じツール内で解決する。
+- 別リポジトリは `<repo 名>/…` と明記する。端末ローカルのパス、旧パス、仮定上のパスは `scripts/docs-path-references.ts` に文書・参照・理由を記録して検査から除外する。

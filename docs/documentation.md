@@ -30,7 +30,7 @@ owner: dotfiles
 | トピック                                 | 正本                                                                     |
 | ---------------------------------------- | ------------------------------------------------------------------------ |
 | 導入・初期セットアップ                   | `docs/setup.md`                                                          |
-| 起動時間の実測値                         | 各ツールの `docs/tools/*.md`（`zsh.md` / `nvim.md` の検証節）            |
+| 起動時間の実測値                         | `docs/tools/zsh.md` / `docs/tools/nvim.md` の検証節                      |
 | 定期運用・日常メンテナンス・横断トラブル | `docs/tools/workflows.md`                                                |
 | セキュリティ運用                         | `docs/security.md`                                                       |
 | ツール別詳細                             | `docs/tools/*.md`                                                        |

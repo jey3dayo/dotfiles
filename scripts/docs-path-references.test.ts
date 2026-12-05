@@ -46,14 +46,122 @@ describe("docs path references", () => {
     ]);
   });
 
-  it("ignores fenced code, other repositories and subdirectory-relative paths", () => {
+  it("checks paths without extensions and dotfiles", () => {
+    const { root, tracked } = writeTree({
+      Brewfile: "",
+      "bin/herdr-unread": "",
+      "zsh/.zshrc": "",
+      "docs/guide.md": "`Brewfile` `bin/herdr-unread` `bin/gone` `zsh/.zshrc` `zsh/.gone`\n",
+      "AGENTS.md": "`./Missingfile`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/guide.md", reference: "bin/gone" },
+      { doc: "docs/guide.md", reference: "zsh/.gone" },
+      { doc: "AGENTS.md", reference: "./Missingfile" },
+    ]);
+  });
+
+  it("reports a missing bare Brewfile", () => {
+    const { root, tracked } = writeTree({ "AGENTS.md": "`Brewfile`\n" });
+    expect(findBrokenReferences(root, tracked)).toEqual([{ doc: "AGENTS.md", reference: "Brewfile" }]);
+  });
+
+  it("checks bare root dotfiles and bare Markdown paths beside the document", () => {
+    const { root, tracked } = writeTree({
+      "docs/tools/guide.md": "`.gitignore` `sibling.md` `missing.md`\n",
+      "docs/tools/sibling.md": "",
+      "docs/missing.md": "",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/guide.md", reference: ".gitignore" },
+      { doc: "docs/tools/guide.md", reference: "missing.md" },
+    ]);
+  });
+
+  it("accepts the documented local paths, old mise filename and hypothetical Neovim filename", () => {
+    const { root, tracked } = writeTree({
+      ".claude/rules/tools/1password.md": [
+        "Never keep a plaintext token cache under `~/.config/op/`.",
+        "macOS GUI apps do not source `~/.config/.env.local`.",
+      ].join("\n"),
+      "docs/tools/1password.md": "macOS の GUI アプリは `~/.config/.env.local` を自動では読み込みません。\n",
+      "docs/tools/mise.md": "`conf.d/00-tools-common.toml` → `conf.d/00-tools-all.toml` へ改名しました。\n",
+      "docs/tools/nvim.md": "マシン固有の `lua/config/local.lua` に相当する仕組みはありません。\n",
+      "mise/conf.d/00-tools-all.toml": "",
+      "nvim/lua/config/conform.lua": "",
+      "docs/tools/guide.md": "`~/.config/op/` `lua/config/local.lua`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/guide.md", reference: "~/.config/op/" },
+      { doc: "docs/tools/guide.md", reference: "lua/config/local.lua" },
+    ]);
+  });
+
+  it("reports a tracked path that was deleted from the checkout", () => {
+    const { root, tracked } = writeTree({ "AGENTS.md": "`bin/herdr-unread`\n", "bin/herdr-unread": "" });
+    fs.unlinkSync(path.join(root, "bin/herdr-unread"));
+    expect(findBrokenReferences(root, tracked)).toEqual([{ doc: "AGENTS.md", reference: "bin/herdr-unread" }]);
+  });
+
+  it("checks document-relative and tool-relative paths", () => {
     const { root, tracked } = writeTree({
       "zsh/lib/a.zsh": "",
+      "docs/next.md": "",
+      "docs/tools/guide.md": "`../next.md` `../missing.md` `lib/a.zsh` `lib/b.zsh` ``./missing``\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/guide.md", reference: "../missing.md" },
+      { doc: "docs/tools/guide.md", reference: "lib/b.zsh" },
+      { doc: "docs/tools/guide.md", reference: "./missing" },
+    ]);
+  });
+
+  it("prefers the tool directory when it shares a directory name with the root", () => {
+    const { root, tracked } = writeTree({
+      "bin/root-only": "",
+      "zsh/bin/zsh-benchmark": "",
+      "scripts/setup.sh": "",
+      "docs/tools/bin/doc-only": "",
+      "docs/tools/zsh.md": [
+        "`bin/zsh-benchmark` `bin/root-only` `~/.config/bin/root-only`",
+        "`scripts/setup.sh` `./bin/doc-only` `bin/doc-only` `./bin/zsh-benchmark`",
+      ].join("\n"),
+      ".claude/rules/tools/zsh.md": "`bin/zsh-benchmark`\n",
+      ".agents/skills/zsh/SKILL.md": "`bin/zsh-benchmark`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/zsh.md", reference: "bin/root-only" },
+      { doc: "docs/tools/zsh.md", reference: "bin/doc-only" },
+      { doc: "docs/tools/zsh.md", reference: "./bin/zsh-benchmark" },
+    ]);
+  });
+
+  it("does not resolve a tool-relative reference inside an unrelated tool", () => {
+    const { root, tracked } = writeTree({
+      "nvim/init.lua": "",
+      "nvim/lua/settings/options.lua": "",
+      "zsh/lib/core/path.zsh": "",
+      "zsh/settings/options.zsh": "",
+      "docs/tools/nvim.md":
+        "`lib/core/path.zsh` `zsh/lib/core/path.zsh` `settings/options.lua` `settings/options.zsh`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/nvim.md", reference: "lib/core/path.zsh" },
+      { doc: "docs/tools/nvim.md", reference: "settings/options.zsh" },
+    ]);
+  });
+
+  it("ignores fenced code, commands, other repositories, home paths, URLs and placeholders", () => {
+    const { root, tracked } = writeTree({
+      "scripts/setup.sh": "",
       "docs/guide.md": [
-        "```sh",
+        "  ````sh",
         "`scripts/example-in-fence.sh`",
-        "```",
-        "`apm-workspace/docs/native-distribution.md` `lib/b.zsh`",
+        "  ```",
+        "`scripts/still-in-fence`",
+        "  ````",
+        "`git` `rex config check` `https://example.com/scripts/missing.sh` `~/scripts/missing.sh`",
+        "`apm-workspace/docs/native-distribution.md` `<repo 名>/scripts/setup.sh` `scripts/<name>.sh`",
         "",
       ].join("\n"),
     });
@@ -61,10 +169,10 @@ describe("docs path references", () => {
   });
 
   it("finds no broken repo paths in the real docs and rules", () => {
-    const tracked = execFileSync("git", ["-C", repoRoot, "ls-files", "--cached", "--others", "--exclude-standard"], {
+    const tracked = execFileSync("git", ["-C", repoRoot, "ls-files", "--cached", "-z"], {
       encoding: "utf8",
     })
-      .split("\n")
+      .split("\0")
       .filter(Boolean);
     expect(findBrokenReferences(repoRoot, tracked)).toEqual([]);
   });
