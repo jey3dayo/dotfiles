@@ -50,7 +50,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/mise.md`](../../.claude
 | `config.server-pi.toml`    | Pi                        |   —   |      —       |    —    | ✅  |  —  |
 | `config.ci.toml`           | CI                        |   —   |      —       |    —    |  —  | ✅  |
 
-2026-11 に `shared` → `interactive`、`workstation` → `dev`、`workstation-unix` → `dev-posix`、`workstation-windows` → `dev-windows`、`conf.d/00-tools-common.toml` → `conf.d/00-tools-all.toml` へ改名しました。シェルおよび PowerShell の起動処理は旧トークンも除去して `MISE_ENV` を組み直すため、新しいシェルを開けばそのまま移行できます。macOS の GUI アプリ向けの値は `mise bootstrap` を再実行して更新します。
+2026-11 に `shared` → `interactive`、`workstation` → `dev`、`workstation-unix` → `dev-posix`、`workstation-windows` → `dev-windows`、旧 `00-tools-common.toml` → `conf.d/00-tools-all.toml` へ改名しました。シェルおよび PowerShell の起動処理は旧トークンも除去して `MISE_ENV` を組み直すため、新しいシェルを開けばそのまま移行できます。macOS の GUI アプリ向けの値は `mise bootstrap` を再実行して更新します。
 
 環境の判定と選択順は [`shell/env.sh`](../../shell/env.sh) と [`windows/setup.ps1`](../../windows/setup.ps1) にあります。
 

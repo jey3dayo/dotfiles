@@ -46,14 +46,56 @@ describe("docs path references", () => {
     ]);
   });
 
-  it("ignores fenced code, other repositories and subdirectory-relative paths", () => {
+  it("checks paths without extensions and dotfiles", () => {
+    const { root, tracked } = writeTree({
+      Brewfile: "",
+      "bin/herdr-unread": "",
+      "zsh/.zshrc": "",
+      "docs/guide.md": "`Brewfile` `bin/herdr-unread` `bin/gone` `zsh/.zshrc` `zsh/.gone`\n",
+      "AGENTS.md": "`./Missingfile`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/guide.md", reference: "bin/gone" },
+      { doc: "docs/guide.md", reference: "zsh/.gone" },
+      { doc: "AGENTS.md", reference: "./Missingfile" },
+    ]);
+  });
+
+  it("reports a missing bare Brewfile", () => {
+    const { root, tracked } = writeTree({ "AGENTS.md": "`Brewfile`\n" });
+    expect(findBrokenReferences(root, tracked)).toEqual([{ doc: "AGENTS.md", reference: "Brewfile" }]);
+  });
+
+  it("reports a tracked path that was deleted from the checkout", () => {
+    const { root, tracked } = writeTree({ "AGENTS.md": "`bin/herdr-unread`\n", "bin/herdr-unread": "" });
+    fs.unlinkSync(path.join(root, "bin/herdr-unread"));
+    expect(findBrokenReferences(root, tracked)).toEqual([{ doc: "AGENTS.md", reference: "bin/herdr-unread" }]);
+  });
+
+  it("checks document-relative and tool-relative paths", () => {
     const { root, tracked } = writeTree({
       "zsh/lib/a.zsh": "",
+      "docs/next.md": "",
+      "docs/tools/guide.md": "`../next.md` `../missing.md` `lib/a.zsh` `lib/b.zsh` ``./missing``\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/guide.md", reference: "../missing.md" },
+      { doc: "docs/tools/guide.md", reference: "lib/b.zsh" },
+      { doc: "docs/tools/guide.md", reference: "./missing" },
+    ]);
+  });
+
+  it("ignores fenced code, commands, other repositories, home paths, URLs and placeholders", () => {
+    const { root, tracked } = writeTree({
+      "scripts/setup.sh": "",
       "docs/guide.md": [
-        "```sh",
+        "  ````sh",
         "`scripts/example-in-fence.sh`",
-        "```",
-        "`apm-workspace/docs/native-distribution.md` `lib/b.zsh`",
+        "  ```",
+        "`scripts/still-in-fence`",
+        "  ````",
+        "`git` `rex config check` `https://example.com/scripts/missing.sh` `~/scripts/missing.sh`",
+        "`apm-workspace/docs/native-distribution.md` `<repo 名>/scripts/setup.sh` `scripts/<name>.sh`",
         "",
       ].join("\n"),
     });

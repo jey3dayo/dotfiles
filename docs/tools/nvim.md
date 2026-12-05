@@ -199,7 +199,7 @@ vim.g.loaded_python3_provider = 0 -- 同期的な mise コマンド実行を回�
 
 ## カスタマイズ
 
-プロジェクト固有の上書きは、`lua/core/project_config.lua` が cwd から上方向に `nvim.config.lua` を探索して自動で読み込みます（マシン固有の `lua/config/local.lua` に相当する仕組みはありません）。
+プロジェクト固有の上書きは、`lua/core/project_config.lua` が cwd から上方向に `nvim.config.lua` を探索して自動で読み込みます。マシン固有の上書き用ファイルはありません。
 
 ```lua
 -- 例: リポジトリ直下に nvim.config.lua を置くと自動読み込みされます

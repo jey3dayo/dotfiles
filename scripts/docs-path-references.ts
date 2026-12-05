@@ -3,10 +3,10 @@ import * as path from "node:path";
 
 export type BrokenReference = { doc: string; reference: string };
 
-const PATH_PATTERN =
-  /^(?:~\/\.config\/)?([A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*(?:\.(?:md|sh|ts|toml|lua|jsonc?|ya?ml|zsh|ps1|py|js|conf|txt|plist)|\/))$/;
-const FENCED_BLOCK = /^(```|~~~).*?^\1/gms;
-const INLINE_CODE = /(?<!`)`([^`\n]+)`(?!`)/g;
+const CONFIG_ROOT = "~/.config/";
+const PATH_PATTERN = /^(?:~\/\.config\/)?[\p{L}\p{N}._-]+(?:\/[\p{L}\p{N}._-]+)*\/?$/u;
+const INLINE_CODE = /(?<![\\`])(`+)(?!`)(.+?)(?<!`)\1(?!`)/g;
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
 const isDocFile = (file: string): boolean =>
   file === "AGENTS.md" ||
@@ -21,29 +21,56 @@ const ancestorDirs = (file: string): string[] => {
   return dirs;
 };
 
-/**
- * AGENTS.md・docs・.claude 内のインラインコードが指すリポジトリ内パスのうち、
- * 追跡ファイルに存在しないものを返す。別リポジトリや配下ディレクトリ基準の相対パスは、
- * 先頭がこのリポジトリの最上位名でないため対象外。
- */
-export const findBrokenReferences = (root: string, trackedFiles: readonly string[]): BrokenReference[] => {
-  const known = new Set<string>(trackedFiles);
-  for (const file of trackedFiles) {
-    for (const dir of ancestorDirs(file)) known.add(dir);
+function* inlineCodeSpans(markdown: string): Generator<string> {
+  let fence = "";
+  for (const line of markdown.split(/\r?\n/)) {
+    const marker = FENCE.exec(line);
+    if (fence) {
+      if (marker?.[1].startsWith(fence) && !marker[2].trim()) fence = "";
+      continue;
+    }
+    if (marker && !(marker[1][0] === "`" && marker[2].includes("`"))) {
+      fence = marker[1];
+      continue;
+    }
+    for (const match of line.matchAll(INLINE_CODE)) yield match[2].trim();
   }
-  const topLevel = new Set(trackedFiles.filter((file) => file.includes("/")).map((file) => file.split("/")[0]));
+}
+
+const repositoryCandidates = (span: string, doc: string, known: Set<string>, dirs: Set<string>): string[] => {
+  if (!PATH_PATTERN.test(span)) return [];
+  const target = span.replace(/^~\/\.config\//, "").replace(/\/$/, "");
+  if (span.startsWith(CONFIG_ROOT)) return [path.posix.normalize(target)];
+  if (target.startsWith("./") || target.startsWith("../")) {
+    return [path.posix.join(path.posix.dirname(doc), target)];
+  }
+  if (known.has(target) || target === "Brewfile") return [target];
+
+  const [first, ...rest] = target.split("/");
+  if (!rest.length && !span.endsWith("/")) return [];
+  if (dirs.has(first)) return [path.posix.normalize(target)];
+
+  return [...dirs].filter((dir) => path.posix.basename(dir) === first).map((dir) => path.posix.join(dir, ...rest));
+};
+
+export const findBrokenReferences = (root: string, trackedFiles: readonly string[]): BrokenReference[] => {
+  const dirs = new Set(trackedFiles.flatMap(ancestorDirs));
+  const known = new Set([".", ...trackedFiles, ...dirs]);
 
   const broken: BrokenReference[] = [];
   for (const doc of trackedFiles.filter(isDocFile)) {
     const absolute = path.join(root, doc);
     if (!fs.existsSync(absolute)) continue;
-    const text = fs.readFileSync(absolute, "utf8").replace(FENCED_BLOCK, " ");
-    for (const match of text.matchAll(INLINE_CODE)) {
-      const span = match[1];
-      const target = PATH_PATTERN.exec(span)?.[1]?.replace(/\/$/, "");
-      if (target === undefined || !target.includes("/")) continue;
-      if (!span.startsWith("~/.config/") && !topLevel.has(target.split("/")[0])) continue;
-      if (!known.has(target)) broken.push({ doc, reference: span });
+    for (const span of inlineCodeSpans(fs.readFileSync(absolute, "utf8"))) {
+      const candidates = repositoryCandidates(span, doc, known, dirs).filter(
+        (target) => target !== ".." && !target.startsWith("../"),
+      );
+      if (
+        candidates.length &&
+        !candidates.some((target) => known.has(target) && fs.existsSync(path.join(root, target)))
+      ) {
+        broken.push({ doc, reference: span });
+      }
     }
   }
   return broken;

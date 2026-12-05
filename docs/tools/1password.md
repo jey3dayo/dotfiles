@@ -114,4 +114,4 @@ dotenvx run -f ~/.config/.env.secrets -- op document get "mzy4lhfwqbtbtr3rm466qh
 - token は長寿命の秘密情報のため、必要最小権限の service account を使用します。
 - `Automation` には自動化に必要なアイテムのみを置きます。
 - `Private` に置いたアイテムは service account から参照できません。
-- macOS の GUI アプリは `~/.config/.env.local` を自動では読み込みません。GUI 起動の Codex などへ秘密情報を渡す場合は、`mise bootstrap` 管理の LaunchAgent（`[bootstrap.macos.launchd.agents]`）で必要なキーだけを `launchctl setenv` で設定します。
+- macOS の GUI アプリは `~/.config` にあるローカルキャッシュ `.env.local` を自動では読み込みません。GUI 起動の Codex などへ秘密情報を渡す場合は、`mise bootstrap` 管理の LaunchAgent（`[bootstrap.macos.launchd.agents]`）で必要なキーだけを `launchctl setenv` で設定します。
