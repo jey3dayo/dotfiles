@@ -33,7 +33,7 @@
 ## Codex のプロファイルと abbr
 
 - 共通設定は `~/.codex/config.toml`、用途別の差分は `~/.codex/<name>.config.toml` に置く。プロファイルは共通設定に重ね、同じキーだけを上書きする
-- 通常は Terra medium を基本にし、難しい設計・調査には `design`、Luna を使う作業には `luna` を選ぶ。具体的なモデル名と推論強度は各 TOML を確認する
+- プロファイルは、通常（`~/.codex/config.toml`）、難しい設計・調査（`design`）、Luna を使う作業（`luna`）に分ける。現行のモデル名と推論強度は各 TOML で確認し、この文書には書かない
 - 用途別のモデル・推論強度・権限はプロファイルで管理する。プロファイルを使う abbr は `zsh-abbr/user-abbreviations` で `codex --profile <name>` を指定する
 - Plan の推論強度とモデルの選択は別に扱う。Plan に入るだけでモデルも切り替わると想定せず、必要ならモデル選択機能で切り替える
 - 変更後は abbr の構文・展開、プロファイルの読み込み、共通設定と重ねた値を確認する

@@ -23,7 +23,7 @@ Detailed Reference: See [docs/tools/wezterm.md](../../../docs/tools/wezterm.md) 
 ## Platform handling
 
 - os.lua detects Windows via `wezterm.target_triple` and merges win.lua (default_domain WSL:Ubuntu).
-- Troubleshooting options: `wezterm start --config 'front_end="Software"'` for software rendering, `wezterm show-keys` to inspect key assignments.
+- Troubleshooting options: `wezterm --config 'front_end="Software"' start` for software rendering, `wezterm show-keys` to inspect key assignments.
 
 ## Maintenance
 
