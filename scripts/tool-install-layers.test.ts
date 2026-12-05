@@ -4,7 +4,14 @@ import { readFileSync } from "node:fs";
 import { repoFile, repoRoot } from "./repo-file.ts";
 
 type Layer = "mise tools" | "mise bootstrap packages" | "Brewfile" | "npm global" | "standalone";
-type Declaration = { layer: Layer; source: string; name: string; packageId: string; os?: string[] };
+type Declaration = {
+  layer: Layer;
+  source: string;
+  name: string;
+  packageId: string;
+  os?: string[];
+  miseBackend?: string;
+};
 
 const equivalentPackages = new Map([
   ["github:cli/cli", "brew:gh"],
@@ -16,6 +23,8 @@ const equivalentPackages = new Map([
   ["aqua:fujiwara/lambroll", "brew:lambroll"],
   ["brew:fujiwara/tap/lambroll", "brew:lambroll"],
   ["aqua:getsentry/sentry-cli", "cask:sentry-cli"],
+  ["brew:getsentry/tools/sentry-cli", "cask:sentry-cli"],
+  ["brew:sentry-cli", "cask:sentry-cli"],
   ["aqua:github/copilot-cli", "cask:copilot-cli"],
   ["aqua:golangci/golangci-lint", "brew:golangci-lint"],
   ["aqua:k1LoW/git-wt", "brew:git-wt"],
@@ -25,6 +34,8 @@ const equivalentPackages = new Map([
   ["github:jdx/jactionlint", "cask:jactionlint"],
   ["cask:jdx/jactionlint/jactionlint", "cask:jactionlint"],
   ["github:agavra/tuicr", "brew:tuicr"],
+  ["github:yusukebe/ax", "brew:ax"],
+  ["brew:yusukebe/tap/ax", "brew:ax"],
   ["github:zenbu-labs/terminal-browser", "cask:terminal-browser"],
   ["github:pranshuparmar/witr", "brew:witr"],
   ["go:github.com/hashicorp/terraform-mcp-server/cmd/terraform-mcp-server", "brew:terraform-mcp-server"],
@@ -35,6 +46,31 @@ const equivalentPackages = new Map([
   ["cargo:starship", "brew:starship"],
   ["aqua:starship/starship", "brew:starship"],
   ["asdf:gr1m0h/asdf-starship", "brew:starship"],
+  ["npm:@aikidosec/safe-chain", "brew:safe-chain"],
+  ["npm:@antfu/ni", "brew:ni"],
+  ["npm:@dotenvx/dotenvx", "brew:dotenvx"],
+  ["brew:dotenvx/brew/dotenvx", "brew:dotenvx"],
+  ["npm:@earendil-works/pi-coding-agent", "brew:pi-coding-agent"],
+  ["npm:@fsouza/prettierd", "brew:prettierd"],
+  ["npm:@playwright/mcp", "brew:playwright-mcp"],
+  ["npm:@upstash/context7-mcp", "brew:context7-mcp"],
+  ["npm:agent-browser", "brew:agent-browser"],
+  ["npm:agent-desktop", "brew:agent-desktop"],
+  ["npm:aicommits", "brew:aicommits"],
+  ["npm:aws-cdk", "brew:aws-cdk"],
+  ["npm:esbuild", "brew:esbuild"],
+  ["npm:eslint_d", "brew:eslint_d"],
+  ["npm:greptile", "brew:greptile"],
+  ["brew:greptileai/tap/greptile", "brew:greptile"],
+  ["npm:markdownlint-cli2", "brew:markdownlint-cli2"],
+  ["npm:npm-check-updates", "brew:npm-check-updates"],
+  ["npm:typescript", "brew:typescript"],
+  ["npm:typescript-language-server", "brew:typescript-language-server"],
+  ["npm:vscode-langservers-extracted", "brew:vscode-langservers-extracted"],
+  ["npm:zx", "brew:zx"],
+  ["pipx:apm-cli", "brew:apm"],
+  ["pipx:awsume", "brew:awsume"],
+  ["pipx:beautysh", "brew:beautysh"],
   ["brew:herdr", "standalone:herdr"],
   ["brew:mise", "standalone:mise"],
   ["brew:opencode", "standalone:opencode"],
@@ -57,6 +93,43 @@ const equivalentPackages = new Map([
   ["mise:task", "brew:go-task"],
 ]);
 
+const distinctMisePackages = new Map([
+  ["cargo:needle-cli", "Homebrew の needle は Uber の Swift 向け依存注入フレームワーク。"],
+  ["go:github.com/google/wire/cmd/wire", "Homebrew の wire cask はメッセージングアプリ。"],
+  ["npm:@deepseek-ai/dsh", "Homebrew の dsh は dancer's shell。"],
+  ["npm:@google/clasp", "Homebrew の clasp は clingo の別名。"],
+  ["npm:neovim", "Homebrew の neovim はエディタ本体。npm パッケージは Node クライアント。"],
+  ["npm:npm", "Homebrew では独立した formula・cask がなく、Node.js に同梱される。"],
+  ...[
+    "cargo:similarity-css",
+    "cargo:similarity-ts",
+    "github:github/gh-actions-lock",
+    "npm:@anthropic-ai/dxt",
+    "npm:@benborla29/mcp-server-mysql",
+    "npm:@bufbuild/protoc-gen-es",
+    "npm:@connectrpc/protoc-gen-connect-es",
+    "npm:@google/design.md",
+    "npm:@jackwener/opencli",
+    "npm:@modelcontextprotocol/server-filesystem",
+    "npm:@sasazame/ccresume",
+    "npm:@typescript-eslint/eslint-plugin",
+    "npm:ccstatusline",
+    "npm:dbdocs",
+    "npm:dev-browser",
+    "npm:difit",
+    "npm:exa-mcp-server",
+    "npm:markdown-link-check",
+    "npm:textlint",
+    "npm:textlint-rule-preset-ja-technical-writing",
+    "npm:tsx",
+    "npm:tuyapi",
+    "npm:vscode-json-languageserver",
+  ].map((coordinate): [string, string] => [
+    coordinate,
+    "Homebrew の公式カタログと確認した配布元の導入案内に、同一の配布がない。",
+  ]),
+]);
+
 const allowedOverlaps = new Map([
   [
     "brew:gh",
@@ -71,7 +144,10 @@ const allowedOverlaps = new Map([
 ]);
 
 function packageIdentity(coordinate: string): string {
-  const name = coordinate.replace(/^brew:homebrew\/core\//, "brew:").replace(/^mise:/, "brew:");
+  const name = coordinate
+    .replace(/^brew:homebrew\/core\//, "brew:")
+    .replace(/^cask:homebrew\/cask\//, "cask:")
+    .replace(/^mise:/, "brew:");
   return equivalentPackages.get(coordinate) ?? equivalentPackages.get(name) ?? name;
 }
 
@@ -88,10 +164,11 @@ function miseDeclarations(source: string, text: string): Declaration[] {
   const aliases = table(config.tool_alias);
   const tools = Object.entries(table(config.tools)).map(([name, value]) => {
     const alias = Object.hasOwn(aliases, name) ? aliases[name] : undefined;
-    const coordinate = typeof alias === "string" ? alias : name.includes(":") ? name : `mise:${name}`;
+    const resolved = typeof alias === "string" ? alias : name;
+    const miseBackend = resolved.includes(":") ? resolved : undefined;
     const os = table(value).os;
     const platforms = Array.isArray(os) ? os.filter((item): item is string => typeof item === "string") : undefined;
-    return declaration("mise tools", source, name, coordinate, platforms);
+    return { ...declaration("mise tools", source, name, miseBackend ?? `mise:${resolved}`, platforms), miseBackend };
   });
   const packages = Object.keys(table(table(config.bootstrap).packages))
     .filter((name) => name.startsWith("brew:"))
@@ -208,13 +285,42 @@ function workflowStepCommands(text: string): string[] {
   });
 }
 
+function* shellCommands(script: string): Generator<string> {
+  let start = 0;
+  let quote = "";
+  for (let index = 0; index < script.length; index++) {
+    const char = script[index];
+    if (char === "\\" && quote !== "'") {
+      index++;
+      continue;
+    }
+    if (quote) {
+      if (char === quote) quote = "";
+      continue;
+    }
+    if (char === "'" || char === '"') {
+      quote = char;
+    } else if (char === "#" && (index === start || /\s/.test(script[index - 1]))) {
+      yield script.slice(start, index);
+      const newline = script.indexOf("\n", index);
+      if (newline < 0) return;
+      index = newline;
+      start = index + 1;
+    } else if (";&|\r\n".includes(char)) {
+      yield script.slice(start, index);
+      start = index + 1;
+    }
+  }
+  yield script.slice(start);
+}
+
 function npmGlobalDeclarations(source: string, text: string): Declaration[] {
   const scripts = /^\.github\/workflows\/.+\.ya?ml$/.test(source) ? workflowStepCommands(text) : [text];
   return scripts.flatMap((script) => {
-    const commands = script.replace(/\\\r?\n/g, " ").matchAll(/^[\t ]*(?:sudo[\t ]+)?npm[\t ]+([^\r\n]+)/gm);
-    return Array.from(commands).flatMap(([, command]) =>
-      npmGlobalPackages(command).map((name) => declaration("npm global", source, name, `npm:${name}`)),
-    );
+    return Array.from(shellCommands(script.replace(/\\\r?\n/g, ""))).flatMap((command) => {
+      const args = command.match(/^[\t ]*(?:sudo[\t ]+)?npm[\t ]+(.+)/s)?.[1];
+      return args ? npmGlobalPackages(args).map((name) => declaration("npm global", source, name, `npm:${name}`)) : [];
+    });
   });
 }
 
@@ -241,6 +347,17 @@ function describeDeclarationSource({ layer, source, os }: Declaration): string {
 
 function assertSingleInstallLayer(sources: Record<string, string>): void {
   const declarations = Object.entries(sources).flatMap(([source, text]) => readDeclarations(source, text));
+  const unclassified = declarations.flatMap(({ source, miseBackend }) => {
+    if (!miseBackend) return [];
+    const reason = distinctMisePackages.get(miseBackend);
+    const registered = equivalentPackages.has(miseBackend) ? reason === undefined : Boolean(reason?.trim());
+    return registered ? [] : [`  ${source} (${miseBackend})`];
+  });
+  if (unclassified.length > 0) {
+    throw new Error(
+      `Homebrew との対応先、または別扱いの理由をいずれか一方に登録してください。\n${unclassified.join("\n")}`,
+    );
+  }
   const byPackage = Map.groupBy(declarations, ({ packageId }) => packageId);
   const violations = [];
   for (const [packageId, entries] of byPackage) {
@@ -309,10 +426,10 @@ const duplicateFixtures: { name: string; sources: Record<string, string>; duplic
   {
     name: "mise and a literal npm global install",
     sources: {
-      ".mise.toml": '[tools]\n"npm:@scope/helper" = "latest"',
-      "scripts/install.sh": "npm -g i @scope/helper@1.2.3",
+      ".mise.toml": '[tools]\n"npm:@google/clasp" = "latest"',
+      "scripts/install.sh": "npm -g i @google/clasp@1.2.3",
     },
-    duplicate: "npm:@scope/helper",
+    duplicate: "npm:@google/clasp",
   },
   {
     name: "the official standalone CLI and its Homebrew cask",
@@ -396,7 +513,7 @@ test.each([
       "mise/config.dev-posix.toml": '[tools]\n"npm:zx" = "latest"',
       ".github/workflows/fixture.yml": `jobs:\n  check:\n    steps:\n      ${step}\n`,
     }),
-  ).toThrow("npm:zx");
+  ).toThrow("brew:zx");
 });
 
 test("review regression: detects the npm install alias ins in a shell script", () => {
@@ -405,7 +522,7 @@ test("review regression: detects the npm install alias ins in a shell script", (
       "mise/config.dev-posix.toml": '[tools]\n"npm:zx" = "latest"',
       "scripts/install.sh": "npm ins --global zx",
     }),
-  ).toThrow("npm:zx");
+  ).toThrow("brew:zx");
 });
 
 test("review regression: ignores npm option values and YAML data outside step commands", () => {
@@ -495,6 +612,56 @@ test("accepts unrelated packages with the same name and declarations repeated wi
       "mise/lib/ensure-standalone.sh": 'ensure_installed example "installer"',
       "scripts/install.sh": "npm install example --global\n# npm install neovim -g\nnpm install neovim",
       Brewfile: 'brew "example"\ncask "example"\nbrew "task"',
+    }),
+  ).not.toThrow();
+});
+
+test.each([
+  ["github:yusukebe/ax", 'brew "yusukebe/tap/ax"', "brew:ax"],
+  ["npm:aws-cdk", 'brew "aws-cdk"', "brew:aws-cdk"],
+  ["npm:zx", 'brew "zx"', "brew:zx"],
+  ["pipx:beautysh", 'brew "beautysh"', "brew:beautysh"],
+  ["pipx:awsume", 'brew "awsume"', "brew:awsume"],
+  ["npm:@dotenvx/dotenvx", 'brew "dotenvx/brew/dotenvx"', "brew:dotenvx"],
+  ["npm:greptile", 'brew "greptileai/tap/greptile"', "brew:greptile"],
+  ["npm:@playwright/mcp", 'brew "homebrew/core/playwright-mcp"', "brew:playwright-mcp"],
+  ["aqua:getsentry/sentry-cli", 'brew "getsentry/tools/sentry-cli"', "cask:sentry-cli"],
+  ["aqua:github/copilot-cli", 'cask "homebrew/cask/copilot-cli"', "cask:copilot-cli"],
+])("final review: detects %s through its Homebrew declaration", (tool, brewfile, packageId) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev-posix.toml": `[tools]\n"${tool}" = "latest"`,
+      Brewfile: brewfile,
+    }),
+  ).toThrow(packageId);
+});
+
+test("final review: rejects unclassified backend tools and resolved aliases without any other layer", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      ".mise.toml":
+        '[tools]\n"npm:unknown-tool" = "latest"\nunknown = "latest"\n[tool_alias]\nunknown = "github:example/unknown"',
+    }),
+  ).toThrow(/Homebrew[^\n]*\n[^\n]*npm:unknown-tool[^\n]*\n[^\n]*github:example\/unknown/);
+});
+
+test.each(["&&", "||", ";", "|", "\n"])("final review: detects npm global installation after %j", (separator) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      ".github/workflows/fixture.yml": `jobs:\n  check:\n    steps:\n      - run: ${JSON.stringify(`echo Warmup ${separator} npm install -g tsx`)}`,
+    }),
+  ).toThrow("npm:tsx");
+});
+
+test("final review: ignores quoted or escaped separators and comments", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      "scripts/install.sh": `echo '&& npm install -g tsx'
+echo "before \\" || npm install -g tsx"
+echo \\; npm install -g tsx
+echo Warmup # then && npm install -g tsx`,
     }),
   ).not.toThrow();
 });
