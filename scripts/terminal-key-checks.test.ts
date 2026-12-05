@@ -116,6 +116,15 @@ describe("terminal key collisions", () => {
     ]);
   });
 
+  it("compares a Herdr prefix written with spaces against Rex and Ghostty", () => {
+    const issues = findTerminalKeyCollisions({
+      ...configs,
+      herdr: '[keys]\nprefix = "ctrl + x"\nresize_mode = "alt+r"\n',
+      ghostty: `${ghostty}keybind = ctrl+x>r=ignore`,
+    });
+    expect(issues).toEqual([expect.stringContaining("ctrl+x>r conflicts with Herdr [keys].prefix")]);
+  });
+
   it("ignores Rex binds inside Lua long comments", () => {
     expect(
       findTerminalKeyCollisions({

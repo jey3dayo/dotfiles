@@ -77,6 +77,8 @@ const rexPrefixes = (source: string): Set<string> => {
   );
 };
 
+const normalizeHerdrKey = (key: string): string => normalizeChord(key.replace(/\s+/g, ""));
+
 export const findTerminalKeyCollisions = ({ ghostty, rex, herdr }: TerminalConfigs): string[] => {
   const issues: string[] = [];
   const bindings = ghosttyBindings(ghostty, issues);
@@ -86,13 +88,13 @@ export const findTerminalKeyCollisions = ({ ghostty, rex, herdr }: TerminalConfi
   const resize = "resize_mode" in keys ? keys.resize_mode : undefined;
   const resizeChords = (Array.isArray(resize) ? resize : [resize])
     .filter((key): key is string => typeof key === "string" && key.length > 0)
-    .map((key) => normalizeChord(key.replace(/\s+/g, "")));
+    .map(normalizeHerdrKey);
   const prefixes = rexPrefixes(rex);
   if (typeof prefix !== "string" || !prefix.trim()) {
     issues.push("herdr/config.toml: [keys].prefix must be set");
     return issues;
   }
-  const herdrPrefix = normalizeChord(prefix);
+  const herdrPrefix = normalizeHerdrKey(prefix);
   if (prefixes.size !== 1 || !prefixes.has(herdrPrefix)) {
     issues.push(
       `rex/init.lua: expected sequence prefix ${herdrPrefix} from Herdr, found ${[...prefixes].join(", ") || "none"}`,
