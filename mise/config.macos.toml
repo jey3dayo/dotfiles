@@ -158,6 +158,8 @@ cloudflared = "latest"
 [dotfiles]
 # pbs が symlink bundle を拒否するため copy（macOS でのみ apply すること）
 "~/Library/Services/RemoveQuarantine.workflow" = { source = "~/.config/macos/services/RemoveQuarantine.workflow", mode = "copy" }
+# Hammerspoon は XDG を探索せず ~/.hammerspoon/init.lua を既定で読む
+"~/.hammerspoon" = { source = "~/.config/hammerspoon", mode = "symlink" }
 
 # macOS LaunchAgents（dev.mise.<name>.plist として ~/Library/LaunchAgents に配置）
 
