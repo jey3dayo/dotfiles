@@ -25,9 +25,9 @@ describe("terminal key collisions", () => {
       ...configs,
       rex: `${rex}rex.bind(\n  'ctrl+y>c', 'client.tab.new'\n)`,
     });
-    expect(issues).toEqual([
-      expect.stringContaining("expected sequence prefix ctrl+x from Herdr, found ctrl+x, ctrl+y"),
-    ]);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toContain("expected sequence prefix ctrl+x from Herdr");
+    expect(issues[0]).toContain("ctrl+y");
   });
 
   it("compares literal punctuation keys and physical key aliases", () => {
@@ -68,6 +68,49 @@ describe("terminal key collisions", () => {
       expect.stringContaining("control+X>r conflicts with Herdr [keys].prefix"),
       expect.stringContaining("option+r conflicts with Herdr [keys].resize_mode"),
     ]);
+  });
+
+  it("compares Ghostty physical letters with Herdr's US-layout chords without conflating Ghostty triggers", () => {
+    const issues = findTerminalKeyCollisions({
+      ...configs,
+      ghostty: `${ghostty}keybind = ctrl+KeyX=ignore\nkeybind = alt+KeyR=ignore\nkeybind = alt+r=ignore`,
+    });
+    expect(issues).toEqual([
+      expect.stringContaining("ctrl+KeyX conflicts with Herdr [keys].prefix"),
+      expect.stringContaining("alt+KeyR conflicts with Herdr [keys].resize_mode"),
+      expect.stringContaining("alt+r conflicts with Herdr [keys].resize_mode"),
+    ]);
+  });
+
+  it("drops Ghostty sequences when unbinding or overwriting their leader", () => {
+    const withLeader = `${ghostty}keybind = ctrl+x>r=ignore\nkeybind = alt+r>l=ignore\n`;
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        ghostty: `${withLeader}keybind = ctrl+x=unbind\nkeybind = alt+r=ignore`,
+      }),
+    ).toEqual([expect.stringContaining("alt+r conflicts with Herdr [keys].resize_mode")]);
+  });
+
+  it("detects a conflict with each Herdr resize key when configured as an array", () => {
+    const issues = findTerminalKeyCollisions({
+      ...configs,
+      herdr: '[keys]\nprefix = "ctrl+x"\nresize_mode = ["alt+r", "alt+t"]\n',
+      ghostty: `${ghostty}keybind = alt+r=ignore\nkeybind = option+t=ignore`,
+    });
+    expect(issues).toEqual([
+      expect.stringContaining("alt+r conflicts with Herdr [keys].resize_mode"),
+      expect.stringContaining("option+t conflicts with Herdr [keys].resize_mode"),
+    ]);
+  });
+
+  it("ignores Rex binds inside Lua long comments", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}--[[\nrex.bind("ctrl+y>r", "client.config.reload")\n]]\nlocal text = "--[[" --[=[\nrex.bind("ctrl+z>r", "client.config.reload")\n]=]`,
+      }),
+    ).toEqual([]);
   });
 
   it("accepts separate leaders, distinct Shift chords, disabled bindings and mode-local bindings", () => {

@@ -13,6 +13,8 @@ const MODIFIERS = new Map([
   ["cmd", "super"],
   ["command", "super"],
 ]);
+const LUA_TOKENS =
+  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g;
 
 const normalizeChord = (chord: string): string => {
   const parts = chord === "+" ? [chord] : chord.replace(/\+\+$/, "+plus").split("+");
@@ -42,6 +44,11 @@ const ghosttyBindings = (source: string, issues: string[]): Map<string, string> 
     if (binding === "chain") continue;
     const trigger = binding.replace(/^(?:(?:all|global|unconsumed|performable):)+/, "");
     const normalized = trigger.split(">").map(normalizeChord).join(">");
+    for (const existing of active.keys()) {
+      if (existing.startsWith(`${normalized}>`) || (action !== "unbind" && normalized.startsWith(`${existing}>`))) {
+        active.delete(existing);
+      }
+    }
     if (action === "unbind") {
       active.delete(normalized);
       continue;
@@ -55,7 +62,8 @@ const ghosttyBindings = (source: string, issues: string[]): Map<string, string> 
 
 const rexPrefixes = (source: string): Set<string> => {
   const bindings = new Set<string>();
-  for (const match of source.matchAll(/^\s*rex\.(bind|unbind)\s*\(\s*(["'])([^"'\n]+)\2/gm)) {
+  const code = source.replace(LUA_TOKENS, (token) => (token.startsWith("--") || token.startsWith("[") ? " " : token));
+  for (const match of code.matchAll(/^\s*rex\.(bind|unbind)\s*\(\s*(["'])([^"'\n]+)\2/gm)) {
     const [, operation, , trigger] = match;
     if (operation === "bind") bindings.add(trigger);
     else bindings.delete(trigger);
@@ -75,7 +83,10 @@ export const findTerminalKeyCollisions = ({ ghostty, rex, herdr }: TerminalConfi
   const config: unknown = TOML.parse(herdr).keys;
   const keys = config && typeof config === "object" ? config : {};
   const prefix = "prefix" in keys ? keys.prefix : undefined;
-  const resize = "resize_mode" in keys && typeof keys.resize_mode === "string" ? normalizeChord(keys.resize_mode) : "";
+  const resize = "resize_mode" in keys ? keys.resize_mode : undefined;
+  const resizeChords = (Array.isArray(resize) ? resize : [resize])
+    .filter((key): key is string => typeof key === "string" && key.length > 0)
+    .map(normalizeChord);
   const prefixes = rexPrefixes(rex);
   if (typeof prefix !== "string" || !prefix.trim()) {
     issues.push("herdr/config.toml: [keys].prefix must be set");
@@ -88,9 +99,10 @@ export const findTerminalKeyCollisions = ({ ghostty, rex, herdr }: TerminalConfi
     );
   }
   for (const [trigger, binding] of bindings) {
-    const [firstChord] = trigger.split(">");
+    const firstChord = trigger.split(">")[0].replace(/(^|\+)key_([a-z])$/, "$1$2");
     if (firstChord === herdrPrefix) issues.push(`ghostty/config: ${binding} conflicts with Herdr [keys].prefix`);
-    if (firstChord === resize) issues.push(`ghostty/config: ${binding} conflicts with Herdr [keys].resize_mode`);
+    if (resizeChords.includes(firstChord))
+      issues.push(`ghostty/config: ${binding} conflicts with Herdr [keys].resize_mode`);
   }
   return issues;
 };

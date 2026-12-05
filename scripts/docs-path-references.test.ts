@@ -66,6 +66,37 @@ describe("docs path references", () => {
     expect(findBrokenReferences(root, tracked)).toEqual([{ doc: "AGENTS.md", reference: "Brewfile" }]);
   });
 
+  it("checks bare root dotfiles and bare Markdown paths beside the document", () => {
+    const { root, tracked } = writeTree({
+      "docs/tools/guide.md": "`.gitignore` `sibling.md` `missing.md`\n",
+      "docs/tools/sibling.md": "",
+      "docs/missing.md": "",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/guide.md", reference: ".gitignore" },
+      { doc: "docs/tools/guide.md", reference: "missing.md" },
+    ]);
+  });
+
+  it("accepts the documented local paths, old mise filename and hypothetical Neovim filename", () => {
+    const { root, tracked } = writeTree({
+      ".claude/rules/tools/1password.md": [
+        "Never keep a plaintext token cache under `~/.config/op/`.",
+        "macOS GUI apps do not source `~/.config/.env.local`.",
+      ].join("\n"),
+      "docs/tools/1password.md": "macOS の GUI アプリは `~/.config/.env.local` を自動では読み込みません。\n",
+      "docs/tools/mise.md": "`conf.d/00-tools-common.toml` → `conf.d/00-tools-all.toml` へ改名しました。\n",
+      "docs/tools/nvim.md": "マシン固有の `lua/config/local.lua` に相当する仕組みはありません。\n",
+      "mise/conf.d/00-tools-all.toml": "",
+      "nvim/lua/config/conform.lua": "",
+      "docs/tools/guide.md": "`~/.config/op/` `lua/config/local.lua`\n",
+    });
+    expect(findBrokenReferences(root, tracked)).toEqual([
+      { doc: "docs/tools/guide.md", reference: "~/.config/op/" },
+      { doc: "docs/tools/guide.md", reference: "lua/config/local.lua" },
+    ]);
+  });
+
   it("reports a tracked path that was deleted from the checkout", () => {
     const { root, tracked } = writeTree({ "AGENTS.md": "`bin/herdr-unread`\n", "bin/herdr-unread": "" });
     fs.unlinkSync(path.join(root, "bin/herdr-unread"));
@@ -103,10 +134,10 @@ describe("docs path references", () => {
   });
 
   it("finds no broken repo paths in the real docs and rules", () => {
-    const tracked = execFileSync("git", ["-C", repoRoot, "ls-files", "--cached", "--others", "--exclude-standard"], {
+    const tracked = execFileSync("git", ["-C", repoRoot, "ls-files", "--cached", "-z"], {
       encoding: "utf8",
     })
-      .split("\n")
+      .split("\0")
       .filter(Boolean);
     expect(findBrokenReferences(repoRoot, tracked)).toEqual([]);
   });
