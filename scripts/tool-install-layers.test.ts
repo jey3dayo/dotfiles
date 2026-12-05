@@ -12,6 +12,26 @@ const equivalentPackages = new Map([
   ["aqua:cli/cli", "brew:gh"],
   ["asdf:bartlomiejdanek/asdf-github-cli", "brew:gh"],
   ["github:astral-sh/uv", "brew:uv"],
+  ["aqua:reteps/dockerfmt", "brew:dockerfmt"],
+  ["aqua:fujiwara/lambroll", "brew:lambroll"],
+  ["brew:fujiwara/tap/lambroll", "brew:lambroll"],
+  ["aqua:getsentry/sentry-cli", "cask:sentry-cli"],
+  ["aqua:github/copilot-cli", "cask:copilot-cli"],
+  ["aqua:golangci/golangci-lint", "brew:golangci-lint"],
+  ["aqua:k1LoW/git-wt", "brew:git-wt"],
+  ["brew:k1low/tap/git-wt", "brew:git-wt"],
+  ["brew:k1LoW/tap/git-wt", "brew:git-wt"],
+  ["aqua:evilmartians/lefthook", "brew:lefthook"],
+  ["github:jdx/jactionlint", "cask:jactionlint"],
+  ["cask:jdx/jactionlint/jactionlint", "cask:jactionlint"],
+  ["github:agavra/tuicr", "brew:tuicr"],
+  ["github:zenbu-labs/terminal-browser", "cask:terminal-browser"],
+  ["github:pranshuparmar/witr", "brew:witr"],
+  ["go:github.com/hashicorp/terraform-mcp-server/cmd/terraform-mcp-server", "brew:terraform-mcp-server"],
+  ["go:golang.org/x/tools/cmd/goimports", "brew:goimports"],
+  ["cargo:tree-sitter-cli", "brew:tree-sitter-cli"],
+  ["cargo:bandwhich", "brew:bandwhich"],
+  ["cargo:wrkflw", "brew:wrkflw"],
   ["cargo:starship", "brew:starship"],
   ["aqua:starship/starship", "brew:starship"],
   ["asdf:gr1m0h/asdf-starship", "brew:starship"],
@@ -398,13 +418,63 @@ test("review regression: ignores npm option values and YAML data outside step co
   ).not.toThrow();
 });
 
-test("review regression: detects the same Starship package in Cargo and Homebrew", () => {
+test.each([
+  ["aqua:reteps/dockerfmt", 'brew "dockerfmt"', "brew:dockerfmt"],
+  ["aqua:fujiwara/lambroll", 'brew "fujiwara/tap/lambroll"', "brew:lambroll"],
+  ["aqua:getsentry/sentry-cli", 'cask "sentry-cli"', "cask:sentry-cli"],
+  ["aqua:github/copilot-cli", 'cask "copilot-cli"', "cask:copilot-cli"],
+  ["aqua:golangci/golangci-lint", 'brew "golangci-lint"', "brew:golangci-lint"],
+  ["aqua:k1LoW/git-wt", 'brew "k1low/tap/git-wt"', "brew:git-wt"],
+  ["aqua:evilmartians/lefthook", 'brew "lefthook"', "brew:lefthook"],
+  ["github:astral-sh/uv", 'brew "uv"', "brew:uv"],
+  ["github:jdx/jactionlint", 'cask "jdx/jactionlint/jactionlint"', "cask:jactionlint"],
+  ["github:agavra/tuicr", 'brew "tuicr"', "brew:tuicr"],
+  ["github:zenbu-labs/terminal-browser", 'cask "terminal-browser"', "cask:terminal-browser"],
+  ["github:pranshuparmar/witr", 'brew "witr"', "brew:witr"],
+  [
+    "go:github.com/hashicorp/terraform-mcp-server/cmd/terraform-mcp-server",
+    'brew "terraform-mcp-server"',
+    "brew:terraform-mcp-server",
+  ],
+  ["go:golang.org/x/tools/cmd/goimports", 'brew "goimports"', "brew:goimports"],
+  ["cargo:tree-sitter-cli", 'brew "tree-sitter-cli"', "brew:tree-sitter-cli"],
+  ["cargo:bandwhich", 'brew "bandwhich"', "brew:bandwhich"],
+  ["cargo:starship", 'brew "starship"', "brew:starship"],
+  ["cargo:wrkflw", 'brew "wrkflw"', "brew:wrkflw"],
+])("Homebrew backend regression: detects %s installed through Homebrew", (tool, brewfile, packageId) => {
   expect(() =>
     assertSingleInstallLayer({
-      "mise/config.dev-posix.toml": '[tools]\n"cargo:starship" = "latest"',
-      Brewfile: 'brew "starship"',
+      "mise/config.dev-posix.toml": `[tools]\n"${tool}" = "latest"`,
+      Brewfile: brewfile,
     }),
-  ).toThrow("brew:starship");
+  ).toThrow(packageId);
+});
+
+test("Homebrew backend regression: accepts similarly named packages from different projects", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev-posix.toml": `[tools]
+"aqua:github/copilot-cli" = "latest"
+"cargo:needle-cli" = "latest"
+"cargo:tree-sitter-cli" = "latest"
+"go:github.com/google/wire/cmd/wire" = "latest"
+"github:jdx/jactionlint" = "latest"`,
+      Brewfile: `brew "actionlint"
+brew "copilot"
+brew "needle"
+brew "tree-sitter"
+cask "wire"`,
+    }),
+  ).not.toThrow();
+});
+
+test("review regression: detects tsx installed by a short YAML step", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      ".github/workflows/fixture.yml": "jobs:\n  check:\n    steps:\n      - run: npm install -g tsx",
+    }),
+  ).toThrow("npm:tsx");
 });
 
 test("review regression: detects a multiline Brewfile call", () => {
