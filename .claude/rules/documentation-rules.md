@@ -14,11 +14,8 @@ Detailed Reference: [docs/documentation.md](../../docs/documentation.md)
 
 ## Metadata
 
-- All `docs/**/*.md` use OKF-compatible YAML frontmatter as canonical metadata
-- Required OKF field: `type`
 - Recommended OKF fields: `title`, `description`, `resource`, `tags`, `timestamp`, `audience`, `owner`
-- Use `timestamp` as `YYYY-MM-DD`
-- Use 3-5 tags and include at least one `category/` and one `layer/`
+- Aim for 3–5 tags
 - Do not add legacy body metadata (`最終更新`, `対象`, `タグ`); if any remains, treat frontmatter as canonical and remove the legacy block
 
 ## Rule authoring
