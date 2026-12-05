@@ -60,7 +60,7 @@ Zsh review should begin by confirming that the target is actually Zsh, then chec
 
 ## Dotfiles-Specific Notes
 
-この workspace のように dotfiles 事情が強い場合でも、まず一般的な Zsh レビューを優先する。
+この workspace のように dotfiles 事情が強い場合でも、まず一般的な Zsh レビューを優先する。その後で必要なら、Sheldon などの plugin manager 設計、初回プロンプト直前の遅延読み込み（`add-zsh-hook precmd`）、`.zwc` コンパイル、machine-local override の順に見る。
 
 ## Context7
 
