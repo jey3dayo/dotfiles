@@ -13,12 +13,6 @@ For this dotfiles repo, read `docs/tools/wezterm.md` for the actual config struc
 
 ## When to Use
 
-- `wezterm.lua` や関連 Lua 設定をレビューしたい
-- GPU frontend や描画設定が妥当か確認したい
-- キーバインド、leader key、copy mode を整理したい
-- テーマや他ツールとの見た目の整合を見たい
-- OS ごとの差分や WSL 連携を確認したい
-
 使わない場面:
 
 - 一般的な terminal emulator 比較だけをしたい
@@ -28,7 +22,7 @@ For this dotfiles repo, read `docs/tools/wezterm.md` for the actual config struc
 ## First Pass
 
 1. `wezterm.lua` の entry point と `require(...)` 構成を確認する
-2. `front_end`（この repo は `OpenGL` + `max_fps`）と GPU adapter 選択を確認する
+2. `front_end` と GPU adapter 選択を確認する
 3. leader key と主要キーバインド群を確認する
 4. theme / font / opacity / copy mode を確認する
 5. platform-specific 分岐があるなら OS ごとの差分を確認する
@@ -67,14 +61,3 @@ For this dotfiles repo, read `docs/tools/wezterm.md` for the actual config struc
 ## Common Mistakes
 
 - WezTerm API の詳細が必要なのに reference を見ずに推測で書く
-
-## Review Workflow
-
-```text
-entry point
-  -> rendering
-  -> keybindings
-  -> visuals
-  -> structure
-  -> platform-specific behavior
-```
