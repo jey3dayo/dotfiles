@@ -147,6 +147,7 @@ iterm2/
 .direnv/
 .venv
 karabiner/automatic_backups/
+hammerspoon/Spoons/
 github-copilot/
 gh/hosts.yml
 glab-cli/config.yml
