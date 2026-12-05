@@ -37,3 +37,8 @@ exclude_files = {
 files["rex/"] = {
   read_globals = { "rex" },
 }
+
+files["hammerspoon/"] = {
+  read_globals = { "hs" },
+  globals = { "mic_screen_watcher", "mic_caffeinate_watcher" },
+}
