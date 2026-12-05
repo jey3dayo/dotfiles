@@ -13,7 +13,7 @@ Layers and how to choose one: [docs/setup.md](../../../docs/setup.md#package-man
 
 ## Constraints
 
-- Codex's background updater ignores the install method (openai/codex#24035). Claude Code recommends its native installer. `herdr update --handoff` keeps panes alive across a server replacement and requires herdr's own installer.
+- Codex's background updater ignores the install method (openai/codex#24035). Claude Code recommends its native installer. `herdr update --handoff` keeps panes alive across a server replacement and requires herdr's own installer. See the standalone entry in [installation layers](../../../docs/setup.md#4-層).
 - Do not run `mise bootstrap packages prune` for real: Brewfile exceptions are not in `[bootstrap.packages]`, so prune would remove them. `--dry-run` is fine for inspection.
 
 ## Verification

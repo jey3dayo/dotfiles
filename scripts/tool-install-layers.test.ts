@@ -8,7 +8,13 @@ type Declaration = { layer: Layer; source: string; name: string; packageId: stri
 
 const equivalentPackages = new Map([
   ["github:cli/cli", "brew:gh"],
+  ["mise:github-cli", "brew:gh"],
+  ["aqua:cli/cli", "brew:gh"],
+  ["asdf:bartlomiejdanek/asdf-github-cli", "brew:gh"],
   ["github:astral-sh/uv", "brew:uv"],
+  ["cargo:starship", "brew:starship"],
+  ["aqua:starship/starship", "brew:starship"],
+  ["asdf:gr1m0h/asdf-starship", "brew:starship"],
   ["brew:herdr", "standalone:herdr"],
   ["brew:mise", "standalone:mise"],
   ["brew:opencode", "standalone:opencode"],
@@ -16,12 +22,16 @@ const equivalentPackages = new Map([
   ["cask:claude-code", "standalone:claude"],
   ["cask:claude-code@latest", "standalone:claude"],
   ["cask:codex", "standalone:codex"],
+  ["aqua:openai/codex", "standalone:codex"],
   ["npm:@openai/codex", "standalone:codex"],
+  ["aqua:anthropics/claude-code", "standalone:claude"],
+  ["http:claude", "standalone:claude"],
   ["npm:@anthropic-ai/claude-code", "standalone:claude"],
   ["npm:@opencode/cli", "standalone:opencode"],
   ["aqua:anomalyco/opencode", "standalone:opencode"],
   ["mise:agy", "standalone:agy"],
   ["mise:claude", "standalone:claude"],
+  ["mise:claude-code", "standalone:claude"],
   ["mise:codex", "standalone:codex"],
   ["mise:opencode", "standalone:opencode"],
   ["mise:task", "brew:go-task"],
@@ -32,8 +42,8 @@ const allowedOverlaps = new Map([
     "brew:gh",
     {
       declarations: [
-        "mise bootstrap packages: mise/config.macos.toml (brew:gh)",
-        "mise tools: mise/config.interactive.toml (github:cli/cli; linux, windows)",
+        "mise bootstrap packages: mise/config.macos.toml",
+        "mise tools: mise/config.interactive.toml (linux, windows)",
       ],
       reason: "macOS は GUI アプリから gh を呼べるように Homebrew で導入し、Linux と Windows は mise で導入する。",
     },
@@ -70,8 +80,9 @@ function miseDeclarations(source: string, text: string): Declaration[] {
 }
 
 function brewfileDeclarations(source: string, text: string): Declaration[] {
-  return Array.from(text.matchAll(/^[\t ]*(brew|cask)[\t ]*\(?[\t ]*(["'])([^"'\r\n]+)\2/gm), ([, kind, , name]) =>
-    declaration("Brewfile", source, `${kind} ${name}`, `${kind}:${name}`),
+  return Array.from(
+    text.matchAll(/^[\t ]*(brew|cask)(?:[\t ]*\(\s*|[\t ]+)(["'])([^"'\r\n]+)\2/gm),
+    ([, kind, , name]) => declaration("Brewfile", source, `${kind} ${name}`, `${kind}:${name}`),
   );
 }
 
@@ -86,21 +97,104 @@ function standaloneDeclarations(source: string, text: string): Declaration[] {
   return Array.from(names, (name) => declaration("standalone", source, name, `standalone:${name}`));
 }
 
-function npmGlobalDeclarations(source: string, text: string): Declaration[] {
-  const installs = text
-    .replace(/\\\r?\n/g, " ")
-    .matchAll(/^[\t ]*(?:run:[\t ]+)?(?:sudo[\t ]+)?npm[\t ]+([^#;&|\r\n]+)/gm);
+const npmInstallCommands = new Set([
+  "install",
+  "add",
+  "i",
+  "in",
+  "ins",
+  "inst",
+  "insta",
+  "instal",
+  "isnt",
+  "isnta",
+  "isntal",
+  "isntall",
+]);
+const npmOptionsWithValue = new Set([
+  "--allow-directory",
+  "--allow-file",
+  "--allow-git",
+  "--allow-remote",
+  "--allow-scripts",
+  "--before",
+  "--cache",
+  "--cpu",
+  "--globalconfig",
+  "--include",
+  "--install-strategy",
+  "--libc",
+  "--loglevel",
+  "--min-release-age",
+  "--min-release-age-exclude",
+  "--omit",
+  "--os",
+  "--prefix",
+  "--registry",
+  "--tag",
+  "--userconfig",
+  "--workspace",
+  "-w",
+]);
 
-  return Array.from(installs).flatMap(([, command]) => {
-    const args = command.trim().split(/\s+/);
-    const action = args.find((arg) => !arg.startsWith("-"));
-    if (!action || !["install", "i", "add"].includes(action)) return [];
-    if (!args.some((arg) => ["-g", "--global", "--global=true"].includes(arg))) return [];
+function npmGlobalPackages(command: string): string[] {
+  const tokens = command.match(/(?:"[^"]*"|'[^']*'|[^\s"'#;&|])+|[#;&|]/g) ?? [];
+  const packages: string[] = [];
+  let install = false;
+  let global = false;
+  let options = true;
 
-    return args.slice(args.indexOf(action) + 1).flatMap((arg) => {
-      const name = arg.match(/^(["']?)((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^"'\s]+)?\1$/)?.[2];
-      return name ? [declaration("npm global", source, name, `npm:${name}`)] : [];
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (/^[#;&|]$/.test(token)) break;
+    const arg = token.replace(/(["'])(.*?)\1/g, "$2");
+    if (options && arg === "--") {
+      options = false;
+      continue;
+    }
+    if (options && arg.startsWith("-")) {
+      const equals = arg.indexOf("=");
+      const option = equals < 0 ? arg : arg.slice(0, equals);
+      if (option === "-g" || option === "--global" || option === "--no-global") {
+        const next = tokens[index + 1];
+        const value =
+          equals >= 0 ? arg.slice(equals + 1) : next === "true" || next === "false" ? tokens[++index] : undefined;
+        global = option !== "--no-global" && value !== "false";
+      } else if (equals < 0 && npmOptionsWithValue.has(option)) {
+        index++;
+      }
+      continue;
+    }
+    if (!install) {
+      if (!npmInstallCommands.has(arg)) return [];
+      install = true;
+      continue;
+    }
+    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^"'\s]+)?$/)?.[1];
+    if (name) packages.push(name);
+  }
+  return global ? packages : [];
+}
+
+function workflowStepCommands(text: string): string[] {
+  const jobs = table(table(Bun.YAML.parse(text)).jobs);
+  return Object.values(jobs).flatMap((job) => {
+    const steps = table(job).steps;
+    if (!Array.isArray(steps)) return [];
+    return steps.flatMap((step) => {
+      const run = table(step).run;
+      return typeof run === "string" ? [run] : [];
     });
+  });
+}
+
+function npmGlobalDeclarations(source: string, text: string): Declaration[] {
+  const scripts = /^\.github\/workflows\/.+\.ya?ml$/.test(source) ? workflowStepCommands(text) : [text];
+  return scripts.flatMap((script) => {
+    const commands = script.replace(/\\\r?\n/g, " ").matchAll(/^[\t ]*(?:sudo[\t ]+)?npm[\t ]+([^\r\n]+)/gm);
+    return Array.from(commands).flatMap(([, command]) =>
+      npmGlobalPackages(command).map((name) => declaration("npm global", source, name, `npm:${name}`)),
+    );
   });
 }
 
@@ -120,15 +214,21 @@ function describeDeclaration({ layer, source, name, os }: Declaration): string {
   return `${layer}: ${source} (${name}${platforms})`;
 }
 
+function describeDeclarationSource({ layer, source, os }: Declaration): string {
+  const platforms = os ? ` (${[...os].sort().join(", ")})` : "";
+  return `${layer}: ${source}${platforms}`;
+}
+
 function assertSingleInstallLayer(sources: Record<string, string>): void {
   const declarations = Object.entries(sources).flatMap(([source, text]) => readDeclarations(source, text));
   const byPackage = Map.groupBy(declarations, ({ packageId }) => packageId);
   const violations = [];
   for (const [packageId, entries] of byPackage) {
     if (new Set(entries.map(({ layer }) => layer)).size < 2) continue;
-    const actual = [...new Set(entries.map(describeDeclaration))].sort();
     const exception = allowedOverlaps.get(packageId);
-    if (exception && actual.join("\n") === exception.declarations.join("\n")) continue;
+    const declarationSources = entries.map(describeDeclarationSource).sort();
+    if (exception && declarationSources.join("\n") === exception.declarations.join("\n")) continue;
+    const actual = [...new Set(entries.map(describeDeclaration))].sort();
     const reason = exception ? `\n  許可済みの条件: ${exception.reason}` : "";
     violations.push(`${packageId}\n  ${actual.join("\n  ")}${reason}`);
   }
@@ -229,6 +329,91 @@ const duplicateFixtures: { name: string; sources: Record<string, string>; duplic
 
 test.each(duplicateFixtures)("rejects duplicate declarations in $name", ({ sources, duplicate }) => {
   expect(() => assertSingleInstallLayer(sources)).toThrow(`複数の導入層で宣言されています。\n${duplicate}`);
+});
+
+test.each([
+  ["aqua:openai/codex", "codex"],
+  ["claude-code", "claude"],
+])("review regression: rejects standalone %s installed through mise", (tool, name) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev.toml": `[tools]\n"${tool}" = "latest"`,
+      "mise/lib/ensure-standalone.sh": `ensure_installed ${name} "installer"`,
+    }),
+  ).toThrow(`standalone:${name}`);
+});
+
+test("review regression: rejects adding github-cli to the allowed gh declarations", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.macos.toml": '[bootstrap.packages]\n"brew:gh" = "latest"',
+      "mise/config.interactive.toml":
+        '[tools]\n"github:cli/cli" = { version = "latest", os = ["linux", "windows"] }\ngithub-cli = { version = "latest", os = ["linux", "windows"] }',
+    }),
+  ).toThrow("brew:gh");
+});
+
+test("review regression: accepts an equivalent gh alias in the allowed file and OS", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.macos.toml": '[bootstrap.packages]\n"brew:gh" = "latest"',
+      "mise/config.interactive.toml": '[tools]\ngithub-cli = { version = "latest", os = ["windows", "linux"] }',
+    }),
+  ).not.toThrow();
+});
+
+test.each([
+  ["plain YAML", "- name: Install zx\n        run: npm install -g zx"],
+  ["quoted YAML", '- name: Install zx\n        run: "npm install -g zx"'],
+  ["short YAML step", "- run: npm install -g zx"],
+  [
+    "folded YAML with an npm alias and option argument",
+    "- run: >-\n          npm --prefix /tmp/example ins\n          --global zx",
+  ],
+])("review regression: detects the same npm global install in %s", (_format, step) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev-posix.toml": '[tools]\n"npm:zx" = "latest"',
+      ".github/workflows/fixture.yml": `jobs:\n  check:\n    steps:\n      ${step}\n`,
+    }),
+  ).toThrow("npm:zx");
+});
+
+test("review regression: detects the npm install alias ins in a shell script", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev-posix.toml": '[tools]\n"npm:zx" = "latest"',
+      "scripts/install.sh": "npm ins --global zx",
+    }),
+  ).toThrow("npm:zx");
+});
+
+test("review regression: ignores npm option values and YAML data outside step commands", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev-posix.toml": '[tools]\n"npm:zx" = "latest"',
+      ".github/workflows/fixture.yaml":
+        "env:\n  run: npm install -g zx\njobs:\n  check:\n    steps:\n      - run: npm install -g --tag zx another-package\n      - run: npm install --global false zx",
+    }),
+  ).not.toThrow();
+});
+
+test("review regression: detects the same Starship package in Cargo and Homebrew", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev-posix.toml": '[tools]\n"cargo:starship" = "latest"',
+      Brewfile: 'brew "starship"',
+    }),
+  ).toThrow("brew:starship");
+});
+
+test("review regression: detects a multiline Brewfile call", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\nfd = "latest"',
+      Brewfile: 'brew(\n  "fd"\n)',
+    }),
+  ).toThrow("brew:fd");
 });
 
 test("accepts unrelated packages with the same name and declarations repeated within the same layer", () => {
