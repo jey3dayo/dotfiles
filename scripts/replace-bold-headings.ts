@@ -1,4 +1,4 @@
-#!/usr/bin/env tsx
+#!/usr/bin/env node
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -178,19 +178,19 @@ Options:
 
 Examples:
   # Process all markdown files in repository
-  tsx replace-bold-headings.ts
+  node replace-bold-headings.ts
   mise run format:markdown:bold-headings
 
   # In ~/.apm workspace roots, "." resolves to ./catalog/skills automatically
-  tsx replace-bold-headings.ts .
+  node replace-bold-headings.ts .
 
   # Process specific directories
-  tsx replace-bold-headings.ts .claude
-  tsx replace-bold-headings.ts docs README.md
+  node replace-bold-headings.ts .claude
+  node replace-bold-headings.ts docs README.md
   mise run format:markdown:bold-headings -- docs
 
   # Dry run mode
-  tsx replace-bold-headings.ts --dry-run
+  node replace-bold-headings.ts --dry-run
 `);
 }
 

@@ -104,7 +104,7 @@ const distinctMisePackages = new Map([
     "cargo:similarity-css",
     "cargo:similarity-ts",
     "github:github/gh-actions-lock",
-    "npm:@anthropic-ai/dxt",
+    "npm:@anthropic-ai/mcpb",
     "npm:@benborla29/mcp-server-mysql",
     "npm:@bufbuild/protoc-gen-es",
     "npm:@connectrpc/protoc-gen-connect-es",

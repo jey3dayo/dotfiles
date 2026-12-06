@@ -9,7 +9,7 @@ import { repoFile } from "./repo-file.ts";
 
 const scriptPath = repoFile("scripts", "replace-bold-headings.ts");
 
-const runScript = (target: string) => execFileSync("tsx", [scriptPath, target], { encoding: "utf8", stdio: "pipe" });
+const runScript = (target: string) => execFileSync("node", [scriptPath, target], { encoding: "utf8", stdio: "pipe" });
 
 describe("replace-bold-headings: conversion rules", () => {
   let tmpRoot: string;
@@ -91,7 +91,7 @@ describe("replace-bold-headings: dry-run gate", () => {
   });
 
   const runDryRun = (target: string) =>
-    spawnSync("tsx", [scriptPath, target, "--dry-run"], { encoding: "utf8", stdio: "pipe" });
+    spawnSync("node", [scriptPath, target, "--dry-run"], { encoding: "utf8", stdio: "pipe" });
 
   it("fails when patterns remain and leaves the file untouched", () => {
     const file = path.join(tmpRoot, "dirty.md");
@@ -197,7 +197,7 @@ describe("replace-bold-headings: workspace-aware resolution", () => {
     fs.writeFileSync(legacyCatalogFile, boldContent, "utf8");
     fs.writeFileSync(path.join(tmpRoot, "apm.yml"), "name: tmp\n", "utf8");
 
-    execFileSync("tsx", [scriptPath, "."], { cwd: tmpRoot, encoding: "utf8", stdio: "pipe" });
+    execFileSync("node", [scriptPath, "."], { cwd: tmpRoot, encoding: "utf8", stdio: "pipe" });
 
     expect(fs.readFileSync(personalFile, "utf8")).toBe("### Overview\n");
     expect(fs.readFileSync(legacyCatalogFile, "utf8")).toBe(boldContent);

@@ -44,7 +44,7 @@ pre-commit:
       run: yamllint -f parsable {staged_files}
     - name: markdown-bold-headings
       glob: "agents/src/**/*.md"
-      run: tsx ./scripts/replace-bold-headings.ts {staged_files}
+      run: node ./scripts/replace-bold-headings.ts {staged_files}
       stage_fixed: true
     - name: markdownlint
       glob: "*.md"
