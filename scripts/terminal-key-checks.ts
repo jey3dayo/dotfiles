@@ -50,7 +50,7 @@ const LUA_KEYWORDS = new Set([
   "until",
   "while",
 ]);
-const LUA_STATEMENT_ENDS = new Set([")", "}", "]", ";", "end"]);
+const LUA_STATEMENT_ENDS = new Set([")", "}", "]", ";", "end", "true", "false", "nil"]);
 const LUA_SCOPE_END = new Map([
   ["function", "end"],
   ["if", "end"],
