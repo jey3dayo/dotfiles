@@ -115,7 +115,6 @@ const distinctMisePackages = new Map([
     "npm:@typescript-eslint/eslint-plugin",
     "npm:ccstatusline",
     "npm:dbdocs",
-    "npm:dev-browser",
     "npm:difit",
     "npm:exa-mcp-server",
     "npm:markdown-link-check",

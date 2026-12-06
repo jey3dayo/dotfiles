@@ -35,7 +35,7 @@ ensure_python_lib() {
 
 ensure_python_lib playwright playwright
 
-# ブラウザ本体は ~/Library/Caches/ms-playwright を Node 版(npm:@playwright/mcp)と共有する。
+# ブラウザ本体は ~/Library/Caches/ms-playwright へ取得する。
 # 要求 revision が既にあれば取得はスキップされる。
 run_python -m playwright install chromium
 
