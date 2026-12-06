@@ -77,7 +77,6 @@ yq = "latest"
 "aqua:k1LoW/git-wt" = "latest"
 "github:agavra/tuicr" = "latest"
 "github:yusukebe/ax" = "latest"
-"github:zenbu-labs/terminal-browser" = "latest"
 
 # Go Packages
 "go:github.com/google/wire/cmd/wire" = "latest"
@@ -124,8 +123,6 @@ fzf = "latest"
 "cargo:needle-cli" = "0.15.0"
 "cargo:starship" = "latest"
 "cargo:wrkflw" = "0.8.0"
-"npm:@playwright/mcp" = "latest"
-"npm:dev-browser" = "latest"
 "npm:neovim" = "latest"
 "npm:zx" = "latest"
 
