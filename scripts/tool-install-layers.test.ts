@@ -143,12 +143,17 @@ const allowedOverlaps = new Map([
   ],
 ]);
 
+const homebrewFormulaAliases = new Map([
+  ["brew:kubectl", "brew:kubernetes-cli"],
+  ["brew:delta", "brew:git-delta"],
+]);
+
 function packageIdentity(coordinate: string): string {
   const name = coordinate
     .replace(/^brew:homebrew\/core\//, "brew:")
     .replace(/^cask:homebrew\/cask\//, "cask:")
     .replace(/^mise:/, "brew:");
-  return equivalentPackages.get(coordinate) ?? equivalentPackages.get(name) ?? name;
+  return equivalentPackages.get(coordinate) ?? equivalentPackages.get(name) ?? homebrewFormulaAliases.get(name) ?? name;
 }
 
 function declaration(layer: Layer, source: string, name: string, coordinate: string, os?: string[]): Declaration {
@@ -170,16 +175,41 @@ function miseDeclarations(source: string, text: string): Declaration[] {
     const platforms = Array.isArray(os) ? os.filter((item): item is string => typeof item === "string") : undefined;
     return { ...declaration("mise tools", source, name, miseBackend ?? `mise:${resolved}`, platforms), miseBackend };
   });
-  const packages = Object.keys(table(table(config.bootstrap).packages))
-    .filter((name) => name.startsWith("brew:"))
-    .map((name) => declaration("mise bootstrap packages", source, name, name));
+  const bootstrapPackages = table(config.bootstrap).packages;
+  if (
+    bootstrapPackages !== undefined &&
+    (bootstrapPackages === null || typeof bootstrapPackages !== "object" || Array.isArray(bootstrapPackages))
+  ) {
+    throw new Error(`${source} の [bootstrap.packages] をテーブルで宣言してください。`);
+  }
+  const systemPackages = table(table(config.settings).system_packages);
+  const packages = Object.entries(table(bootstrapPackages)).flatMap(([name, value]) => {
+    const unprefixed = !name.includes(":");
+    const coordinate = unprefixed ? `brew:${name}` : name.replace(/^brew-cask:/, "cask:");
+    if (!coordinate.startsWith("brew:") && !coordinate.startsWith("cask:")) return [];
+    const options = table(value);
+    if (options.state === "absent") return [];
+    if (
+      !/^(?:brew|cask):[\w@+.-]+(?:\/[\w@+.-]+){0,2}$/.test(coordinate) ||
+      (unprefixed &&
+        (options.names !== undefined || systemPackages.prefer !== undefined || systemPackages.managers !== undefined))
+    ) {
+      throw new Error(`${source} の bootstrap パッケージ ${name} を brew: または brew-cask: で明示してください。`);
+    }
+    return [declaration("mise bootstrap packages", source, name, coordinate)];
+  });
   return [...tools, ...packages];
 }
 
 function brewfileDeclarations(source: string, text: string): Declaration[] {
   return Array.from(
-    text.matchAll(/^[\t ]*(brew|cask)(?:[\t ]*\(\s*|[\t ]+)(["'])([^"'\r\n]+)\2/gm),
-    ([, kind, , name]) => declaration("Brewfile", source, `${kind} ${name}`, `${kind}:${name}`),
+    text.matchAll(
+      /^[\t ]*(brew|cask)(?=[\s(]|$)(?:(?:[\t ]*\(\s*|[\t ]+)(["'])([\w@+./-]+)\2(?=[\t ]*(?:[,)\r\n#]|$)))?/gm,
+    ),
+    ([, kind, , name]) => {
+      if (!name) throw new Error(`${source} の ${kind} にパッケージ名を文字列で指定してください。`);
+      return declaration("Brewfile", source, `${kind} ${name}`, `${kind}:${name}`);
+    },
   );
 }
 
@@ -234,11 +264,13 @@ const npmOptionsWithValue = new Set([
   "-w",
 ]);
 
-function npmGlobalPackages(command: string): string[] {
+function npmGlobalPackages(source: string, command: string): string[] {
   const tokens = command.match(/(?:"[^"]*"|'[^']*'|[^\s"'#;&|])+|[#;&|]/g) ?? [];
   const packages: string[] = [];
+  const unsupported: string[] = [];
   let install = false;
   let global = false;
+  let location: string | undefined;
   let options = true;
 
   for (let index = 0; index < tokens.length; index++) {
@@ -257,6 +289,8 @@ function npmGlobalPackages(command: string): string[] {
         const value =
           equals >= 0 ? arg.slice(equals + 1) : next === "true" || next === "false" ? tokens[++index] : undefined;
         global = option !== "--no-global" && value !== "false";
+      } else if (option === "--location") {
+        location = equals >= 0 ? arg.slice(equals + 1) : (tokens[++index]?.replace(/(["'])(.*?)\1/g, "$2") ?? "");
       } else if (equals < 0 && npmOptionsWithValue.has(option)) {
         index++;
       }
@@ -269,8 +303,17 @@ function npmGlobalPackages(command: string): string[] {
     }
     const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^"'\s]+)?$/)?.[1];
     if (name) packages.push(name);
+    else unsupported.push(arg);
   }
-  return global ? packages : [];
+  if (!install) return [];
+  if (location !== undefined && location !== "global" && location !== "user" && location !== "project") {
+    throw new Error(`${source} の npm --location を解釈できません。 ${location}`);
+  }
+  if (!global && location !== "global") return [];
+  if (unsupported.length > 0 || packages.length === 0) {
+    throw new Error(`${source} の npm グローバル導入を解釈できません。 ${unsupported.join(" ")}`);
+  }
+  return packages;
 }
 
 function workflowStepCommands(text: string): string[] {
@@ -285,7 +328,19 @@ function workflowStepCommands(text: string): string[] {
   });
 }
 
-function* shellCommands(script: string): Generator<string> {
+function heredocEnd(script: string, start: number, delimiter: string, stripTabs: boolean, source: string): number {
+  while (start <= script.length) {
+    const newline = script.indexOf("\n", start);
+    const end = newline < 0 ? script.length : newline;
+    const line = script.slice(start, end);
+    if ((stripTabs ? line.replace(/^\t+/, "") : line) === delimiter) return end;
+    start = end + 1;
+  }
+  throw new Error(`${source} のヒアドキュメントの終端が見つかりません。 ${delimiter}`);
+}
+
+function* shellCommands(script: string, source: string): Generator<string> {
+  const heredocs: { delimiter: string; stripTabs: boolean }[] = [];
   let start = 0;
   let quote = "";
   for (let index = 0; index < script.length; index++) {
@@ -300,26 +355,52 @@ function* shellCommands(script: string): Generator<string> {
     }
     if (char === "'" || char === '"') {
       quote = char;
-    } else if (char === "#" && (index === start || /\s/.test(script[index - 1]))) {
+      continue;
+    }
+    if (script.startsWith("<<<", index)) {
+      index += 2;
+      continue;
+    }
+    if (script.startsWith("<<", index)) {
+      const opener = script
+        .slice(index)
+        .match(/^<<(-?)[\t ]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))(?=[\s;&|<>()]|$)/);
+      if (!opener) throw new Error(`${source} のヒアドキュメントの区切り語を解釈できません。`);
+      const [, stripTabs, singleQuoted, doubleQuoted, unquoted] = opener;
+      heredocs.push({ delimiter: singleQuoted ?? doubleQuoted ?? unquoted, stripTabs: stripTabs === "-" });
+      index += opener[0].length - 1;
+      continue;
+    }
+    const comment = char === "#" && (index === start || /\s/.test(script[index - 1]));
+    if (comment || ";&|\n".includes(char)) {
       yield script.slice(start, index);
-      const newline = script.indexOf("\n", index);
-      if (newline < 0) return;
-      index = newline;
-      start = index + 1;
-    } else if (";&|\r\n".includes(char)) {
-      yield script.slice(start, index);
+      if (comment) {
+        const newline = script.indexOf("\n", index);
+        index = newline < 0 ? script.length : newline;
+      }
+      if (script[index] === "\n") {
+        for (const { delimiter, stripTabs } of heredocs) {
+          index = heredocEnd(script, index + 1, delimiter, stripTabs, source);
+        }
+        heredocs.length = 0;
+      }
       start = index + 1;
     }
   }
+  if (heredocs.length > 0) throw new Error(`${source} のヒアドキュメントの終端が見つかりません。`);
   yield script.slice(start);
 }
 
 function npmGlobalDeclarations(source: string, text: string): Declaration[] {
   const scripts = /^\.github\/workflows\/.+\.ya?ml$/.test(source) ? workflowStepCommands(text) : [text];
   return scripts.flatMap((script) => {
-    return Array.from(shellCommands(script.replace(/\\\r?\n/g, ""))).flatMap((command) => {
-      const args = command.match(/^[\t ]*(?:sudo[\t ]+)?npm[\t ]+(.+)/s)?.[1];
-      return args ? npmGlobalPackages(args).map((name) => declaration("npm global", source, name, `npm:${name}`)) : [];
+    return Array.from(shellCommands(script.replace(/\r\n/g, "\n"), source)).flatMap((command) => {
+      const args = command
+        .replace(/\\\n/g, "")
+        .match(/^[\t ]*(?:(?:if|then|elif|else|while|until|do|!)[\t ]+)*(?:sudo[\t ]+)?npm[\t ]+(.+)/s)?.[1];
+      return args
+        ? npmGlobalPackages(source, args).map((name) => declaration("npm global", source, name, `npm:${name}`))
+        : [];
     });
   });
 }
@@ -592,6 +673,94 @@ test("review regression: detects tsx installed by a short YAML step", () => {
       ".github/workflows/fixture.yml": "jobs:\n  check:\n    steps:\n      - run: npm install -g tsx",
     }),
   ).toThrow("npm:tsx");
+});
+
+test.each([
+  ["kubectl", "kubernetes-cli"],
+  ["delta", "git-delta"],
+])("#241: detects mise %s under its Homebrew formula name", (tool, formula) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.dev.toml": `[tools]\n${tool} = "latest"`,
+      Brewfile: `brew "${formula}"`,
+    }),
+  ).toThrow(`複数の導入層で宣言されています。\nbrew:${formula}`);
+});
+
+test.each([
+  ['"brew-cask:1password"', "cask", "1password"],
+  ["fd", "brew", "fd"],
+])("#241: detects bootstrap package %s in Brewfile", (key, kind, name) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.macos.toml": `[bootstrap.packages]\n${key} = "latest"`,
+      Brewfile: `${kind} "${name}"`,
+    }),
+  ).toThrow(`複数の導入層で宣言されています。\n${kind}:${name}`);
+});
+
+test.each([
+  "npm install --location=global tsx",
+  "npm install --location global tsx",
+  "if true; then npm install -g tsx; fi",
+])("#241: detects the global install in %s", (command) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      ".github/workflows/fixture.yml": `jobs:\n  check:\n    steps:\n      - run: ${JSON.stringify(command)}`,
+    }),
+  ).toThrow("複数の導入層で宣言されています。\nnpm:tsx");
+});
+
+test("#241: ignores an npm install written inside a workflow heredoc", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      ".github/workflows/fixture.yml": `jobs:
+  check:
+    steps:
+      - run: |
+          cat <<'EOF'
+          npm install -g tsx
+          EOF`,
+    }),
+  ).not.toThrow();
+});
+
+test("#241: resumes scanning after an indented heredoc", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"\n"npm:zx" = "latest"',
+      "scripts/install.sh": "cat <<-EOF # example\n\tnpm install -g tsx\n\tEOF\nnpm install -g zx",
+    }),
+  ).toThrow("複数の導入層で宣言されています。\nbrew:zx");
+});
+
+const unsupportedFixtures: { name: string; sources: Record<string, string>; error: string }[] = [
+  {
+    name: "a nonliteral Brewfile formula",
+    sources: { Brewfile: "brew ENV.fetch('TOOL')" },
+    error: "Brewfile の brew にパッケージ名を文字列で指定してください。",
+  },
+  {
+    name: "an unprefixed bootstrap package with a renamed coordinate",
+    sources: { "mise/config.macos.toml": '[bootstrap.packages]\nfd = { names = { brew = "other-tool" } }' },
+    error: "bootstrap パッケージ fd を brew: または brew-cask: で明示してください。",
+  },
+  {
+    name: "a nonliteral npm location",
+    sources: { "scripts/install.sh": 'npm install --location="$LOCATION" tsx' },
+    error: "npm --location を解釈できません。",
+  },
+  {
+    name: "a nonliteral npm global package",
+    sources: { "scripts/install.sh": 'npm install --global "$TOOL"' },
+    error: "npm グローバル導入を解釈できません。",
+  },
+];
+
+test.each(unsupportedFixtures)("#241: reports $name when it cannot be checked", ({ sources, error }) => {
+  expect(() => assertSingleInstallLayer(sources)).toThrow(error);
 });
 
 test("review regression: detects a multiline Brewfile call", () => {
