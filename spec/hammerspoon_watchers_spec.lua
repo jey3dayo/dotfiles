@@ -1,25 +1,22 @@
 local function watcher_api()
-  local watcher = { start = spy.new(function() end) }
   return {
     new = spy.new(function()
-      return watcher
+      return { start = spy.new(function() end) }
     end),
-  }, watcher
+  }
 end
 
 describe("hammerspoon mic watchers", function()
   for _, kind in ipairs { "screen", "caffeinate" } do
     it("starts the " .. kind .. " watcher and retains it in the config globals", function()
-      local screen_api, screen_watcher = watcher_api()
-      local caffeinate_api, caffeinate_watcher = watcher_api()
       local hs = {
         screen = {
           allScreens = function()
             return {}
           end,
-          watcher = screen_api,
+          watcher = watcher_api(),
         },
-        caffeinate = { watcher = caffeinate_api },
+        caffeinate = { watcher = watcher_api() },
         audiodevice = {
           allInputDevices = function()
             return {}
@@ -37,11 +34,10 @@ describe("hammerspoon mic watchers", function()
 
       assert(loadfile("hammerspoon/init.lua", "t", env))()
 
-      local watchers = { screen = screen_watcher, caffeinate = caffeinate_watcher }
-      local watcher = watchers[kind]
-      assert.spy(hs[kind].watcher.new).was.called()
+      local watcher = rawget(env._G, "mic_" .. kind .. "_watcher")
+      assert.is_not_nil(watcher)
+      assert.spy(hs[kind].watcher.new).was.returned_with(watcher)
       assert.spy(watcher.start).was.called_with(watcher)
-      assert.are.equal(watcher, rawget(env, "mic_" .. kind .. "_watcher"))
     end)
   end
 end)
