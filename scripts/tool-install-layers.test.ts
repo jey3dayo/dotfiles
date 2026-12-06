@@ -175,41 +175,36 @@ function miseDeclarations(source: string, text: string): Declaration[] {
     const platforms = Array.isArray(os) ? os.filter((item): item is string => typeof item === "string") : undefined;
     return { ...declaration("mise tools", source, name, miseBackend ?? `mise:${resolved}`, platforms), miseBackend };
   });
-  const bootstrapPackages = table(config.bootstrap).packages;
-  if (
-    bootstrapPackages !== undefined &&
-    (bootstrapPackages === null || typeof bootstrapPackages !== "object" || Array.isArray(bootstrapPackages))
-  ) {
-    throw new Error(`${source} の [bootstrap.packages] をテーブルで宣言してください。`);
-  }
+  const bootstrapPackages = table(table(config.bootstrap).packages);
   const systemPackages = table(table(config.settings).system_packages);
-  const packages = Object.entries(table(bootstrapPackages)).flatMap(([name, value]) => {
-    const unprefixed = !name.includes(":");
-    const coordinate = unprefixed ? `brew:${name}` : name.replace(/^brew-cask:/, "cask:");
-    if (!coordinate.startsWith("brew:") && !coordinate.startsWith("cask:")) return [];
+  const { managers, prefer } = systemPackages;
+  const packages = Object.entries(bootstrapPackages).flatMap(([name, value]) => {
     const options = table(value);
     if (options.state === "absent") return [];
-    if (
-      !/^(?:brew|cask):[\w@+.-]+(?:\/[\w@+.-]+){0,2}$/.test(coordinate) ||
-      (unprefixed &&
-        (options.names !== undefined || systemPackages.prefer !== undefined || systemPackages.managers !== undefined))
-    ) {
-      throw new Error(`${source} の bootstrap パッケージ ${name} を brew: または brew-cask: で明示してください。`);
+    if (name.startsWith("brew:") || name.startsWith("brew-cask:")) {
+      return [declaration("mise bootstrap packages", source, name, name.replace(/^brew-cask:/, "cask:"))];
     }
-    return [declaration("mise bootstrap packages", source, name, coordinate)];
+    if (name.includes(":")) return [];
+    const platforms = typeof options.os === "string" ? [options.os] : options.os;
+    if (
+      (Array.isArray(platforms) &&
+        !platforms.some((os) => typeof os === "string" && /^(macos|linux|unix)(\/|$)/.test(os))) ||
+      (Array.isArray(managers) && managers.length > 0 && !managers.includes("brew")) ||
+      (Array.isArray(prefer) && prefer.length > 0 && prefer[0] !== "brew")
+    )
+      return [];
+    const brewName = table(options.names).brew;
+    return [
+      declaration("mise bootstrap packages", source, name, `brew:${typeof brewName === "string" ? brewName : name}`),
+    ];
   });
   return [...tools, ...packages];
 }
 
 function brewfileDeclarations(source: string, text: string): Declaration[] {
   return Array.from(
-    text.matchAll(
-      /^[\t ]*(brew|cask)(?=[\s(]|$)(?:(?:[\t ]*\(\s*|[\t ]+)(["'])([\w@+./-]+)\2(?=[\t ]*(?:[,)\r\n#]|$)))?/gm,
-    ),
-    ([, kind, , name]) => {
-      if (!name) throw new Error(`${source} の ${kind} にパッケージ名を文字列で指定してください。`);
-      return declaration("Brewfile", source, `${kind} ${name}`, `${kind}:${name}`);
-    },
+    text.matchAll(/^[\t ]*(brew|cask)(?:[\t ]*\(\s*|[\t ]+)(["'])([\w@+./-]+)\2(?=[\t ]*(?:[,);\r\n#]|$))/gm),
+    ([, kind, , name]) => declaration("Brewfile", source, `${kind} ${name}`, `${kind}:${name}`),
   );
 }
 
@@ -264,19 +259,16 @@ const npmOptionsWithValue = new Set([
   "-w",
 ]);
 
-function npmGlobalPackages(source: string, command: string): string[] {
-  const tokens = command.match(/(?:"[^"]*"|'[^']*'|[^\s"'#;&|])+|[#;&|]/g) ?? [];
+function npmGlobalPackages(source: string, tokens: string[], initialLocation: string | undefined): string[] {
   const packages: string[] = [];
   const unsupported: string[] = [];
   let install = false;
   let global = false;
-  let location: string | undefined;
+  let location = initialLocation;
   let options = true;
 
   for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
-    if (/^[#;&|]$/.test(token)) break;
-    const arg = token.replace(/(["'])(.*?)\1/g, "$2");
+    const arg = tokens[index];
     if (options && arg === "--") {
       options = false;
       continue;
@@ -290,7 +282,7 @@ function npmGlobalPackages(source: string, command: string): string[] {
           equals >= 0 ? arg.slice(equals + 1) : next === "true" || next === "false" ? tokens[++index] : undefined;
         global = option !== "--no-global" && value !== "false";
       } else if (option === "--location") {
-        location = equals >= 0 ? arg.slice(equals + 1) : (tokens[++index]?.replace(/(["'])(.*?)\1/g, "$2") ?? "");
+        location = equals >= 0 ? arg.slice(equals + 1) : (tokens[++index] ?? "");
       } else if (equals < 0 && npmOptionsWithValue.has(option)) {
         index++;
       }
@@ -305,11 +297,10 @@ function npmGlobalPackages(source: string, command: string): string[] {
     if (name) packages.push(name);
     else unsupported.push(arg);
   }
-  if (!install) return [];
+  if (!install || (!global && location !== "global")) return [];
   if (location !== undefined && location !== "global" && location !== "user" && location !== "project") {
     throw new Error(`${source} の npm --location を解釈できません。 ${location}`);
   }
-  if (!global && location !== "global") return [];
   if (unsupported.length > 0 || packages.length === 0) {
     throw new Error(`${source} の npm グローバル導入を解釈できません。 ${unsupported.join(" ")}`);
   }
@@ -328,79 +319,129 @@ function workflowStepCommands(text: string): string[] {
   });
 }
 
-function heredocEnd(script: string, start: number, delimiter: string, stripTabs: boolean, source: string): number {
-  while (start <= script.length) {
+function heredocEnd(script: string, start: number, delimiter: string, stripTabs: boolean): number {
+  while (start < script.length) {
     const newline = script.indexOf("\n", start);
     const end = newline < 0 ? script.length : newline;
     const line = script.slice(start, end);
-    if ((stripTabs ? line.replace(/^\t+/, "") : line) === delimiter) return end;
+    if ((stripTabs ? line.replace(/^\t+/, "") : line) === delimiter) return end + 1;
     start = end + 1;
   }
-  throw new Error(`${source} のヒアドキュメントの終端が見つかりません。 ${delimiter}`);
+  return script.length;
 }
 
-function* shellCommands(script: string, source: string): Generator<string> {
+const shellQuotedPart = /'[^']*'|"(?:[^"\\]|\\[\s\S])*"|\x60(?:[^\x60\\]|\\[\s\S])*\x60|\\[\s\S]/y;
+const shellWordPart = /[^\s'"\x60\\;&|<>$()]+|[$()]/y;
+const shellRedirection = /(?:\d+)?(<<<|<<-|<<|<>|>>|>&|<&|>\||[<>](?!\())|&>>?/y;
+const shellControlWords = new Set(["if", "then", "elif", "else", "while", "until", "do", "!"]);
+
+function parenthesizedEnd(script: string, start: number): number {
+  let depth = 0;
+  for (let index = start; index < script.length; index++) {
+    shellQuotedPart.lastIndex = index;
+    if (shellQuotedPart.test(script)) index = shellQuotedPart.lastIndex - 1;
+    else if (script[index] === "(") depth++;
+    else if (script[index] === ")" && --depth === 0) return index + 1;
+  }
+  return script.length;
+}
+
+function shellWordEnd(script: string, start: number): number {
+  let end = start;
+  while (end < script.length) {
+    if ("$<>".includes(script[end]) && script[end + 1] === "(") {
+      end = parenthesizedEnd(script, end + 1);
+    } else if (end === start && script.startsWith("((", end)) {
+      end = parenthesizedEnd(script, end);
+    } else {
+      shellQuotedPart.lastIndex = end;
+      shellWordPart.lastIndex = end;
+      if (shellQuotedPart.test(script)) end = shellQuotedPart.lastIndex;
+      else if (shellWordPart.test(script)) end = shellWordPart.lastIndex;
+      else break;
+    }
+  }
+  return end;
+}
+
+function unquoteShellWord(word: string): string {
+  return word.replace(
+    /'([^']*)'|"((?:[^"\\]|\\[\s\S])*)"|\\([\s\S])/g,
+    (_, single?: string, double?: string, escaped?: string) => {
+      if (single !== undefined) return single;
+      if (double !== undefined)
+        return double.replace(/\\(["\\$\x60\n])/g, (_, char: string) => (char === "\n" ? "" : char));
+      return escaped === "\n" ? "" : (escaped ?? "");
+    },
+  );
+}
+
+function* shellCommands(script: string): Generator<string[]> {
   const heredocs: { delimiter: string; stripTabs: boolean }[] = [];
-  let start = 0;
-  let quote = "";
-  for (let index = 0; index < script.length; index++) {
+  let words: string[] = [];
+  let index = 0;
+  while (index < script.length) {
     const char = script[index];
-    if (char === "\\" && quote !== "'") {
+    if (char === "#") {
+      const newline = script.indexOf("\n", index);
+      index = newline < 0 ? script.length : newline;
+    } else if (";&|\n".includes(char) && !(char === "&" && script[index + 1] === ">")) {
+      if (words.length > 0) yield words;
+      words = [];
       index++;
-      continue;
-    }
-    if (quote) {
-      if (char === quote) quote = "";
-      continue;
-    }
-    if (char === "'" || char === '"') {
-      quote = char;
-      continue;
-    }
-    if (script.startsWith("<<<", index)) {
-      index += 2;
-      continue;
-    }
-    if (script.startsWith("<<", index)) {
-      const opener = script
-        .slice(index)
-        .match(/^<<(-?)[\t ]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))(?=[\s;&|<>()]|$)/);
-      if (!opener) throw new Error(`${source} のヒアドキュメントの区切り語を解釈できません。`);
-      const [, stripTabs, singleQuoted, doubleQuoted, unquoted] = opener;
-      heredocs.push({ delimiter: singleQuoted ?? doubleQuoted ?? unquoted, stripTabs: stripTabs === "-" });
-      index += opener[0].length - 1;
-      continue;
-    }
-    const comment = char === "#" && (index === start || /\s/.test(script[index - 1]));
-    if (comment || ";&|\n".includes(char)) {
-      yield script.slice(start, index);
-      if (comment) {
-        const newline = script.indexOf("\n", index);
-        index = newline < 0 ? script.length : newline;
-      }
-      if (script[index] === "\n") {
+      if (char === "\n") {
         for (const { delimiter, stripTabs } of heredocs) {
-          index = heredocEnd(script, index + 1, delimiter, stripTabs, source);
+          index = heredocEnd(script, index, delimiter, stripTabs);
         }
         heredocs.length = 0;
       }
-      start = index + 1;
+    } else if (/\s/.test(char)) {
+      index++;
+    } else {
+      shellRedirection.lastIndex = index;
+      const redirect = shellRedirection.exec(script);
+      if (redirect) {
+        const operator = redirect[1];
+        index = shellRedirection.lastIndex;
+        while (index < script.length) {
+          if (/[\t ]/.test(script[index])) index++;
+          else if (script.startsWith("\\\n", index)) index += 2;
+          else break;
+        }
+        const end = shellWordEnd(script, index);
+        if ((operator === "<<" || operator === "<<-") && end > index) {
+          heredocs.push({ delimiter: unquoteShellWord(script.slice(index, end)), stripTabs: operator === "<<-" });
+        }
+        index = end;
+      } else {
+        const end = shellWordEnd(script, index);
+        const word = script.slice(index, end);
+        if (word && word !== "\\\n") words.push(word);
+        index = Math.max(index + 1, end);
+      }
     }
   }
-  if (heredocs.length > 0) throw new Error(`${source} のヒアドキュメントの終端が見つかりません。`);
-  yield script.slice(start);
+  if (words.length > 0) yield words;
 }
 
 function npmGlobalDeclarations(source: string, text: string): Declaration[] {
   const scripts = /^\.github\/workflows\/.+\.ya?ml$/.test(source) ? workflowStepCommands(text) : [text];
   return scripts.flatMap((script) => {
-    return Array.from(shellCommands(script.replace(/\r\n/g, "\n"), source)).flatMap((command) => {
-      const args = command
-        .replace(/\\\n/g, "")
-        .match(/^[\t ]*(?:(?:if|then|elif|else|while|until|do|!)[\t ]+)*(?:sudo[\t ]+)?npm[\t ]+(.+)/s)?.[1];
-      return args
-        ? npmGlobalPackages(source, args).map((name) => declaration("npm global", source, name, `npm:${name}`))
-        : [];
+    return Array.from(shellCommands(script.replace(/\r\n/g, "\n"))).flatMap((words) => {
+      let index = 0;
+      while (shellControlWords.has(words[index])) index++;
+      let location: string | undefined;
+      while (/^[a-zA-Z_]\w*=/.test(words[index] ?? "")) {
+        const assignment = words[index++];
+        const value = assignment.match(/^npm_config_location=(.*)$/is)?.[1];
+        if (value !== undefined) location = unquoteShellWord(value);
+      }
+      if (words[index] === "sudo") index++;
+      const tokens = words.slice(index).map(unquoteShellWord);
+      if (tokens[0] !== "npm") return [];
+      return npmGlobalPackages(source, tokens.slice(1), location).map((name) =>
+        declaration("npm global", source, name, `npm:${name}`),
+      );
     });
   });
 }
@@ -736,31 +777,89 @@ test("#241: resumes scanning after an indented heredoc", () => {
   ).toThrow("複数の導入層で宣言されています。\nbrew:zx");
 });
 
-const unsupportedFixtures: { name: string; sources: Record<string, string>; error: string }[] = [
+const acceptedFixtures: { name: string; sources: Record<string, string> }[] = [
   {
     name: "a nonliteral Brewfile formula",
     sources: { Brewfile: "brew ENV.fetch('TOOL')" },
-    error: "Brewfile の brew にパッケージ名を文字列で指定してください。",
   },
   {
     name: "an unprefixed bootstrap package with a renamed coordinate",
-    sources: { "mise/config.macos.toml": '[bootstrap.packages]\nfd = { names = { brew = "other-tool" } }' },
-    error: "bootstrap パッケージ fd を brew: または brew-cask: で明示してください。",
+    sources: {
+      "mise/config.macos.toml": '[bootstrap.packages]\nfd = { names = { brew = "other-tool" } }',
+      Brewfile: 'brew "fd"',
+    },
   },
   {
-    name: "a nonliteral npm location",
+    name: "a nonliteral npm location without an explicit global install",
     sources: { "scripts/install.sh": 'npm install --location="$LOCATION" tsx' },
-    error: "npm --location を解釈できません。",
-  },
-  {
-    name: "a nonliteral npm global package",
-    sources: { "scripts/install.sh": 'npm install --global "$TOOL"' },
-    error: "npm グローバル導入を解釈できません。",
   },
 ];
 
-test.each(unsupportedFixtures)("#241: reports $name when it cannot be checked", ({ sources, error }) => {
-  expect(() => assertSingleInstallLayer(sources)).toThrow(error);
+test.each(acceptedFixtures)("#241: accepts $name", ({ sources }) => {
+  expect(() => assertSingleInstallLayer(sources)).not.toThrow();
+});
+
+test.each([
+  ['npm install --global "$TOOL"', "npm グローバル導入を解釈できません。"],
+  ['npm install --global --location="$LOCATION" tsx', "npm --location を解釈できません。"],
+])("#241: reports %s when it cannot be checked", (script, error) => {
+  expect(() => assertSingleInstallLayer({ "scripts/install.sh": script })).toThrow(error);
+});
+
+test.each([
+  "NPM_CONFIG_LOGLEVEL=warn npm install --location=global tsx",
+  'LABEL="with spaces" NPM_CONFIG_LOGLEVEL=warn npm install --location=global tsx',
+  'NPM_CONFIG_LOCATION="global" npm install tsx',
+  "if npm i -g tsx >/dev/null; then :; fi",
+  'npm i >>"output log" -g < /dev/null 2>&1 tsx',
+  "npm i -g tsx >$(mktemp -t logs)",
+  "npm i -g tsx > >(tee logs 2>&1)",
+  "bits=$((1 << 2)) npm i -g tsx",
+])("#246: detects the duplicate in %s", (script) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      "scripts/install.sh": script,
+    }),
+  ).toThrow("複数の導入層で宣言されています。\nnpm:tsx");
+});
+
+test.each(["npm i -g tsx >/dev/null", "bits=$((1 << 2))", "((bits = (1 << 2)))"])(
+  "#246: accepts %s without a duplicate",
+  (script) => {
+    expect(() => assertSingleInstallLayer({ "scripts/install.sh": script })).not.toThrow();
+  },
+);
+
+test.each(['"windows"', '["windows", "windows/x64"]'])(
+  "#246: skips unprefixed bootstrap packages restricted to %s",
+  (os) => {
+    expect(() =>
+      assertSingleInstallLayer({
+        "mise/config.macos.toml": `[bootstrap.packages]\ngit = { os = ${os} }`,
+        Brewfile: 'brew "git"',
+      }),
+    ).not.toThrow();
+  },
+);
+
+test("#246: compares the resolved Homebrew name on a matching platform", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.macos.toml":
+        '[bootstrap.packages]\nfd = { os = ["windows", "macos/arm64"], names = { brew = "other-tool" } }',
+      Brewfile: 'brew "other-tool"',
+    }),
+  ).toThrow("複数の導入層で宣言されています。\nbrew:other-tool");
+});
+
+test("#246: detects a Brewfile formula followed by a semicolon", () => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\nfd = "latest"',
+      Brewfile: 'brew "fd";',
+    }),
+  ).toThrow("複数の導入層で宣言されています。\nbrew:fd");
 });
 
 test("review regression: detects a multiline Brewfile call", () => {
