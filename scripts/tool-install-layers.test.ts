@@ -175,28 +175,12 @@ function miseDeclarations(source: string, text: string): Declaration[] {
     const platforms = Array.isArray(os) ? os.filter((item): item is string => typeof item === "string") : undefined;
     return { ...declaration("mise tools", source, name, miseBackend ?? `mise:${resolved}`, platforms), miseBackend };
   });
-  const bootstrapPackages = table(table(config.bootstrap).packages);
-  const systemPackages = table(table(config.settings).system_packages);
-  const { managers, prefer } = systemPackages;
-  const packages = Object.entries(bootstrapPackages).flatMap(([name, value]) => {
-    const options = table(value);
-    if (options.state === "absent") return [];
-    if (name.startsWith("brew:") || name.startsWith("brew-cask:")) {
-      return [declaration("mise bootstrap packages", source, name, name.replace(/^brew-cask:/, "cask:"))];
-    }
-    if (name.includes(":")) return [];
-    const platforms = typeof options.os === "string" ? [options.os] : options.os;
-    if (
-      (Array.isArray(platforms) &&
-        !platforms.some((os) => typeof os === "string" && /^(macos|linux|unix)(\/|$)/.test(os))) ||
-      (Array.isArray(managers) && managers.length > 0 && !managers.includes("brew")) ||
-      (Array.isArray(prefer) && prefer.length > 0 && prefer[0] !== "brew")
-    )
-      return [];
-    const brewName = table(options.names).brew;
-    return [
-      declaration("mise bootstrap packages", source, name, `brew:${typeof brewName === "string" ? brewName : name}`),
-    ];
+  const { managers, prefer } = table(table(config.settings).system_packages);
+  if (managers !== undefined || prefer !== undefined) return tools;
+  const packages = Object.entries(table(table(config.bootstrap).packages)).flatMap(([name, version]) => {
+    if (typeof version !== "string" || (name.includes(":") && !/^brew(?:-cask)?:/.test(name))) return [];
+    const coordinate = name.includes(":") ? name.replace(/^brew-cask:/, "cask:") : `brew:${name}`;
+    return [declaration("mise bootstrap packages", source, name, coordinate)];
   });
   return [...tools, ...packages];
 }
@@ -233,37 +217,13 @@ const npmInstallCommands = new Set([
   "isntal",
   "isntall",
 ]);
-const npmOptionsWithValue = new Set([
-  "--allow-directory",
-  "--allow-file",
-  "--allow-git",
-  "--allow-remote",
-  "--allow-scripts",
-  "--before",
-  "--cache",
-  "--cpu",
-  "--globalconfig",
-  "--include",
-  "--install-strategy",
-  "--libc",
-  "--loglevel",
-  "--min-release-age",
-  "--min-release-age-exclude",
-  "--omit",
-  "--os",
-  "--prefix",
-  "--registry",
-  "--tag",
-  "--userconfig",
-  "--workspace",
-  "-w",
-]);
+const npmOptionsWithValue = new Set(["--prefix", "--tag"]);
 
-function npmGlobalPackages(source: string, tokens: string[], initialLocation: string | undefined): string[] {
+function npmGlobalPackages(tokens: string[], initialLocation: string | undefined): string[] {
+  if (tokens.some((token) => /^--(?:help|version|dry-run)(?:=|$)/.test(token))) return [];
   const packages: string[] = [];
-  const unsupported: string[] = [];
   let install = false;
-  let global = false;
+  let global: boolean | undefined;
   let location = initialLocation;
   let options = true;
 
@@ -276,15 +236,22 @@ function npmGlobalPackages(source: string, tokens: string[], initialLocation: st
     if (options && arg.startsWith("-")) {
       const equals = arg.indexOf("=");
       const option = equals < 0 ? arg : arg.slice(0, equals);
-      if (option === "-g" || option === "--global" || option === "--no-global") {
+      if (arg === "--no-global") {
+        global = false;
+      } else if (option === "-g" || option === "--global") {
         const next = tokens[index + 1];
         const value =
           equals >= 0 ? arg.slice(equals + 1) : next === "true" || next === "false" ? tokens[++index] : undefined;
-        global = option !== "--no-global" && value !== "false";
+        if (value !== undefined && value !== "true" && value !== "false") return [];
+        global = value !== "false";
       } else if (option === "--location") {
         location = equals >= 0 ? arg.slice(equals + 1) : (tokens[++index] ?? "");
-      } else if (equals < 0 && npmOptionsWithValue.has(option)) {
-        index++;
+      } else {
+        if (!npmOptionsWithValue.has(option)) return [];
+        if (equals < 0) {
+          const value = tokens[++index];
+          if (!value || value.startsWith("-")) return [];
+        }
       }
       continue;
     }
@@ -293,18 +260,12 @@ function npmGlobalPackages(source: string, tokens: string[], initialLocation: st
       install = true;
       continue;
     }
-    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^"'\s]+)?$/)?.[1];
-    if (name) packages.push(name);
-    else unsupported.push(arg);
+    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[~^]?[\w][\w.+-]*)?$/)?.[1];
+    if (!name) return [];
+    packages.push(name);
   }
-  if (!install || (!global && location !== "global")) return [];
-  if (location !== undefined && location !== "global" && location !== "user" && location !== "project") {
-    throw new Error(`${source} の npm --location を解釈できません。 ${location}`);
-  }
-  if (unsupported.length > 0 || packages.length === 0) {
-    throw new Error(`${source} の npm グローバル導入を解釈できません。 ${unsupported.join(" ")}`);
-  }
-  return packages;
+  if (location !== undefined && location !== "global" && location !== "user" && location !== "project") return [];
+  return install && (global ?? location === "global") ? packages : [];
 }
 
 function workflowStepCommands(text: string): string[] {
@@ -335,13 +296,15 @@ const shellWordPart = /[^\s'"\x60\\;&|<>$()]+|[$()]/y;
 const shellRedirection = /(?:\d+)?(<<<|<<-|<<|<>|>>|>&|<&|>\||[<>](?!\())|&>>?/y;
 const shellControlWords = new Set(["if", "then", "elif", "else", "while", "until", "do", "!"]);
 
-function parenthesizedEnd(script: string, start: number): number {
+function shellGroupEnd(script: string, start: number): number {
+  const opening = script[start];
+  const closing = opening === "[" ? "]" : ")";
   let depth = 0;
   for (let index = start; index < script.length; index++) {
     shellQuotedPart.lastIndex = index;
     if (shellQuotedPart.test(script)) index = shellQuotedPart.lastIndex - 1;
-    else if (script[index] === "(") depth++;
-    else if (script[index] === ")" && --depth === 0) return index + 1;
+    else if (script[index] === opening) depth++;
+    else if (script[index] === closing && --depth === 0) return index + 1;
   }
   return script.length;
 }
@@ -349,10 +312,10 @@ function parenthesizedEnd(script: string, start: number): number {
 function shellWordEnd(script: string, start: number): number {
   let end = start;
   while (end < script.length) {
-    if ("$<>".includes(script[end]) && script[end + 1] === "(") {
-      end = parenthesizedEnd(script, end + 1);
+    if (("$<>".includes(script[end]) && script[end + 1] === "(") || script.startsWith("$[", end)) {
+      end = shellGroupEnd(script, end + 1);
     } else if (end === start && script.startsWith("((", end)) {
-      end = parenthesizedEnd(script, end);
+      end = shellGroupEnd(script, end);
     } else {
       shellQuotedPart.lastIndex = end;
       shellWordPart.lastIndex = end;
@@ -410,7 +373,8 @@ function* shellCommands(script: string): Generator<string[]> {
         }
         const end = shellWordEnd(script, index);
         if ((operator === "<<" || operator === "<<-") && end > index) {
-          heredocs.push({ delimiter: unquoteShellWord(script.slice(index, end)), stripTabs: operator === "<<-" });
+          const delimiter = script.slice(index, end).replace(/^\$(?='[^'\\]*'$)/, "");
+          heredocs.push({ delimiter: unquoteShellWord(delimiter), stripTabs: operator === "<<-" });
         }
         index = end;
       } else {
@@ -439,7 +403,7 @@ function npmGlobalDeclarations(source: string, text: string): Declaration[] {
       if (words[index] === "sudo") index++;
       const tokens = words.slice(index).map(unquoteShellWord);
       if (tokens[0] !== "npm") return [];
-      return npmGlobalPackages(source, tokens.slice(1), location).map((name) =>
+      return npmGlobalPackages(tokens.slice(1), location).map((name) =>
         declaration("npm global", source, name, `npm:${name}`),
       );
     });
@@ -799,12 +763,17 @@ test.each(acceptedFixtures)("#241: accepts $name", ({ sources }) => {
   expect(() => assertSingleInstallLayer(sources)).not.toThrow();
 });
 
-test.each([
-  ['npm install --global "$TOOL"', "npm グローバル導入を解釈できません。"],
-  ['npm install --global --location="$LOCATION" tsx', "npm --location を解釈できません。"],
-])("#241: reports %s when it cannot be checked", (script, error) => {
-  expect(() => assertSingleInstallLayer({ "scripts/install.sh": script })).toThrow(error);
-});
+test.each(['npm install --global "$TOOL"', 'npm install --global --location="$LOCATION" tsx'])(
+  "#241: accepts a global npm install whose arguments cannot be checked %j",
+  (script) => {
+    expect(() =>
+      assertSingleInstallLayer({
+        "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+        "scripts/install.sh": script,
+      }),
+    ).not.toThrow();
+  },
+);
 
 test.each([
   "NPM_CONFIG_LOGLEVEL=warn npm install --location=global tsx",
@@ -843,14 +812,14 @@ test.each(['"windows"', '["windows", "windows/x64"]'])(
   },
 );
 
-test("#246: compares the resolved Homebrew name on a matching platform", () => {
+test("#246: skips bootstrap packages whose name depends on the manager", () => {
   expect(() =>
     assertSingleInstallLayer({
       "mise/config.macos.toml":
         '[bootstrap.packages]\nfd = { os = ["windows", "macos/arm64"], names = { brew = "other-tool" } }',
       Brewfile: 'brew "other-tool"',
     }),
-  ).toThrow("複数の導入層で宣言されています。\nbrew:other-tool");
+  ).not.toThrow();
 });
 
 test("#246: detects a Brewfile formula followed by a semicolon", () => {
@@ -861,6 +830,46 @@ test("#246: detects a Brewfile formula followed by a semicolon", () => {
     }),
   ).toThrow("複数の導入層で宣言されています。\nbrew:fd");
 });
+
+test.each([
+  '[bootstrap.packages]\n"brew-cask:1password" = { os = "linux" }',
+  '[settings.system_packages]\nmanagers = ["brew"]\n[bootstrap.packages]\n"brew-cask:1password" = "latest"',
+])("#246 follow-up: skips a cask restricted by bootstrap configuration %j", (config) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/config.macos.toml": config,
+      Brewfile: 'cask "1password"',
+    }),
+  ).not.toThrow();
+});
+
+test.each([
+  "npm i -g tsx --script-shell /bin/bash",
+  "npm i -g another-package --script-shell tsx",
+  "npm i -g tsx --help",
+  "npm i -g tsx --version",
+  "npm i -g tsx --dry-run",
+  "npm i -g tsx {log}>/dev/null",
+])("#246 follow-up: skips npm calls outside the supported install syntax %j", (script) => {
+  expect(() =>
+    assertSingleInstallLayer({
+      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
+      "scripts/install.sh": script,
+    }),
+  ).not.toThrow();
+});
+
+test.each(["bits=$[1 << 2]\nnpm install -g zx", "cat <<$'EOF'\nnpm install -g tsx\nEOF\nnpm install -g zx"])(
+  "#246 follow-up: detects only the install outside shell data in %j",
+  (script) => {
+    expect(() =>
+      assertSingleInstallLayer({
+        "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"\n"npm:zx" = "latest"',
+        "scripts/install.sh": script,
+      }),
+    ).toThrow("複数の導入層で宣言されています。\nbrew:zx");
+  },
+);
 
 test("review regression: detects a multiline Brewfile call", () => {
   expect(() =>
