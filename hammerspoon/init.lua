@@ -26,11 +26,8 @@ local function is_zoom_app(app)
 end
 
 local function zoom_meeting_active()
-  local app = hs.application.get(ZOOM_BUNDLE_ID)
-  if not is_zoom_app(app) then return false end
-
   local titles = {}
-  for _, window in ipairs(app:allWindows()) do
+  for _, window in ipairs(mic_zoom_window_filter:getWindows()) do
     table.insert(titles, window:title() or "")
   end
   return mic_rules.has_zoom_meeting(titles)

@@ -21,18 +21,18 @@ local function load_config()
       end,
       watcher = { setCallback = function() end, start = function() end },
     },
-    application = {
-      get = function()
-        return nil
-      end,
-    },
     window = {
       filter = {
         windowCreated = "windowCreated",
         windowDestroyed = "windowDestroyed",
         windowTitleChanged = "windowTitleChanged",
         new = spy.new(function()
-          return { subscribe = spy.new(function() end) }
+          return {
+            subscribe = spy.new(function() end),
+            getWindows = function()
+              return {}
+            end,
+          }
         end),
       },
     },

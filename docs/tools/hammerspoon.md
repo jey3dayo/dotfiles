@@ -68,7 +68,7 @@ Hammerspoon 1.1.1 のソースでは、設定ファイルの既定値は `~/.ham
 
 - watcher、ウィンドウフィルター、ポーリングタイマーはグローバル変数に保持しています。設定の読み込み後も GC で回収されずに動作します。[Hammerspoon Getting Started](https://www.hammerspoon.org/go/)
 - クラムシェル（蓋を閉じて外部ディスプレイ 1 枚だけを使う）では、`hs.screen.allScreens()` が 1 枚になります。`DELL P3425WE` なら自宅ルールを適用し、それ以外なら MacBook 単体と判定して `MacBook Proのマイク` を選びます。
-- Zoom のウィンドウ取得に使う `hs.application:allWindows()` は、現在の Mission Control Space だけを対象にします。会議ウィンドウが別の Space にあると、会議外と判定される場合があります。[Hammerspoon 1.1.1 のソース](https://github.com/Hammerspoon/hammerspoon/blob/1.1.1/extensions/application/libapplication.m#L229-L240)
+- Zoom の会議ウィンドウは `hs.window.filter` が追跡した一覧から判定します。Hammerspoon の起動・再読み込み時に別の Mission Control Space にあった会議ウィンドウは、まだ追跡されず会議外と判定される場合があります。会議中に Space を移動しても、追跡済みのウィンドウは会議中のままです。
 - テストでは、マイクの選択と会議タイトルの判定、watcher とタイマーの登録を確認します。Zoom 会議での切り替えは実機で確認します。
 
 ## 残件
