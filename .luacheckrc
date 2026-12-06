@@ -40,5 +40,5 @@ files["rex/"] = {
 
 files["hammerspoon/"] = {
   read_globals = { "hs" },
-  globals = { "mic_screen_watcher", "mic_caffeinate_watcher" },
+  globals = { "mic_screen_watcher", "mic_caffeinate_watcher", "mic_zoom_window_filter", "mic_zoom_poll_timer" },
 }
