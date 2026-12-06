@@ -30,6 +30,29 @@ describe("terminal key collisions", () => {
     expect(issues[0]).toContain("ctrl+y");
   });
 
+  it.each([
+    ["bind", 'rex.bind(trigger, "client.tab.new")'],
+    ["bind", 'rex.bind("ctrl+y" .. ">c", "client.tab.new")'],
+    ["bind", 'if true then rex.bind(make_trigger(), "client.tab.new") end'],
+    ["unbind", "rex.unbind(trigger)"],
+  ])("requires a literal trigger for rex.%s in %s", (operation, binding) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}local trigger = "ctrl+y>c"\n${binding}\n`,
+      }),
+    ).toEqual([expect.stringContaining(`rex/init.lua:3: rex.${operation} trigger must be a quoted string literal`)]);
+  });
+
+  it("removes a Rex sequence when its literal trigger is unbound", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}rex.bind("ctrl+y>c", "client.tab.new")\nrex.unbind(--[[ ignored ]]\n  'ctrl+y>c'\n)\n`,
+      }),
+    ).toEqual([]);
+  });
+
   it("compares literal punctuation keys and physical key aliases", () => {
     const issues = findTerminalKeyCollisions({
       ...configs,

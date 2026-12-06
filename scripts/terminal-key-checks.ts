@@ -14,7 +14,8 @@ const MODIFIERS = new Map([
   ["command", "super"],
 ]);
 const LUA_TOKENS =
-  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g;
+  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[A-Za-z_]\w*|\S/g;
+const LUA_TRIGGER = /^(?:"([^"\\\r\n]+)"|'([^'\\\r\n]+)')$/;
 
 const normalizeChord = (chord: string): string => {
   const parts = chord === "+" ? [chord] : chord.replace(/\+\+$/, "+plus").split("+");
@@ -60,11 +61,23 @@ const ghosttyBindings = (source: string, issues: string[]): Map<string, string> 
   return active;
 };
 
-const rexPrefixes = (source: string): Set<string> => {
+const rexPrefixes = (source: string, issues: string[]): Set<string> => {
   const bindings = new Set<string>();
-  const code = source.replace(LUA_TOKENS, (token) => (token.startsWith("--") || token.startsWith("[") ? " " : token));
-  for (const match of code.matchAll(/^\s*rex\.(bind|unbind)\s*\(\s*(["'])([^"'\n]+)\2/gm)) {
-    const [, operation, , trigger] = match;
+  const tokens = [...source.matchAll(LUA_TOKENS)].filter(([token]) => !token.startsWith("--"));
+  for (const [index, token] of tokens.entries()) {
+    if (token[0] !== "rex" || tokens[index + 1]?.[0] !== ".") continue;
+    const operation = tokens[index + 2]?.[0];
+    if (operation !== "bind" && operation !== "unbind") continue;
+    const literal = LUA_TRIGGER.exec(tokens[index + 4]?.[0] ?? "");
+    const trigger = literal?.[1] ?? literal?.[2];
+    const delimiter = tokens[index + 5]?.[0];
+    if (tokens[index + 3]?.[0] !== "(" || trigger === undefined || (delimiter !== "," && delimiter !== ")")) {
+      const line = source.slice(0, token.index).split(/\r\n?|\n/).length;
+      issues.push(
+        `rex/init.lua:${line}: rex.${operation} trigger must be a quoted string literal without escapes in a parenthesized call`,
+      );
+      continue;
+    }
     if (operation === "bind") bindings.add(trigger);
     else bindings.delete(trigger);
   }
@@ -89,7 +102,7 @@ export const findTerminalKeyCollisions = ({ ghostty, rex, herdr }: TerminalConfi
   const resizeChords = (Array.isArray(resize) ? resize : [resize])
     .filter((key): key is string => typeof key === "string" && key.length > 0)
     .map(normalizeHerdrKey);
-  const prefixes = rexPrefixes(rex);
+  const prefixes = rexPrefixes(rex, issues);
   if (typeof prefix !== "string" || !prefix.trim()) {
     issues.push("herdr/config.toml: [keys].prefix must be set");
     return issues;
