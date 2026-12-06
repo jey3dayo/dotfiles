@@ -17,7 +17,7 @@ Detailed Reference: See [docs/tools/wezterm.md](../../../docs/tools/wezterm.md) 
 
 ## Key bindings
 
-- Leader is Ctrl+x. Full binding list lives in [docs/tools/wezterm.md](../../../docs/tools/wezterm.md); do not re-enumerate keymaps here.
+- Leader key is defined in `wezterm/constants.lua`. Full binding list lives in [docs/tools/wezterm.md](../../../docs/tools/wezterm.md); do not re-enumerate keymaps here.
 
 ## Platform handling
 

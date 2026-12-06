@@ -20,4 +20,4 @@ Detailed Reference: See [docs/tools/fzf-integration.md](../../../docs/tools/fzf-
 ## Configuration notes
 
 - FZF options live in `zsh/lib/widgets/fzf.zsh`, fzf-tab config in `zsh/lib/widgets/fzf-tab.zsh`.
-- `zsh/sheldon/plugins.toml` registers `fzf-tab` and `fzf-git` with `apply = ["noop"]` and no `defer`; lazy loading is done by `add-zsh-hook precmd` in `zsh/lib/widgets/fzf-tab.zsh` and `zsh/lib/widgets/git-widgets.zsh`.
+- `fzf-tab` and `fzf-git` are registered in `zsh/sheldon/plugins.toml` and loaded lazily by `zsh/lib/widgets/fzf-tab.zsh` and `zsh/lib/widgets/git-widgets.zsh`.
