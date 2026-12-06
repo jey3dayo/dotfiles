@@ -33,7 +33,7 @@ describe("terminal key collisions", () => {
   it.each([
     ["bind", 'rex.bind(trigger, "client.tab.new")'],
     ["bind", 'rex.bind("ctrl+y" .. ">c", "client.tab.new")'],
-    ["bind", 'if true then rex.bind(make_trigger(), "client.tab.new") end'],
+    ["bind", 'rex.bind(make_trigger(), "client.tab.new")'],
     ["unbind", "rex.unbind(trigger)"],
   ])("requires a literal trigger for rex.%s in %s", (operation, binding) => {
     expect(
@@ -42,6 +42,55 @@ describe("terminal key collisions", () => {
         rex: `${rex}local trigger = "ctrl+y>c"\n${binding}\n`,
       }),
     ).toEqual([expect.stringContaining(`rex/init.lua:3: rex.${operation} trigger must be a quoted string literal`)]);
+  });
+
+  it.each([
+    'local k = "ctrl+y>c"; rex["bind"](k, "client.tab.new")',
+    'rex["unbind"]("ctrl+x>l")',
+    "local r = rex",
+    "local bind = rex.bind",
+    'rex.bind "ctrl+y>c"',
+  ])("requires a direct Rex API call in %s", (binding) => {
+    expect(findTerminalKeyCollisions({ ...configs, rex: `${rex}${binding}\n` })).toEqual([
+      expect.stringContaining("rex/init.lua:2: use rex.<name>(...)"),
+    ]);
+  });
+
+  it("reports a conditional Rex unbind without dropping the mismatched prefix", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}rex.bind("ctrl+y>c", "client.tab.new")\nif false then rex.unbind("ctrl+y>c") end\n`,
+      }),
+    ).toEqual([
+      expect.stringContaining("rex/init.lua:3: rex.unbind must be a top-level call"),
+      expect.stringContaining("found ctrl+x, ctrl+y"),
+    ]);
+  });
+
+  it.each([
+    ["if true then", "end"],
+    ["for i = 1, 1 do", "end"],
+    ["while false do", "end"],
+    ["local function configure()", "end"],
+    ["do", "end"],
+    ["repeat", "until true"],
+  ])("reports a Rex bind inside %s and still reads the following top-level bind", (open, close) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${open}\n  rex.bind("ctrl+y>c", "client.tab.new")\n${close}\n${rex}`,
+      }),
+    ).toEqual([expect.stringContaining("rex/init.lua:2: rex.bind must be a top-level call")]);
+  });
+
+  it("ignores a top-level cfg.rex.bind call and its Rex-named field", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}local cfg = { rex = { bind = function() end } }; cfg.rex.bind("ctrl+y>c", "client.tab.new")`,
+      }),
+    ).toEqual([]);
   });
 
   it("removes a Rex sequence when its literal trigger is unbound", () => {

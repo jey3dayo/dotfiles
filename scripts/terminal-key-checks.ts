@@ -14,8 +14,18 @@ const MODIFIERS = new Map([
   ["command", "super"],
 ]);
 const LUA_TOKENS =
-  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[A-Za-z_]\w*|\S/g;
+  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[A-Za-z_]\w*|\.{2,3}|\S/g;
+const LUA_IDENTIFIER = /^[A-Za-z_]\w*$/;
 const LUA_TRIGGER = /^(?:"([^"\\\r\n]+)"|'([^'\\\r\n]+)')$/;
+const LUA_SCOPE_END = new Map([
+  ["function", "end"],
+  ["if", "end"],
+  ["do", "end"],
+  ["repeat", "until"],
+  ["{", "}"],
+  ["(", ")"],
+  ["[", "]"],
+]);
 
 const normalizeChord = (chord: string): string => {
   const parts = chord === "+" ? [chord] : chord.replace(/\+\+$/, "+plus").split("+");
@@ -64,15 +74,35 @@ const ghosttyBindings = (source: string, issues: string[]): Map<string, string> 
 const rexPrefixes = (source: string, issues: string[]): Set<string> => {
   const bindings = new Set<string>();
   const tokens = [...source.matchAll(LUA_TOKENS)].filter(([token]) => !token.startsWith("--"));
+  const scopeEnds: string[] = [];
   for (const [index, token] of tokens.entries()) {
-    if (token[0] !== "rex" || tokens[index + 1]?.[0] !== ".") continue;
+    const [value] = token;
+    const scopeEnd = LUA_SCOPE_END.get(value);
+    if (scopeEnd !== undefined) scopeEnds.push(scopeEnd);
+    else if (value === scopeEnds.at(-1)) scopeEnds.pop();
+    if (value !== "rex") continue;
+
+    const previous = tokens[index - 1]?.[0];
+    const next = tokens[index + 1]?.[0];
+    if (previous === ".") continue;
+    if (scopeEnds.at(-1) === "}" && next === "=" && (previous === "{" || previous === "," || previous === ";"))
+      continue;
+
     const operation = tokens[index + 2]?.[0];
+    const line = source.slice(0, token.index).split(/\r\n?|\n/).length;
+    if (next !== "." || !LUA_IDENTIFIER.test(operation ?? "") || tokens[index + 3]?.[0] !== "(") {
+      issues.push(`rex/init.lua:${line}: use rex.<name>(...) for direct Rex API calls`);
+      continue;
+    }
     if (operation !== "bind" && operation !== "unbind") continue;
+    if (scopeEnds.length !== 0) {
+      issues.push(`rex/init.lua:${line}: rex.${operation} must be a top-level call`);
+      continue;
+    }
     const literal = LUA_TRIGGER.exec(tokens[index + 4]?.[0] ?? "");
     const trigger = literal?.[1] ?? literal?.[2];
     const delimiter = tokens[index + 5]?.[0];
-    if (tokens[index + 3]?.[0] !== "(" || trigger === undefined || (delimiter !== "," && delimiter !== ")")) {
-      const line = source.slice(0, token.index).split(/\r\n?|\n/).length;
+    if (trigger === undefined || (delimiter !== "," && delimiter !== ")")) {
       issues.push(
         `rex/init.lua:${line}: rex.${operation} trigger must be a quoted string literal without escapes in a parenthesized call`,
       );
