@@ -30,6 +30,116 @@ describe("terminal key collisions", () => {
     expect(issues[0]).toContain("ctrl+y");
   });
 
+  it.each([
+    ["bind", 'rex.bind(trigger, "client.tab.new")'],
+    ["bind", 'rex.bind("ctrl+y" .. ">c", "client.tab.new")'],
+    ["bind", 'rex.bind(make_trigger(), "client.tab.new")'],
+    ["unbind", "rex.unbind(trigger)"],
+  ])("requires a literal trigger for rex.%s in %s", (operation, binding) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}local trigger = "ctrl+y>c"\n${binding}\n`,
+      }),
+    ).toEqual([expect.stringContaining(`rex/init.lua:3: rex.${operation} trigger must be a quoted string literal`)]);
+  });
+
+  it.each([
+    'local k = "ctrl+y>c"; rex["bind"](k, "client.tab.new")',
+    'rex["unbind"]("ctrl+x>l")',
+    "local r = rex",
+    "local bind = rex.bind",
+    'rex.bind "ctrl+y>c"',
+  ])("requires a direct Rex API call in %s", (binding) => {
+    expect(findTerminalKeyCollisions({ ...configs, rex: `${rex}${binding}\n` })).toEqual([
+      expect.stringContaining("rex/init.lua:2: use rex.<name>(...)"),
+    ]);
+  });
+
+  it("reports a conditional Rex unbind without dropping the mismatched prefix", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}rex.bind("ctrl+y>c", "client.tab.new")\nif false then rex.unbind("ctrl+y>c") end\n`,
+      }),
+    ).toEqual([
+      expect.stringContaining("rex/init.lua:3: rex.unbind must be a top-level call"),
+      expect.stringContaining("found ctrl+x, ctrl+y"),
+    ]);
+  });
+
+  it.each([
+    'repeat break until rex.unbind("ctrl+y>c")',
+    'while false and rex.unbind("ctrl+y>c") do end',
+    'for i = true and 1 or rex.unbind("ctrl+y>c"), 0 do end',
+    'local ignored = false and rex.unbind("ctrl+y>c")',
+  ])("reports a Rex unbind used in an expression without dropping the mismatched prefix: %s", (statement) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}rex.bind("ctrl+y>c", "client.tab.new")\n${statement}\n`,
+      }),
+    ).toEqual([
+      expect.stringContaining("rex/init.lua:3: rex.unbind must be a standalone statement"),
+      expect.stringContaining("found ctrl+x, ctrl+y"),
+    ]);
+  });
+
+  it.each([
+    "do end",
+    "local value = values[1]",
+    "local value = {}",
+    "local value = true;",
+    "local value = true",
+    "local value = false",
+    "local value = nil",
+    "local value = [=[rex.bind]=]",
+    "local value = 42.",
+    "local value = 0x1.fp10",
+    "local value = default_value",
+  ])("reads a standalone Rex bind after %s", (statement) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${statement}\n${rex}`,
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["if true then", "end"],
+    ["for i = 1, 1 do", "end"],
+    ["while false do", "end"],
+    ["local function configure()", "end"],
+    ["do", "end"],
+    ["repeat", "until condition()"],
+  ])("reports a Rex bind inside %s and still reads the following top-level bind", (open, close) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${open}\n  rex.bind("ctrl+y>c", "client.tab.new")\n${close}\n${rex}`,
+      }),
+    ).toEqual([expect.stringContaining("rex/init.lua:2: rex.bind must be a top-level call")]);
+  });
+
+  it("ignores a top-level cfg.rex.bind call and its Rex-named field", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}local cfg = { rex = { bind = function() end } }; cfg.rex.bind("ctrl+y>c", "client.tab.new")`,
+      }),
+    ).toEqual([]);
+  });
+
+  it("removes a Rex sequence when its literal trigger is unbound", () => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}rex.bind("ctrl+y>c", "client.tab.new")\nrex.unbind(--[[ ignored ]]\n  'ctrl+y>c'\n)\n`,
+      }),
+    ).toEqual([]);
+  });
+
   it("compares literal punctuation keys and physical key aliases", () => {
     const issues = findTerminalKeyCollisions({
       ...configs,
