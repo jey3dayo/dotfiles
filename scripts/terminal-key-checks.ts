@@ -13,10 +13,44 @@ const MODIFIERS = new Map([
   ["cmd", "super"],
   ["command", "super"],
 ]);
-const LUA_TOKENS =
-  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[A-Za-z_]\w*|\.{2,3}|\S/g;
+const LUA_TOKENS = new RegExp(
+  [
+    /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\r\n]*/,
+    /(?<string>\[(?<level>=*)\[[\s\S]*?(?:\]\k<level>\]|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')/,
+    /(?<numeral>0[xX](?:[\da-fA-F]+(?:\.(?!\.)[\da-fA-F]*)?|\.[\da-fA-F]+)(?:[pP][+-]?\d+)?|(?:\d+(?:\.(?!\.)\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/,
+    /[A-Za-z_]\w*|\.{2,3}|\S/,
+  ]
+    .map((pattern) => pattern.source)
+    .join("|"),
+  "g",
+);
 const LUA_IDENTIFIER = /^[A-Za-z_]\w*$/;
 const LUA_TRIGGER = /^(?:"([^"\\\r\n]+)"|'([^'\\\r\n]+)')$/;
+const LUA_KEYWORDS = new Set([
+  "and",
+  "break",
+  "do",
+  "else",
+  "elseif",
+  "end",
+  "false",
+  "for",
+  "function",
+  "goto",
+  "if",
+  "in",
+  "local",
+  "nil",
+  "not",
+  "or",
+  "repeat",
+  "return",
+  "then",
+  "true",
+  "until",
+  "while",
+]);
+const LUA_STATEMENT_ENDS = new Set([")", "}", "]", ";", "end"]);
 const LUA_SCOPE_END = new Map([
   ["function", "end"],
   ["if", "end"],
@@ -26,6 +60,19 @@ const LUA_SCOPE_END = new Map([
   ["(", ")"],
   ["[", "]"],
 ]);
+
+const isLuaIdentifier = (value: string): boolean => LUA_IDENTIFIER.test(value) && !LUA_KEYWORDS.has(value);
+
+const canStartLuaStatement = (previous: RegExpMatchArray | undefined): boolean => {
+  if (previous === undefined) return true;
+  const [value] = previous;
+  return (
+    LUA_STATEMENT_ENDS.has(value) ||
+    previous.groups?.string !== undefined ||
+    previous.groups?.numeral !== undefined ||
+    isLuaIdentifier(value)
+  );
+};
 
 const normalizeChord = (chord: string): string => {
   const parts = chord === "+" ? [chord] : chord.replace(/\+\+$/, "+plus").split("+");
@@ -82,7 +129,8 @@ const rexPrefixes = (source: string, issues: string[]): Set<string> => {
     else if (value === scopeEnds.at(-1)) scopeEnds.pop();
     if (value !== "rex") continue;
 
-    const previous = tokens[index - 1]?.[0];
+    const previousToken = tokens[index - 1];
+    const previous = previousToken?.[0];
     const next = tokens[index + 1]?.[0];
     if (previous === ".") continue;
     if (scopeEnds.at(-1) === "}" && next === "=" && (previous === "{" || previous === "," || previous === ";"))
@@ -90,13 +138,17 @@ const rexPrefixes = (source: string, issues: string[]): Set<string> => {
 
     const operation = tokens[index + 2]?.[0];
     const line = source.slice(0, token.index).split(/\r\n?|\n/).length;
-    if (next !== "." || !LUA_IDENTIFIER.test(operation ?? "") || tokens[index + 3]?.[0] !== "(") {
+    if (next !== "." || !isLuaIdentifier(operation ?? "") || tokens[index + 3]?.[0] !== "(") {
       issues.push(`rex/init.lua:${line}: use rex.<name>(...) for direct Rex API calls`);
       continue;
     }
     if (operation !== "bind" && operation !== "unbind") continue;
     if (scopeEnds.length !== 0) {
       issues.push(`rex/init.lua:${line}: rex.${operation} must be a top-level call`);
+      continue;
+    }
+    if (!canStartLuaStatement(previousToken)) {
+      issues.push(`rex/init.lua:${line}: rex.${operation} must be a standalone statement`);
       continue;
     }
     const literal = LUA_TRIGGER.exec(tokens[index + 4]?.[0] ?? "");

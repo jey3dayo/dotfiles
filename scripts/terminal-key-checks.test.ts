@@ -69,12 +69,47 @@ describe("terminal key collisions", () => {
   });
 
   it.each([
+    'repeat break until rex.unbind("ctrl+y>c")',
+    'while false and rex.unbind("ctrl+y>c") do end',
+    'for i = true and 1 or rex.unbind("ctrl+y>c"), 0 do end',
+    'local ignored = false and rex.unbind("ctrl+y>c")',
+  ])("reports a Rex unbind used in an expression without dropping the mismatched prefix: %s", (statement) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${rex}rex.bind("ctrl+y>c", "client.tab.new")\n${statement}\n`,
+      }),
+    ).toEqual([
+      expect.stringContaining("rex/init.lua:3: rex.unbind must be a standalone statement"),
+      expect.stringContaining("found ctrl+x, ctrl+y"),
+    ]);
+  });
+
+  it.each([
+    "do end",
+    "local value = values[1]",
+    "local value = {}",
+    "local value = true;",
+    "local value = [=[rex.bind]=]",
+    "local value = 42.",
+    "local value = 0x1.fp10",
+    "local value = default_value",
+  ])("reads a standalone Rex bind after %s", (statement) => {
+    expect(
+      findTerminalKeyCollisions({
+        ...configs,
+        rex: `${statement}\n${rex}`,
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
     ["if true then", "end"],
     ["for i = 1, 1 do", "end"],
     ["while false do", "end"],
     ["local function configure()", "end"],
     ["do", "end"],
-    ["repeat", "until true"],
+    ["repeat", "until condition()"],
   ])("reports a Rex bind inside %s and still reads the following top-level bind", (open, close) => {
     expect(
       findTerminalKeyCollisions({
