@@ -6,6 +6,7 @@ local ZOOM_BUNDLE_ID = "us.zoom.xos"
 
 local apply_timer = nil
 local in_zoom_meeting = false
+local zeroed_output = nil
 
 local function device_names(devices)
   local names = {}
@@ -38,18 +39,26 @@ local function apply_audio()
   local inputs = hs.audiodevice.allInputDevices()
   local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
   if not listed then outputs = {} end
-  local input_index, output_index = mic_rules.select_devices(
+  local input_index, output_index, zero_output_volume = mic_rules.select_devices(
     device_names(hs.screen.allScreens()),
     device_names(inputs),
     device_names(outputs),
     in_zoom_meeting
   )
 
-  if output_index then
-    local target = outputs[output_index]
+  local output = output_index and outputs[output_index]
+  if zero_output_volume then
+    if output and (not zeroed_output or not is_same_device(zeroed_output, output)) then
+      zeroed_output = output:setOutputVolume(0) and output or nil
+    end
+  else
+    zeroed_output = nil
+  end
+
+  if output then
     local current = hs.audiodevice.defaultOutputDevice()
-    if (not current or not is_same_device(current, target)) and target:setDefaultOutputDevice() then
-      hs.notify.new({ title = "出力切替", informativeText = target:name() }):send()
+    if (not current or not is_same_device(current, output)) and output:setDefaultOutputDevice() then
+      hs.notify.new({ title = "出力切替", informativeText = output:name() }):send()
     end
   end
 

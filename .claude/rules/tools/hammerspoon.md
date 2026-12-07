@@ -7,7 +7,7 @@ source: docs/tools/hammerspoon.md
 
 # Hammerspoon Rules
 
-音声入出力の自動切り替えルールは [docs/tools/hammerspoon.md](../../../docs/tools/hammerspoon.md) を参照する。
+音声入出力の自動切り替えと音量のルールは [docs/tools/hammerspoon.md](../../../docs/tools/hammerspoon.md) を参照する。
 
 ## 要約と制約
 
