@@ -48,10 +48,10 @@ local function apply_audio()
 
   local output = output_index and outputs[output_index]
   if zero_output_volume then
-    if not zeroed_output or not is_same_device(zeroed_output, output) then
+    if output and (not zeroed_output or not is_same_device(zeroed_output, output)) then
       zeroed_output = output:setOutputVolume(0) and output or nil
     end
-  elseif listed then
+  else
     zeroed_output = nil
   end
 

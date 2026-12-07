@@ -50,7 +50,7 @@ function M.select_devices(screen_names, input_names, output_names, in_zoom_meeti
 
   local input_index = find_index(input_names, input_patterns, AIRPODS_NAME)
   local output_index = airpods or find_index(output_names, output_patterns)
-  return input_index, output_index, zero_output_volume and not airpods and output_index ~= nil
+  return input_index, output_index, zero_output_volume and not airpods
 end
 
 return M
