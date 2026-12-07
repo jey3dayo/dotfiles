@@ -10,7 +10,7 @@ local LAPTOP_OUTPUT_PATTERNS = { "MacBook Proのスピーカー", "MacBook Pro S
 local AIRPODS_NAME = "AirPods"
 local AIRPODS_PATTERNS = { AIRPODS_NAME }
 
-M.HOME_OUTPUT_PATTERNS = {}
+M.HOME_OUTPUT_PATTERNS = { "TX-384Khz Hifi Type-C Audio" }
 
 local function find_index(names, patterns, excluded_fragment)
   for index, name in ipairs(names) do
