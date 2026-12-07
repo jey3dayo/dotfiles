@@ -110,9 +110,9 @@ depends = ["format:markdown", "format:yaml:check", "lint:yaml", "lint:links"]
 ["format:markdown:bold-headings"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
 description = "Markdown ファイルの太字見出しを ### へ変換（引数でディレクトリ指定可能、デフォルト: リポジトリ全体）"
-run = "tsx ./scripts/replace-bold-headings.ts"
+run = "node ./scripts/replace-bold-headings.ts"
 
 ["format:markdown:bold-headings:check"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
 description = "Markdown ファイルの太字見出しチェック（変更なし）"
-run = "tsx ./scripts/replace-bold-headings.ts --dry-run"
+run = "node ./scripts/replace-bold-headings.ts --dry-run"

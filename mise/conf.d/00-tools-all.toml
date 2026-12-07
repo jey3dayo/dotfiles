@@ -24,4 +24,3 @@ yamllint = "latest"
 # NPM Packages
 "npm:markdown-link-check" = "latest"
 "npm:markdownlint-cli2" = "latest"
-"npm:tsx" = "latest"
