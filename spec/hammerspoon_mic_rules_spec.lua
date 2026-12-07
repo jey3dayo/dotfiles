@@ -3,100 +3,68 @@ local mic_rules = require "hammerspoon.mic_rules"
 local HOME_DISPLAY = "DELL P3425WE"
 local BUILT_IN_DISPLAY = "Built-in Retina Display"
 local OFFICE_DISPLAY = "DELL S3423DWC"
+local OTHER_DISPLAY = "LG HDR 4K"
+local INPUTS = {
+  "AirPods Pro",
+  "Anker PowerConf C200 (2)",
+  "USB audio CODEC",
+  "USB audio CODEC (2)",
+  "Logicool Webcam C930e",
+  "MacBook Proのマイク",
+}
+local OUTPUTS = { "DELL S3423DWC", "MacBook Proのスピーカー" }
+local AIRPODS_OUTPUTS = { OUTPUTS[1], OUTPUTS[2], "自分の AirPods Pro" }
 
 describe("hammerspoon mic_rules", function()
-  describe("自宅ディスプレイが接続されている", function()
-    it("Zoom 会議外は Anker PowerConf C200 を選ぶ", function()
-      local inputs = { "MacBook Proのマイク", "USB audio CODEC", "Anker PowerConf C200" }
-      local index = mic_rules.select_input({ BUILT_IN_DISPLAY, HOME_DISPLAY }, inputs, false)
-      assert.are.equal("Anker PowerConf C200", inputs[index])
+  for _, case in ipairs {
+    { "自宅は会議外に Anker を選ぶ", { HOME_DISPLAY .. " (1)" }, false, OUTPUTS, 2 },
+    { "Zoom 中は自宅の最初の USB を優先する", { OFFICE_DISPLAY, HOME_DISPLAY }, true, OUTPUTS, 3 },
+    { "会社は画面 1 枚でも会社扱い", { OFFICE_DISPLAY .. " (1)" }, false, OUTPUTS, 5, 1 },
+    { "単独は会議中でも内蔵マイクとスピーカーを選ぶ", { BUILT_IN_DISPLAY }, true, OUTPUTS, 6, 2 },
+    { "他の外部画面では何も選ばない", { BUILT_IN_DISPLAY, OTHER_DISPLAY }, false, OUTPUTS },
+    { "自宅で AirPods があれば会議外も USB を選ぶ", { HOME_DISPLAY }, false, AIRPODS_OUTPUTS, 3, 3 },
+    {
+      "会社で AirPods があればカメラを選ぶ",
+      { BUILT_IN_DISPLAY, OFFICE_DISPLAY },
+      true,
+      AIRPODS_OUTPUTS,
+      5,
+      3,
+    },
+    { "単独で AirPods があれば内蔵マイクを選ぶ", { BUILT_IN_DISPLAY }, false, AIRPODS_OUTPUTS, 6, 3 },
+    { "他の外部画面では AirPods も選ばない", { BUILT_IN_DISPLAY, OTHER_DISPLAY }, true, AIRPODS_OUTPUTS },
+  } do
+    local title, screens, zoom, outputs, expected_input, expected_output = table.unpack(case, 1, 6)
+    it(title, function()
+      local input, output = mic_rules.select_devices(screens, INPUTS, outputs, zoom)
+      assert.are.equal(expected_input, input)
+      assert.are.equal(expected_output, output)
     end)
+  end
 
-    it("Zoom 会議中は USB audio CODEC を選ぶ", function()
-      local inputs = { "MacBook Proのマイク", "Anker PowerConf C200", "USB audio CODEC" }
-      local index = mic_rules.select_input({ BUILT_IN_DISPLAY, HOME_DISPLAY }, inputs, true)
-      assert.are.equal("USB audio CODEC", inputs[index])
-    end)
-
-    it("内蔵ディスプレイがなくても自宅ルールを適用する", function()
-      local inputs = { "Anker PowerConf C200", "USB audio CODEC" }
-      assert.are.equal(1, mic_rules.select_input({ HOME_DISPLAY }, inputs, false))
-      assert.are.equal(2, mic_rules.select_input({ HOME_DISPLAY }, inputs, true))
-    end)
-
-    it("Zoom 会議外に Anker PowerConf C200 がなければ何も選ばない", function()
-      local inputs = { "MacBook Proのマイク", "USB audio CODEC" }
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY, HOME_DISPLAY }, inputs, false))
-    end)
-
-    it("Zoom 会議中に USB audio CODEC がなければ何も選ばない", function()
-      local inputs = { "MacBook Proのマイク", "Anker PowerConf C200" }
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY, HOME_DISPLAY }, inputs, true))
-    end)
-
-    it("会社ディスプレイが同時に接続されていても自宅ルールを優先する", function()
-      local inputs = { "MacBook Proのマイク", "USB audio CODEC" }
-      local index = mic_rules.select_input({ BUILT_IN_DISPLAY, HOME_DISPLAY, OFFICE_DISPLAY }, inputs, true)
-      assert.are.equal("USB audio CODEC", inputs[index])
-    end)
+  it("画面がゼロ枚でも内蔵デバイスの英語名を許容する", function()
+    local inputs = { "iPhoneのマイク", "MacBook Pro Microphone" }
+    local input, output = mic_rules.select_devices({}, inputs, { "MacBook Pro Speakers" }, false)
+    assert.are.equal(2, input)
+    assert.are.equal(1, output)
   end)
 
-  describe("MacBook 単体（ディスプレイ 1 枚）", function()
-    it("Zoom の会議状態に関わらず MacBook Proのマイクを選ぶ", function()
-      local inputs = { "USB audio CODEC", "MacBook Proのマイク" }
-      assert.are.equal(2, mic_rules.select_input({ BUILT_IN_DISPLAY }, inputs, false))
-      assert.are.equal(2, mic_rules.select_input({ BUILT_IN_DISPLAY }, inputs, true))
-    end)
-
-    it("英語名の MacBook Pro Microphone も許容する", function()
-      local inputs = { "USB audio CODEC", "MacBook Pro Microphone" }
-      local index = mic_rules.select_input({ BUILT_IN_DISPLAY }, inputs)
-      assert.are.equal("MacBook Pro Microphone", inputs[index])
-    end)
-
-    it("MacBook のマイクがなければ何も選ばない", function()
-      local inputs = { "USB audio CODEC", "Anker PowerConf C200" }
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY }, inputs))
-    end)
-
-    it("iPhone のマイクは選ばない", function()
-      local inputs = { "iPhoneのマイク" }
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY }, inputs))
-    end)
+  it("目的のデバイスがなければ該当する側を選ばない", function()
+    local input, output = mic_rules.select_devices({ HOME_DISPLAY }, { INPUTS[3] }, OUTPUTS, false)
+    assert.is_nil(input)
+    assert.is_nil(output)
+    input, output = mic_rules.select_devices({ HOME_DISPLAY }, { INPUTS[2] }, OUTPUTS, true)
+    assert.is_nil(input)
+    assert.is_nil(output)
+    input, output = mic_rules.select_devices({ OFFICE_DISPLAY }, INPUTS, {}, false)
+    assert.are.equal(5, input)
+    assert.is_nil(output)
   end)
 
-  describe("それ以外の外部ディスプレイ", function()
-    it("会社ディスプレイでは Zoom の会議状態に関わらず何も選ばない", function()
-      local inputs = { "MacBook Proのマイク", "USB audio CODEC" }
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY, OFFICE_DISPLAY }, inputs, false))
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY, OFFICE_DISPLAY }, inputs, true))
-    end)
-
-    it("外部ディスプレイが複数あっても何も選ばない", function()
-      local inputs = { "MacBook Proのマイク", "USB audio CODEC" }
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY, OFFICE_DISPLAY, "LG HDR 4K" }, inputs))
-    end)
-  end)
-
-  describe("デバイス名の照合", function()
-    it("接尾辞が付いた名前も部分一致で選ぶ", function()
-      local inputs = { "Anker PowerConf C200 (2)", "USB audio CODEC (2)" }
-      assert.are.equal(1, mic_rules.select_input({ HOME_DISPLAY }, inputs, false))
-      assert.are.equal(2, mic_rules.select_input({ HOME_DISPLAY }, inputs, true))
-    end)
-
-    it("適合する候補が複数あれば先頭を選ぶ", function()
-      local inputs = { "Aux", "USB audio CODEC", "USB audio CODEC (2)" }
-      local index = mic_rules.select_input({ HOME_DISPLAY }, inputs, true)
-      assert.are.equal(2, index)
-    end)
-  end)
-
-  describe("入力デバイスの一覧が空", function()
-    it("何も選ばない", function()
-      assert.is_nil(mic_rules.select_input({ BUILT_IN_DISPLAY }, {}))
-      assert.is_nil(mic_rules.select_input({ HOME_DISPLAY }, {}))
-    end)
+  it("AirPods は入力の候補名を含んでいても出力だけに選ぶ", function()
+    local input, output = mic_rules.select_devices({}, { "MacBook Pro Microphone AirPods" }, AIRPODS_OUTPUTS, false)
+    assert.is_nil(input)
+    assert.are.equal(3, output)
   end)
 
   describe("Zoom の会議ウィンドウ", function()

@@ -1,22 +1,26 @@
 local M = {}
 
-M.HOME_DISPLAY_NAME = "DELL P3425WE"
-M.ANKER_MIC_PATTERNS = { "Anker PowerConf C200" }
-M.USB_MIC_PATTERNS = { "USB audio CODEC" }
-M.LAPTOP_MIC_PATTERNS = { "MacBook Proのマイク", "MacBook Pro Microphone" }
+local HOME_DISPLAY_PATTERNS = { "DELL P3425WE" }
+local OFFICE_DISPLAY_PATTERNS = { "DELL S3423DWC" }
+local ANKER_MIC_PATTERNS = { "Anker PowerConf C200" }
+local USB_MIC_PATTERNS = { "USB audio CODEC" }
+local OFFICE_MIC_PATTERNS = { "Logicool Webcam C930e" }
+local LAPTOP_MIC_PATTERNS = { "MacBook Proのマイク", "MacBook Pro Microphone" }
+local LAPTOP_OUTPUT_PATTERNS = { "MacBook Proのスピーカー", "MacBook Pro Speakers" }
+local AIRPODS_NAME = "AirPods"
+local AIRPODS_PATTERNS = { AIRPODS_NAME }
 
-local function matches_any(name, patterns)
-  for _, pattern in ipairs(patterns) do
-    if name == pattern or name:find(pattern, 1, true) then return true end
-  end
-  return false
-end
+M.HOME_OUTPUT_PATTERNS = {}
 
-local function has_home_display(screen_names)
-  for _, name in ipairs(screen_names) do
-    if name:find(M.HOME_DISPLAY_NAME, 1, true) then return true end
+local function find_index(names, patterns, excluded_fragment)
+  for index, name in ipairs(names) do
+    if not excluded_fragment or not name:find(excluded_fragment, 1, true) then
+      for _, pattern in ipairs(patterns) do
+        if name:find(pattern, 1, true) then return index end
+      end
+    end
   end
-  return false
+  return nil
 end
 
 function M.has_zoom_meeting(window_titles)
@@ -27,16 +31,21 @@ function M.has_zoom_meeting(window_titles)
   return false
 end
 
-function M.select_input(screen_names, input_names, in_zoom_meeting)
-  local home = has_home_display(screen_names)
-  if not home and #screen_names > 1 then return nil end
-
-  local patterns = M.LAPTOP_MIC_PATTERNS
-  if home then patterns = in_zoom_meeting and M.USB_MIC_PATTERNS or M.ANKER_MIC_PATTERNS end
-  for index, name in ipairs(input_names) do
-    if matches_any(name, patterns) then return index end
+function M.select_devices(screen_names, input_names, output_names, in_zoom_meeting)
+  local airpods = find_index(output_names, AIRPODS_PATTERNS)
+  local input_patterns, output_patterns
+  if find_index(screen_names, HOME_DISPLAY_PATTERNS) then
+    input_patterns = (airpods or in_zoom_meeting) and USB_MIC_PATTERNS or ANKER_MIC_PATTERNS
+    output_patterns = M.HOME_OUTPUT_PATTERNS
+  elseif find_index(screen_names, OFFICE_DISPLAY_PATTERNS) then
+    input_patterns, output_patterns = OFFICE_MIC_PATTERNS, OFFICE_DISPLAY_PATTERNS
+  elseif #screen_names <= 1 then
+    input_patterns, output_patterns = LAPTOP_MIC_PATTERNS, LAPTOP_OUTPUT_PATTERNS
+  else
+    return nil, nil
   end
-  return nil
+
+  return find_index(input_names, input_patterns, AIRPODS_NAME), airpods or find_index(output_names, output_patterns)
 end
 
 return M

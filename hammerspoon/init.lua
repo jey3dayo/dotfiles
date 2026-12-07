@@ -7,10 +7,10 @@ local ZOOM_BUNDLE_ID = "us.zoom.xos"
 local apply_timer = nil
 local in_zoom_meeting = false
 
-local function screen_names()
+local function device_names(devices)
   local names = {}
-  for _, screen in ipairs(hs.screen.allScreens()) do
-    table.insert(names, screen:name() or "")
+  for _, device in ipairs(devices) do
+    table.insert(names, device:name() or "")
   end
   return names
 end
@@ -33,29 +33,38 @@ local function zoom_meeting_active()
   return mic_rules.has_zoom_meeting(titles)
 end
 
-local function apply_mic()
+local function apply_audio()
   in_zoom_meeting = zoom_meeting_active()
-  local devices = hs.audiodevice.allInputDevices()
-  local input_names = {}
-  for _, device in ipairs(devices) do
-    table.insert(input_names, device:name() or "")
+  local inputs = hs.audiodevice.allInputDevices()
+  local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
+  if not listed then outputs = {} end
+  local input_index, output_index = mic_rules.select_devices(
+    device_names(hs.screen.allScreens()),
+    device_names(inputs),
+    device_names(outputs),
+    in_zoom_meeting
+  )
+
+  if output_index then
+    local target = outputs[output_index]
+    local current = hs.audiodevice.defaultOutputDevice()
+    if (not current or not is_same_device(current, target)) and target:setDefaultOutputDevice() then
+      hs.notify.new({ title = "出力切替", informativeText = target:name() }):send()
+    end
   end
 
-  local index = mic_rules.select_input(screen_names(), input_names, in_zoom_meeting)
-  if not index then return end
-  local target = devices[index]
-
-  local current = hs.audiodevice.defaultInputDevice()
-  if current and is_same_device(current, target) then return end
-
-  if target:setDefaultInputDevice() then
-    hs.notify.new({ title = "マイク切替", informativeText = target:name() }):send()
+  if input_index then
+    local target = inputs[input_index]
+    local current = hs.audiodevice.defaultInputDevice()
+    if (not current or not is_same_device(current, target)) and target:setDefaultInputDevice() then
+      hs.notify.new({ title = "マイク切替", informativeText = target:name() }):send()
+    end
   end
 end
 
-local function apply_mic_debounced()
+local function apply_audio_debounced()
   if apply_timer then apply_timer:stop() end
-  apply_timer = hs.timer.doAfter(DEBOUNCE_SECONDS, apply_mic)
+  apply_timer = hs.timer.doAfter(DEBOUNCE_SECONDS, apply_audio)
 end
 
 local function update_zoom_meeting()
@@ -63,18 +72,20 @@ local function update_zoom_meeting()
   if active == in_zoom_meeting then return end
 
   in_zoom_meeting = active
-  apply_mic_debounced()
+  apply_audio_debounced()
 end
 
-mic_screen_watcher = hs.screen.watcher.new(apply_mic_debounced)
+mic_screen_watcher = hs.screen.watcher.new(apply_audio_debounced)
 mic_screen_watcher:start()
 
-hs.audiodevice.watcher.setCallback(apply_mic_debounced)
+hs.audiodevice.watcher.setCallback(function(event)
+  if event == "dev#" then apply_audio_debounced() end
+end)
 hs.audiodevice.watcher.start()
 
 mic_caffeinate_watcher = hs.caffeinate.watcher.new(function(event)
   if event == hs.caffeinate.watcher.systemDidWake or event == hs.caffeinate.watcher.screensDidWake then
-    apply_mic_debounced()
+    apply_audio_debounced()
   end
 end)
 mic_caffeinate_watcher:start()
@@ -90,4 +101,4 @@ mic_zoom_window_filter:subscribe({
 }, update_zoom_meeting)
 mic_zoom_poll_timer = hs.timer.doEvery(ZOOM_POLL_SECONDS, update_zoom_meeting)
 
-apply_mic()
+apply_audio()

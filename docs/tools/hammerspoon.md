@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Hammerspoon Configuration
-description: ディスプレイ接続状況と Zoom の会議状態に応じてマイク入力を自動で切り替える Hammerspoon 設定
+description: ディスプレイ、Zoom 会議、AirPods の接続状況に応じて既定の音声入出力を切り替える Hammerspoon 設定
 resource: docs/tools/hammerspoon.md
 tags:
   - category/configuration
@@ -16,31 +16,34 @@ owner: dotfiles
 
 # Hammerspoon Configuration
 
-Hammerspoon による macOS 自動化の正本です。接続しているディスプレイと Zoom の会議状態に応じて、macOS の既定の入力デバイス（マイク）を切り替えます。
+Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。
 
 Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../.claude/rules/tools/hammerspoon.md) にあります。
 
 ## ファイル構成
 
-| ファイル                                                                           | 役割                                                                                                          |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [`hammerspoon/init.lua`](../../hammerspoon/init.lua)                               | watcher とデバイス操作の配線。ディスプレイ、オーディオデバイス、スリープ復帰、Zoom ウィンドウの変化を検知する |
-| [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                     | Zoom の会議状態を判定し、切り替え先のマイクを選ぶ。`hs.*` に依存しない純粋関数                                |
-| [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua) | 判定ロジックのテスト（`mise run test:lua`）                                                                   |
+| ファイル                                                                           | 役割                                                                                                    |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`hammerspoon/init.lua`](../../hammerspoon/init.lua)                               | ディスプレイ、オーディオデバイス、スリープ復帰、Zoom ウィンドウを監視し、既定の入出力デバイスを変更する |
+| [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                     | Zoom の会議状態を判定し、切り替え先の入出力デバイスを選ぶ。`hs.*` に依存しない純粋関数                  |
+| [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua) | 判定ロジックのテスト（`mise run test:lua`）                                                             |
 
 ## 切り替えルール
 
-| 接続状況                                                | 入力デバイス                                                    |
-| ------------------------------------------------------- | --------------------------------------------------------------- |
-| `DELL P3425WE` が接続されていて、Zoom 会議外            | `Anker PowerConf C200`                                          |
-| `DELL P3425WE` が接続されていて、Zoom 会議中            | `USB audio CODEC`。会議が終わると `Anker PowerConf C200` に戻す |
-| 外部ディスプレイなし（MacBook 単体）                    | `MacBook Proのマイク`（英語名 `MacBook Pro Microphone` も許容） |
-| 上記以外の外部ディスプレイ（会社の Dell S3423DWC など） | 何もしない                                                      |
+ディスプレイ名を部分一致で照合し、自宅、会社、その他の順に判定します。
 
-- 名前は部分一致で照合します。目的のデバイスが存在しない場合も何もしません。
-- すでに目的のデバイスが既定入力なら何もしません。切り替えたときだけ、通知「マイク切替」にデバイス名を出します。
-- iPhone のマイクは対象外です。
-- 契機は、ディスプレイの接続・切断、オーディオデバイスの変更、スリープ復帰です。連続した発火は 1.5 秒のデバウンスで 1 回にまとめます。
+| 環境                                                            | 通常の入力（自宅は Zoom 会議中に変更）                      | 通常の出力                | AirPods 接続中の入力    | AirPods 接続中の出力 |
+| --------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------- | ----------------------- | -------------------- |
+| 自宅（`DELL P3425WE`）                                          | 会議外は `Anker PowerConf C200`、会議中は `USB audio CODEC` | 未実装                    | `USB audio CODEC`       | AirPods              |
+| 会社（`DELL S3423DWC`）                                         | `Logicool Webcam C930e`                                     | `DELL S3423DWC`           | `Logicool Webcam C930e` | AirPods              |
+| MacBook 単体（自宅・会社に該当せず画面が 1 枚以下）             | `MacBook Proのマイク`                                       | `MacBook Proのスピーカー` | `MacBook Proのマイク`   | AirPods              |
+| その他の外部ディスプレイ（自宅・会社に該当せず画面が 2 枚以上） | 変更なし                                                    | 変更なし                  | 変更なし                | 変更なし             |
+
+- 出力デバイス名に `AirPods` を含む機器があれば、表の AirPods 接続中の列を適用します。AirPods のマイクは入力候補から除外します。切断後は通常のルールに戻り、自宅の入力はその時点の Zoom 会議状態で決まります。
+- 入出力デバイス名も部分一致で照合します。内蔵デバイスの英語名 `MacBook Pro Microphone` と `MacBook Pro Speakers` も使えます。目的のデバイスが見つからない場合は、該当する側の設定を維持します。
+- 既定デバイスが切り替え先と異なる場合にだけ変更します。変更に成功すると、通知「マイク切替」または「出力切替」にデバイス名を出します。
+- 設定の読み込み時にルールを適用します。ディスプレイの接続・切断、オーディオデバイスの増減、スリープ復帰が続けて起きた場合は、1.5 秒のデバウンスで 1 回にまとめます。
+- オーディオデバイスの watcher は増減イベント `dev#` で再適用します。手動で既定の入出力を選び直した場合、その変更イベントだけでは再適用しません。[Hammerspoon 1.1.1 の watcher ソース](https://github.com/Hammerspoon/hammerspoon/blob/1.1.1/extensions/audiodevice/libaudiodevice_watcher.m#L68-L86)
 
 ### Zoom 会議の判定
 
@@ -67,10 +70,10 @@ Hammerspoon 1.1.1 のソースでは、設定ファイルの既定値は `~/.ham
 ## 既知の限界
 
 - watcher、ウィンドウフィルター、ポーリングタイマーはグローバル変数に保持しています。設定の読み込み後も GC で回収されずに動作します。[Hammerspoon Getting Started](https://www.hammerspoon.org/go/)
-- クラムシェル（蓋を閉じて外部ディスプレイ 1 枚だけを使う）では、`hs.screen.allScreens()` が 1 枚になります。`DELL P3425WE` なら自宅ルールを適用し、それ以外なら MacBook 単体と判定して `MacBook Proのマイク` を選びます。
+- 蓋を閉じて外部ディスプレイ 1 枚を使うクラムシェルでも、`DELL P3425WE` なら自宅、`DELL S3423DWC` なら会社のルールを適用します。その他の外部ディスプレイが 1 枚の場合は MacBook 単体と判定します。
 - Zoom の会議ウィンドウは `hs.window.filter` が追跡した一覧から判定します。Hammerspoon の起動・再読み込み時に別の Mission Control Space にあった会議ウィンドウは、まだ追跡されず会議外と判定される場合があります。会議中に Space を移動しても、追跡済みのウィンドウは会議中のままです。
-- テストでは、マイクの選択と会議タイトルの判定、watcher とタイマーの登録を確認します。Zoom 会議での切り替えは実機で確認します。
+- テストでは入出力デバイスの選択、会議タイトルの判定、watcher とタイマーの登録、オーディオデバイス増減イベントへの反応を確認します。AirPods の接続・切断、会社ディスプレイ、Zoom 会議での切り替えは実機で確認します。
 
 ## 残件
 
-- 会社のルールは未決です。自宅ディスプレイがなく、会社の外部ディスプレイ（Dell S3423DWC など）と内蔵ディスプレイを併用しているときは、現状どのマイクにも切り替えません。決まったら `hammerspoon/mic_rules.lua` に追加します。
+- 自宅スピーカーのデバイス名は未確定で、通常の出力切り替えは未実装です。`hammerspoon/mic_rules.lua` の `HOME_OUTPUT_PATTERNS` が空の間は、AirPods が接続されていないときに現在の出力を維持します。
