@@ -36,7 +36,8 @@ end
 local function apply_audio()
   in_zoom_meeting = zoom_meeting_active()
   local inputs = hs.audiodevice.allInputDevices()
-  local outputs = hs.audiodevice.allOutputDevices()
+  local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
+  if not listed then outputs = {} end
   local input_index, output_index = mic_rules.select_devices(
     device_names(hs.screen.allScreens()),
     device_names(inputs),
