@@ -12,13 +12,13 @@ local INPUTS = {
   "Logicool Webcam C930e",
   "MacBook Proのマイク",
 }
-local OUTPUTS = { "DELL S3423DWC", "MacBook Proのスピーカー" }
-local AIRPODS_OUTPUTS = { OUTPUTS[1], OUTPUTS[2], "自分の AirPods Pro" }
+local OUTPUTS = { "DELL S3423DWC", "MacBook Proのスピーカー", "TX-384Khz Hifi Type-C Audio" }
+local AIRPODS_OUTPUTS = { OUTPUTS[1], OUTPUTS[2], "自分の AirPods Pro", OUTPUTS[3] }
 
 describe("hammerspoon mic_rules", function()
   for _, case in ipairs {
-    { "自宅は会議外に Anker を選ぶ", { HOME_DISPLAY .. " (1)" }, false, OUTPUTS, 2 },
-    { "Zoom 中は自宅の最初の USB を優先する", { OFFICE_DISPLAY, HOME_DISPLAY }, true, OUTPUTS, 3 },
+    { "自宅は会議外に Anker と USB DAC を選ぶ", { HOME_DISPLAY .. " (1)" }, false, OUTPUTS, 2, 3 },
+    { "Zoom 中は自宅の最初の USB を優先する", { OFFICE_DISPLAY, HOME_DISPLAY }, true, OUTPUTS, 3, 3 },
     { "会社は画面 1 枚でも会社扱い", { OFFICE_DISPLAY .. " (1)" }, false, OUTPUTS, 5, 1, true },
     { "単独は会議中も内蔵入出力を選ぶ", { BUILT_IN_DISPLAY }, true, OUTPUTS, 6, 2, true },
     { "他の外部画面では何も選ばない", { BUILT_IN_DISPLAY, OTHER_DISPLAY }, false, OUTPUTS },
@@ -52,10 +52,10 @@ describe("hammerspoon mic_rules", function()
   end)
 
   it("目的のデバイスがなければ該当する側を選ばない", function()
-    local input, output = mic_rules.select_devices({ HOME_DISPLAY }, { INPUTS[3] }, OUTPUTS, false)
+    local input, output = mic_rules.select_devices({ HOME_DISPLAY }, { INPUTS[3] }, { OUTPUTS[1] }, false)
     assert.is_nil(input)
     assert.is_nil(output)
-    input, output = mic_rules.select_devices({ HOME_DISPLAY }, { INPUTS[2] }, OUTPUTS, true)
+    input, output = mic_rules.select_devices({ HOME_DISPLAY }, { INPUTS[2] }, { OUTPUTS[1] }, true)
     assert.is_nil(input)
     assert.is_nil(output)
     input, output = mic_rules.select_devices({ OFFICE_DISPLAY }, INPUTS, {}, false)
