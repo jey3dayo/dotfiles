@@ -9,20 +9,20 @@ tags:
   - layer/tool
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-07
 audience: developer
 owner: dotfiles
 ---
 
 # SSH Configuration
 
-SSH の設定は共通設定、プラットフォーム別設定、ローカル設定の順で読み込みます。
+SSH の設定は、[`ssh/config`](../../ssh/config) の `Include` から複数のファイルに分けて読み込みます。
 
 Claude 向けの短いルールは [`.claude/rules/tools/ssh.md`](../../.claude/rules/tools/ssh.md) にあります。
 
 ## 設定構造
 
-エントリポイントの [`ssh/config`](../../ssh/config) は、共通設定、実行環境に一致するプラットフォーム別設定、ローカル設定をこの順で Include します。共通設定ファイルは英数字順に読み込みます。
+読み込むファイルと順序、プラットフォーム別設定の条件は、エントリポイントの [`ssh/config`](../../ssh/config) の `Include` と `Match exec` が正本です。ここには再掲しません。
 
 OpenSSH は各パラメータで最初に取得した値を使います。後から読み込むファイルは、先に決まった `Port` などの単一値を上書きできません。未設定のパラメータの設定や、`IdentityFile` など複数値を取る項目の追加だけができます。
 
@@ -34,8 +34,8 @@ OpenSSH は各パラメータで最初に取得した値を使います。後か
 | [`config.d/common/20-home-network.sshconfig`](../../ssh/config.d/common/20-home-network.sshconfig)           | LAN・ローカル（`pi`、`pi-local`、`synology`、`mac`）        |
 | [`config.d/common/21-tailscale.sshconfig`](../../ssh/config.d/common/21-tailscale.sshconfig)                 | Tailnet（`pi-tailscale`、`synology-tailscale`）             |
 | [`config.d/common/22-cloudflare-access.sshconfig`](../../ssh/config.d/common/22-cloudflare-access.sshconfig) | Cloudflare Access（`pi-cloudflare`、`synology-cloudflare`） |
-| [`config.d/macos/settings.sshconfig`](../../ssh/config.d/macos/settings.sshconfig)                           | `uname -s` が `Darwin` のときに読み込む設定                 |
-| [`config.d/linux/settings.sshconfig`](../../ssh/config.d/linux/settings.sshconfig)                           | `uname` が `Linux` を含むときに読み込む設定                 |
+| [`config.d/macos/settings.sshconfig`](../../ssh/config.d/macos/settings.sshconfig)                           | macOS 向けの設定                                            |
+| [`config.d/linux/settings.sshconfig`](../../ssh/config.d/linux/settings.sshconfig)                           | Linux 向けの設定                                            |
 
 ローカル設定は `~/.ssh/ssh_config.d/*` に置きます。このディレクトリは Git 管理外です。
 
