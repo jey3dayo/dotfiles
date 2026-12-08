@@ -268,7 +268,7 @@ function npmGlobalPackages(words: string[], initialLocation: string | undefined)
       install = true;
       continue;
     }
-    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^:/@$\x60\\\r\n]+)?$/)?.[1];
+    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^.:/@$\x60\\\r\n][^:/@$\x60\\\r\n]*)?$/)?.[1];
     if (!name || /[*?[]/.test(words[index].replace(shellQuotedParts, ""))) return [];
     packages.push(name);
   }
@@ -788,7 +788,7 @@ const acceptedFixtures: { name: string; sources: Record<string, string> }[] = [
     "npm install --global=false tsx",
     "npm install -g 'another-package@>=1'",
     "npm install -g tsx@*",
-    "npm install -g tsx@",
+    "npm install -g tsx@.actual-package",
     "npm install -g tsx@https://example.com/pkg.tgz",
   ].map((command) => ({
     name: command,
