@@ -9,6 +9,7 @@ type Declaration = {
   source: string;
   name: string;
   packageId: string;
+  environment?: string;
   os?: string[];
   miseBackend?: string;
 };
@@ -147,6 +148,12 @@ const homebrewFormulaAliases = new Map([
   ["brew:delta", "brew:git-delta"],
 ]);
 
+const environmentBySource = new Map([
+  ["Brewfile", "macos"],
+  ["mise/config.macos.toml", "macos"],
+  ["mise/config.server-pi.toml", "server-pi"],
+]);
+
 function packageIdentity(coordinate: string): string {
   const name = coordinate
     .replace(/^brew:homebrew\/core\//, "brew:")
@@ -156,7 +163,8 @@ function packageIdentity(coordinate: string): string {
 }
 
 function declaration(layer: Layer, source: string, name: string, coordinate: string, os?: string[]): Declaration {
-  return { layer, source, name, packageId: packageIdentity(coordinate), os };
+  const environment = environmentBySource.get(source);
+  return { layer, source, name, packageId: packageIdentity(coordinate), environment, os };
 }
 
 function table(value: unknown): Record<string, unknown> {
@@ -218,7 +226,8 @@ const npmInstallCommands = new Set([
 ]);
 const npmOptionsWithValue = new Set(["--prefix", "--tag"]);
 
-function npmGlobalPackages(tokens: string[], initialLocation: string | undefined): string[] {
+function npmGlobalPackages(words: string[], initialLocation: string | undefined): string[] {
+  const tokens = words.map(unquoteShellWord);
   if (tokens.some((token) => /^--(?:help|version|dry-run)(?:=|$)/.test(token))) return [];
   const packages: string[] = [];
   let install = false;
@@ -259,12 +268,12 @@ function npmGlobalPackages(tokens: string[], initialLocation: string | undefined
       install = true;
       continue;
     }
-    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[~^]?[\w][\w.+-]*)?$/)?.[1];
-    if (!name) return [];
+    const name = arg.match(/^((?:@[\w.-]+\/)?[\w][\w.-]*)(?:@[^.:/@$\x60\\\r\n][^:/@$\x60\\\r\n]*)?$/)?.[1];
+    if (!name || /[*?[]/.test(words[index].replace(shellQuotedParts, ""))) return [];
     packages.push(name);
   }
   if (location !== undefined && location !== "global" && location !== "user" && location !== "project") return [];
-  return install && (global ?? location === "global") ? packages : [];
+  return install && (global === true || location === "global") ? packages : [];
 }
 
 function workflowStepCommands(text: string): string[] {
@@ -291,6 +300,7 @@ function heredocEnd(script: string, start: number, delimiter: string, stripTabs:
 }
 
 const shellQuotedPart = /'[^']*'|"(?:[^"\\]|\\[\s\S])*"|\x60(?:[^\x60\\]|\\[\s\S])*\x60|\\[\s\S]/y;
+const shellQuotedParts = new RegExp(shellQuotedPart.source, "g");
 const shellWordPart = /[^\s'"\x60\\;&|<>$()]+|[$()]/y;
 const shellRedirection = /(?:\d+)?(<<<|<<-|<<|<>|>>|>&|<&|>\||[<>](?!\())|&>>?/y;
 const shellControlWords = new Set(["if", "then", "elif", "else", "while", "until", "do", "!"]);
@@ -400,9 +410,8 @@ function npmGlobalDeclarations(source: string, text: string): Declaration[] {
         if (value !== undefined) location = unquoteShellWord(value);
       }
       if (words[index] === "sudo") index++;
-      const tokens = words.slice(index).map(unquoteShellWord);
-      if (tokens[0] !== "npm") return [];
-      return npmGlobalPackages(tokens.slice(1), location).map((name) =>
+      if (unquoteShellWord(words[index] ?? "") !== "npm") return [];
+      return npmGlobalPackages(words.slice(index + 1), location).map((name) =>
         declaration("npm global", source, name, `npm:${name}`),
       );
     });
@@ -446,7 +455,12 @@ function assertSingleInstallLayer(sources: Record<string, string>): void {
   const byPackage = Map.groupBy(declarations, ({ packageId }) => packageId);
   const violations = [];
   for (const [packageId, entries] of byPackage) {
-    if (new Set(entries.map(({ layer }) => layer)).size < 2) continue;
+    const overlap = entries.some(({ layer, environment }) =>
+      entries.some(
+        (other) => layer !== other.layer && (!environment || !other.environment || environment === other.environment),
+      ),
+    );
+    if (!overlap) continue;
     const exception = allowedOverlaps.get(packageId);
     const declarationSources = entries.map(describeDeclarationSource).sort();
     if (exception && declarationSources.join("\n") === exception.declarations.join("\n")) continue;
@@ -509,10 +523,35 @@ const duplicateFixtures: { name: string; sources: Record<string, string>; duplic
     duplicate: "brew:fd",
   },
   {
+    name: "shared mise bootstrap and Brewfile using the same formula",
+    sources: { "mise/config.toml": '[bootstrap.packages]\ngit = "latest"', Brewfile: 'brew "git"' },
+    duplicate: "brew:git",
+  },
+  {
     name: "mise and a literal npm global install",
     sources: {
       ".mise.toml": '[tools]\n"npm:@google/clasp" = "latest"',
       "scripts/install.sh": "npm -g i @google/clasp@1.2.3",
+    },
+    duplicate: "npm:@google/clasp",
+  },
+  ...[
+    "npm install --no-global --location=global tsx",
+    "npm install --location global --global=false tsx",
+    "NPM_CONFIG_LOCATION=global npm install --global=false tsx",
+    "npm install -g 'tsx@>=4.19.0'",
+    "npm install -g 'tsx@>=4.19.0 <5'",
+    "npm install -g 'tsx@*'",
+  ].map((command) => ({
+    name: command,
+    sources: { ".mise.toml": '[tools]\n"npm:tsx" = "latest"', "scripts/install.sh": command },
+    duplicate: "npm:tsx",
+  })),
+  {
+    name: "mise and a scoped npm global install with a range",
+    sources: {
+      ".mise.toml": '[tools]\n"npm:@google/clasp" = "latest"',
+      "scripts/install.sh": "npm install -g '@google/clasp@^1'",
     },
     duplicate: "npm:@google/clasp",
   },
@@ -741,6 +780,20 @@ test("#241: resumes scanning after an indented heredoc", () => {
 });
 
 const acceptedFixtures: { name: string; sources: Record<string, string> }[] = [
+  {
+    name: "Pi bootstrap and macOS using the same formula",
+    sources: { "mise/config.server-pi.toml": '[bootstrap.packages]\ngit = "latest"', Brewfile: 'brew "git"' },
+  },
+  ...[
+    "npm install --global=false tsx",
+    "npm install -g 'another-package@>=1'",
+    "npm install -g tsx@*",
+    "npm install -g tsx@.actual-package",
+    "npm install -g tsx@https://example.com/pkg.tgz",
+  ].map((command) => ({
+    name: command,
+    sources: { ".mise.toml": '[tools]\n"npm:tsx" = "latest"', "scripts/install.sh": command },
+  })),
   {
     name: "a nonliteral Brewfile formula",
     sources: { Brewfile: "brew ENV.fetch('TOOL')" },
