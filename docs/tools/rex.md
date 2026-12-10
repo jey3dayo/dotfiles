@@ -160,12 +160,12 @@ rex.unbind("ctrl+x>KEY")
 Rex の外で動くエージェント（T3 経由で起動した Claude Code など）がペインの中身を読むための、読み取り専用のラッパーが [`bin/rex-peek`](../../bin/rex-peek) です。外からは `REX_BLOCK` が無いので、ID を明示して使います。
 
 ```sh
-~/.config/bin/rex-peek ls                 # セッション一覧（--json 可）
-~/.config/bin/rex-peek blocks SESSION     # ペイン一覧（--json 可）
-~/.config/bin/rex-peek capture BLOCK 200  # ペインの末尾 N 行（既定 200、最大 2000）
+~/.config/bin/rex-peek ls --json                      # セッション一覧（--json 可）
+~/.config/bin/rex-peek blocks session:SESSION_ID      # ペイン一覧（--json 可）
+~/.config/bin/rex-peek capture block:BLOCK_ID 200     # ペインの末尾 N 行（既定 200、最大 2000）
 ```
 
-- できるのはこの 3 つだけです。`send`・`send-key`・`kill` などの操作や、`-S`・`-C` などのフラグの受け渡しはしません。ID は英数字と `._:-` だけを受け付け、`-` で始まる値は拒否します
+- できるのはこの 3 つだけです。`send`・`send-key`・`kill` などの操作や、`-S`・`-C` などのフラグの受け渡しはしません。SESSION と BLOCK は `--json` が返す完全な ID（`session:...` / `block:...`）だけを受け付けます。ラベルや短縮 ID は rex 側でラベル・位置・末尾一致として解決され、意図しないペインを指しうるため受け付けません
 - Rex サーバーを起動しません（`--autostart=false`）。サーバーが止まっているときはエラーで終わります
 - `PATH` には載せていないので、フルパスで呼びます。Claude Code で確認なしに実行する許可は `claude-workspace/settings.json` 側で設定します
 - 読んだ内容は、会社のコードを含む場合も含めて、呼び出し元のエージェントにそのまま渡ります
