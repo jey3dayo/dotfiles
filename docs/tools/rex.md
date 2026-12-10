@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Rex Configuration
-description: Rex の設定の所在、Ctrl+X プレフィックス操作一覧、リサイズモード、キーバインド追加手順
+description: Rex の設定の所在、Ctrl+X プレフィックス操作一覧、リサイズモード、キーバインド追加手順、外部エージェント向けの読み取り専用ラッパー rex-peek
 resource: docs/tools/rex.md
 tags:
   - category/terminal
@@ -9,7 +9,7 @@ tags:
   - tool/rex
   - environment/macos
   - audience/developer
-timestamp: 2026-12-01
+timestamp: 2026-12-10
 audience: developer
 owner: dotfiles
 ---
@@ -154,6 +154,21 @@ rex.unbind("ctrl+x>KEY")
 ```
 
 追加後は `Ctrl+X` → `r`（`client.config.reload`）または `rex config reload` で設定を再読み込みします。設定の検査は `rex config check` で行います。
+
+## 外部エージェントからペインを読む（`rex-peek`）
+
+Rex の外で動くエージェント（T3 経由で起動した Claude Code など）がペインの中身を読むための、読み取り専用のラッパーが [`bin/rex-peek`](../../bin/rex-peek) です。外からは `REX_BLOCK` が無いので、ID を明示して使います。
+
+```sh
+~/.config/bin/rex-peek ls                 # セッション一覧（--json 可）
+~/.config/bin/rex-peek blocks SESSION     # ペイン一覧（--json 可）
+~/.config/bin/rex-peek capture BLOCK 200  # ペインの末尾 N 行（既定 200、最大 2000）
+```
+
+- できるのはこの 3 つだけです。`send`・`send-key`・`kill` などの操作や、`-S`・`-C` などのフラグの受け渡しはしません。ID は英数字と `._:-` だけを受け付け、`-` で始まる値は拒否します
+- Rex サーバーを起動しません（`--autostart=false`）。サーバーが止まっているときはエラーで終わります
+- `PATH` には載せていないので、フルパスで呼びます。Claude Code で確認なしに実行する許可は `claude-workspace/settings.json` 側で設定します
+- 読んだ内容は、会社のコードを含む場合も含めて、呼び出し元のエージェントにそのまま渡ります
 
 ## 公式リファレンス
 

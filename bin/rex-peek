@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+
+# Read-only view into Rex terminal panes for agents running outside Rex
+# (e.g. a Claude Code session started through T3). Only three operations exist:
+# list sessions, list a session's panes, and print the tail of one pane.
+# It never sends input, never passes caller arguments through to rex, and
+# never starts a Rex server.
+set -euo pipefail
+
+readonly DEFAULT_LINES=200
+readonly MAX_LINES=2000
+readonly REX_BIN="${HOME}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+
+usage() {
+  cat <<USAGE
+usage: rex-peek ls [--json]
+       rex-peek blocks SESSION [--json]
+       rex-peek capture BLOCK [LINES]
+
+  ls        list Rex sessions
+  blocks    list the panes (blocks) of SESSION
+  capture   print the last LINES lines of pane BLOCK (default ${DEFAULT_LINES}, max ${MAX_LINES})
+
+SESSION and BLOCK are IDs from ls / blocks ([A-Za-z0-9._:-], not starting with '-').
+USAGE
+}
+
+fail() {
+  echo "rex-peek: $1" >&2
+  usage >&2
+  exit 2
+}
+
+check_id() {
+  local value=$1
+  if [[ ! $value =~ ^[A-Za-z0-9._:-]{1,128}$ || $value == -* ]]; then
+    fail "invalid ID: '${value}'"
+  fi
+}
+
+check_json_flag() {
+  if [[ $# -gt 1 || ($# -eq 1 && $1 != --json) ]]; then
+    fail "unexpected arguments: $*"
+  fi
+}
+
+rex() {
+  if [[ ! -x $REX_BIN ]]; then
+    echo "rex-peek: rex CLI not found: ${REX_BIN}" >&2
+    exit 1
+  fi
+  "$REX_BIN" "$@" --autostart=false --color=never </dev/null
+}
+
+[[ $# -ge 1 ]] || fail "missing subcommand"
+subcommand=$1
+shift
+
+case "$subcommand" in
+  ls)
+    check_json_flag "$@"
+    if [[ $# -eq 1 ]]; then
+      rex ls --json
+    else
+      rex ls
+    fi
+    ;;
+  blocks)
+    [[ $# -ge 1 ]] || fail "missing SESSION"
+    session=$1
+    shift
+    check_id "$session"
+    check_json_flag "$@"
+    if [[ $# -eq 1 ]]; then
+      rex block ls -s "$session" --json
+    else
+      rex block ls -s "$session"
+    fi
+    ;;
+  capture)
+    [[ $# -ge 1 && $# -le 2 ]] || fail "capture takes BLOCK [LINES]"
+    block=$1
+    lines=${2:-$DEFAULT_LINES}
+    check_id "$block"
+    if [[ ! $lines =~ ^[0-9]{1,5}$ ]] || ((10#$lines < 1 || 10#$lines > MAX_LINES)); then
+      fail "LINES must be an integer from 1 to ${MAX_LINES}: '${lines}'"
+    fi
+    rex capture -b "$block" --trim --unwrap | tail -n "$((10#$lines))"
+    ;;
+  -h | --help | help)
+    [[ $# -eq 0 ]] || fail "unexpected arguments: $*"
+    usage
+    ;;
+  *)
+    fail "unknown subcommand: '${subcommand}'"
+    ;;
+esac
