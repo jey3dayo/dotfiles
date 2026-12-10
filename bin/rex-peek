@@ -21,7 +21,10 @@ usage: rex-peek ls [--json]
   blocks    list the panes (blocks) of SESSION
   capture   print the last LINES lines of pane BLOCK (default ${DEFAULT_LINES}, max ${MAX_LINES})
 
-SESSION and BLOCK are IDs from ls / blocks ([A-Za-z0-9._:-], not starting with '-').
+SESSION and BLOCK are the full IDs from ls --json / blocks --json
+(session:... and block:...). Labels and short IDs are not accepted:
+rex resolves those by label, position, or suffix, which can reach a
+different pane than the one intended.
 USAGE
 }
 
@@ -32,9 +35,9 @@ fail() {
 }
 
 check_id() {
-  local value=$1
-  if [[ ! $value =~ ^[A-Za-z0-9._:-]{1,128}$ || $value == -* ]]; then
-    fail "invalid ID: '${value}'"
+  local kind=$1 value=$2
+  if [[ ! $value =~ ^${kind}:[A-Za-z0-9._:-]{1,121}$ ]]; then
+    fail "invalid ${kind} ID (full ${kind}:... ID required): '${value}'"
   fi
 }
 
@@ -69,7 +72,7 @@ case "$subcommand" in
     [[ $# -ge 1 ]] || fail "missing SESSION"
     session=$1
     shift
-    check_id "$session"
+    check_id session "$session"
     check_json_flag "$@"
     if [[ $# -eq 1 ]]; then
       rex block ls -s "$session" --json
@@ -80,8 +83,8 @@ case "$subcommand" in
   capture)
     [[ $# -ge 1 && $# -le 2 ]] || fail "capture takes BLOCK [LINES]"
     block=$1
-    lines=${2:-$DEFAULT_LINES}
-    check_id "$block"
+    lines=${2-$DEFAULT_LINES}
+    check_id block "$block"
     if [[ ! $lines =~ ^[0-9]{1,5}$ ]] || ((10#$lines < 1 || 10#$lines > MAX_LINES)); then
       fail "LINES must be an integer from 1 to ${MAX_LINES}: '${lines}'"
     fi
