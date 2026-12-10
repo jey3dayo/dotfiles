@@ -74,7 +74,7 @@ description = "sync pane name from agent title"
 [[keys.command]]
 key = "prefix+a"
 type = "popup"
-command = "PATH=\"$HOME/.local/share/mise/shims:$HOME/.mise/shims:$PATH\" bash \"$HOME/.agents/skills/herdr/scripts/spawn-picker.sh\""
+command = "PATH=\"$HOME/.mise/shims:$PATH\" bash \"$HOME/.agents/skills/herdr/scripts/spawn-picker.sh\""
 description = "spawn agent (pick repo + kind)"
 width = "80%"
 height = "60%"

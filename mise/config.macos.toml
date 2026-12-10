@@ -2,6 +2,7 @@
 
 [tools]
 cloudflared = "latest"
+cloudflare-cf = "latest"
 
 # Bootstrap / Dotfiles — macOS 専用分（OS 非依存分は config.toml）
 
@@ -225,3 +226,14 @@ start_calendar_interval = [
 ]
 stdout_path = "~/Library/Logs/ai-usage-snapshot.log"
 stderr_path = "~/Library/Logs/ai-usage-snapshot.log"
+
+# mise 管理ツールの自動更新（毎日 9:30）。minimum_release_age を尊重し、patch / minor だけ適用する。
+# major・0.x の minor は適用せず macOS 通知で知らせて保留。失敗時も通知、正常時は無通知。
+# ログ: ~/Library/Logs/mise-auto-upgrade.log。停止: launchctl bootout gui/$(id -u)/dev.mise.mise-auto-upgrade
+[bootstrap.macos.launchd.agents.mise-auto-upgrade]
+program = "/bin/sh"
+args = ["-c", 'exec "$HOME/.config/scripts/launchd/mise-auto-upgrade.sh"']
+run_at_load = false
+start_calendar_interval = [{ hour = 9, minute = 30 }]
+stdout_path = "~/Library/Logs/mise-auto-upgrade.log"
+stderr_path = "~/Library/Logs/mise-auto-upgrade.log"
