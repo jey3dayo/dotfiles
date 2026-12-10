@@ -8,7 +8,12 @@
 # 対話シェルの初期化（zsh + mise activate）には依存しない。
 set -u
 
-PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# shell/env.sh と同じ保存先（未設定だと mise 既定の ~/.local/share/mise を見てしまう）
+: "${MISE_DATA_DIR:=$HOME/.mise}"
+: "${MISE_CACHE_DIR:=$MISE_DATA_DIR/cache}"
+export MISE_DATA_DIR MISE_CACHE_DIR
+# jq などの mise 管理ツールを shim で引けるようにする
+PATH="$MISE_DATA_DIR/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH
 # GUI 向けと同じ環境トークン（mise/config.macos.toml の codex-gui-path を参照）
 : "${MISE_ENV:=macos,bun,interactive,dev,dev-posix}"
@@ -66,7 +71,10 @@ log() {
 
 notify() {
   # 引数で渡して AppleScript への文字列埋め込み（クォート崩れ）を避ける
-  "$NOTIFY_BIN" -e 'on run argv' -e 'display notification (item 1 of argv) with title (item 2 of argv)' -e 'end run' "$2" "$1" >/dev/null 2>&1 || log "通知に失敗しました: $1"
+  if ! "$NOTIFY_BIN" -e 'on run argv' -e 'display notification (item 1 of argv) with title (item 2 of argv)' -e 'end run' "$2" "$1" >/dev/null 2>&1; then
+    log "通知に失敗しました: $1"
+    return 1
+  fi
 }
 
 if [ "${1:-}" = "--classify" ]; then
@@ -111,6 +119,11 @@ while IFS="$tab" read -r tool cur new; do
     log "skip $tool: 未インストールまたは最新版不明（current='$cur' latest='$new'）"
     continue
   fi
+  if [ "$cur" = "$new" ]; then
+    # stable / lts などのチャンネル指定は中身の版が読めないため、上げも通知もしない
+    log "skip $tool: チャンネル指定（${cur}）は対象外"
+    continue
+  fi
   kind=$(classify "$cur" "$new")
   if [ "$kind" = safe ]; then
     log "upgrade $tool $cur -> $new"
@@ -133,8 +146,10 @@ log "done: upgraded=[${upgraded# }] failed=[${failed# }]"
 
 if [ -n "$pending" ]; then
   if [ "$(cat "$PENDING_FILE" 2>/dev/null)" != "$(printf '%s' "$pending")" ]; then
-    printf '%s' "$pending" >"$PENDING_FILE"
-    notify "mise: 破壊的変更の可能性あり（未適用）" "$(printf '%s' "$pending" | tr '\n' ' ')"
+    # 通知できたときだけ記録し、失敗したら次回また通知する
+    if notify "mise: 破壊的変更の可能性あり（未適用）" "$(printf '%s' "$pending" | tr '\n' ' ')"; then
+      printf '%s' "$pending" >"$PENDING_FILE"
+    fi
   else
     log "保留中の候補は前回通知済み"
   fi

@@ -25,6 +25,7 @@ esac
 `;
 
 const FAKE_NOTIFY = `#!/bin/sh
+[ -f "$FAKE_DIR/notify-fail" ] && exit 1
 # -e 3 本の後ろに message, title が来る
 shift 6
 printf '%s|%s\\n' "$2" "$1" >>"$FAKE_DIR/notify.txt"
@@ -93,6 +94,7 @@ const run = (...args: string[]) =>
         "cloudflare-cf": ["0.15.0", "1.0.0"],
         witr: ["0.3.4", "0.4.0"],
         missing: [null, "1.0.0"],
+        rust: ["stable", "stable"],
       }),
     );
 
@@ -104,14 +106,26 @@ const run = (...args: string[]) =>
     expect(calls).not.toContain("upgrade cloudflare-cf");
     expect(calls).not.toContain("upgrade witr");
     expect(calls).not.toContain("upgrade missing");
+    expect(calls).not.toContain("upgrade rust");
     const notes = read("notify.txt").trim().split("\n");
     expect(notes).toHaveLength(1);
     expect(notes[0]).toContain("破壊的変更");
     expect(notes[0]).toContain("cloudflare-cf 0.15.0→1.0.0");
     expect(notes[0]).toContain("witr 0.3.4→0.4.0");
+    expect(notes[0]).not.toContain("rust");
 
     expect(run().status).toBe(0);
     expect(read("notify.txt").trim().split("\n")).toHaveLength(1);
+  });
+
+  it("retries the held-candidate notification when it failed to show", () => {
+    write("outdated.json", outdated({ "cloudflare-cf": ["0.15.0", "1.0.0"] }));
+    write("notify-fail", "");
+    expect(run().status).toBe(0);
+    expect(read("notify.txt")).toBe("");
+    fs.rmSync(path.join(dir, "notify-fail"));
+    expect(run().status).toBe(0);
+    expect(read("notify.txt")).toContain("cloudflare-cf 0.15.0→1.0.0");
   });
 
   it("stays silent when everything upgrades cleanly", () => {
