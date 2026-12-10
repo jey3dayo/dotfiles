@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-11
 audience: developer
 owner: dotfiles
 ---
@@ -81,6 +81,26 @@ Windows では `mise run` がツールごとに PATH へディレクトリを追
 - `format` 系タスクはファイルを書き換えます。`format:*:check` は確認のみで、ファイルを変更しません。その他の状態変更タスクの詳細は `mise tasks info <task>` で確認してください。
 
 タスク一覧は `mise tasks`、1 件の定義は `mise tasks info ci` のように確認します。実行影響の分類は [Mise Task Safety and Discovery](mise-tasks.md) を参照してください。
+
+## 自動更新（LaunchAgent）
+
+LaunchAgent `dev.mise.mise-auto-upgrade`（[`scripts/launchd/mise-auto-upgrade.sh`](../../scripts/launchd/mise-auto-upgrade.sh)）が毎日 9:30 に mise 管理ツールを更新します。定義は `mise/config.macos.toml` の `[bootstrap.macos.launchd.agents.mise-auto-upgrade]` です。
+
+- `mise outdated --json` の候補のうち、patch / minor の更新だけを `mise upgrade <tool>` で 1 つずつ適用します。`minimum_release_age`（1d）は mise 側でそのまま効きます。
+- major の更新、0.x の minor 更新、数字で比べられない版は適用しません。macOS 通知で「ツール 現在→新」を知らせ、手動で上げるか判断します（同じ候補は再通知しません）。
+- 失敗したときは通知します。正常に更新できたときは通知せず、`~/Library/Logs/mise-auto-upgrade.log`（1 MiB で `.log.1` へ退避）に記録するだけです。
+
+導入・停止は次のとおりです。
+
+```sh
+# 導入（この LaunchAgent だけを適用）
+mise bootstrap --only macos-launchd-agents
+# 今すぐ 1 回実行
+launchctl kickstart "gui/$(id -u)/dev.mise.mise-auto-upgrade"
+# 停止と削除
+launchctl bootout "gui/$(id -u)/dev.mise.mise-auto-upgrade"
+rm ~/Library/LaunchAgents/dev.mise.mise-auto-upgrade.plist
+```
 
 ## Troubleshooting
 
