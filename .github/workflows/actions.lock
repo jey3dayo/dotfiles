@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.4.0'
+        - 'jdx/mise-action@v5.6.0'
         - 'leafo/gh-actions-lua@v13.1.0'
         - 'leafo/gh-actions-luarocks@v6.1.1'
         - 'pnpm/action-setup@v6.1.1'
@@ -21,9 +21,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'jdx/mise-action@v5.4.0':
-        ref: 'v5.4.0'
-        commit: 'sha1-3277a0f272901982804abc53abd93520db809be4'
+    'jdx/mise-action@v5.6.0':
+        ref: 'v5.6.0'
+        commit: 'sha1-138657d3802327733c2c415677eb495ff96a46ca'
         owner_id: 216188
         repo_id: 738284564
     'leafo/gh-actions-lua@v13.1.0':

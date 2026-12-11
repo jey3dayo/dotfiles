@@ -99,7 +99,7 @@ jobs:
           version: 10
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.4.0
+        uses: jdx/mise-action@v5.6.0
         with:
           # mise dotfiles / bootstrap を使うため 2026.7 以降が必要
           version: "2026.7.5"
