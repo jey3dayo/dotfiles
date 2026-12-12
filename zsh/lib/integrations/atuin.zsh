@@ -1,5 +1,7 @@
 _zsh_load_atuin() {
+  local bg_nice=$options[bgnice]
   emulate -L zsh
+  options[bgnice]=$bg_nice
   [[ -n "${ZSH_ATUIN_LOADED:-}" ]] && return 0
   command -v atuin >/dev/null 2>&1 || return 0
 

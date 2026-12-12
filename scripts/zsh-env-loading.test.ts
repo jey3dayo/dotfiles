@@ -192,7 +192,8 @@ describe("zsh plugin bootstrap", () => {
   });
 
   it("binds Ctrl-R when atuin is explicitly loaded", () => {
-    const result = spawnSync("zsh", ["-lic", 'command -v atuin >/dev/null || exit 0; bindkey "^R"'], {
+    const command = 'command -v atuin >/dev/null || exit 0; bindkey "^R"';
+    const result = spawnSync("zsh", ["-o", "NO_BG_NICE", "-lic", command], {
       encoding: "utf8",
       cwd: os.homedir(),
       env: {
