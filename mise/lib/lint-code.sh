@@ -12,7 +12,7 @@ case "$family" in
   yaml)
     file_list=${YAML_FILES:-}
     lint_command=(yamllint -f parsable)
-    discovery_args=(-e yml -e yaml '' . .agents/skills)
+    discovery_args=(-e yml -e yaml '' . .agents/skills .claude/doc-standards .github)
     ;;
   python)
     file_list=${PY_FILES:-}

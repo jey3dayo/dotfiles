@@ -33,7 +33,7 @@ run = "bash ./mise/lib/lint-code.sh dockerfile"
 
 ["lint:links"]
 description = "Markdown リンクチェック（時間がかかるため個別実行推奨）"
-run = "fd -e md ${TASK_EXCLUDES} '' . .agents/skills -x markdown-link-check --config ${MARKDOWN_LINK_CONFIG} -q"
+run = "fd -e md ${TASK_EXCLUDES} '' . .agents/skills .claude/rules .claude/doc-standards .github -x markdown-link-check --config ${MARKDOWN_LINK_CONFIG} -q"
 
 ["lint:actions"]
 description = "GitHub Actions ワークフローをチェック（jactionlint）"
