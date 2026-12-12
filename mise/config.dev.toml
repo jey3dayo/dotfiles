@@ -9,7 +9,7 @@ python = "3.15"
 delta = "latest"
 ripgrep = "latest"
 zoxide = "latest"
-"pipx:apm-cli" = "0.40.0"
+"pipx:apm-cli" = "0.40.1"
 "aqua:evilmartians/lefthook" = "latest"
 
 # NPM Packages
