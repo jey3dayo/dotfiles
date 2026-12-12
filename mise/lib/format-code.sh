@@ -52,8 +52,8 @@ run_discovery() {
   local -a excludes=(${TASK_EXCLUDES:-})
 
   case "$family:$mode" in
-    yaml:write) fd -e yml -e yaml "${excludes[@]}" -X prettier --write --log-level error >/dev/null ;;
-    yaml:check) fd -e yml -e yaml "${excludes[@]}" -X prettier --check --log-level error ;;
+    yaml:write) fd -e yml -e yaml "${excludes[@]}" '' . .agents/skills -X prettier --write --log-level error >/dev/null ;;
+    yaml:check) fd -e yml -e yaml "${excludes[@]}" '' . .agents/skills -X prettier --check --log-level error ;;
     lua:write) fd --hidden -e lua "${excludes[@]}" -X stylua ;;
     lua:check) fd --hidden -e lua "${excludes[@]}" -X stylua --check ;;
     toml:write) fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format ;;
