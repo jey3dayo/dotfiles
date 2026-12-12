@@ -52,12 +52,18 @@ run_discovery() {
   local -a excludes=(${TASK_EXCLUDES:-})
 
   case "$family:$mode" in
-    yaml:write) fd -e yml -e yaml "${excludes[@]}" '' . .agents/skills -X prettier --write --log-level error >/dev/null ;;
-    yaml:check) fd -e yml -e yaml "${excludes[@]}" '' . .agents/skills -X prettier --check --log-level error ;;
+    yaml:write) fd -e yml -e yaml "${excludes[@]}" '' . .agents/skills .claude/doc-standards .github -X prettier --write --log-level error >/dev/null ;;
+    yaml:check) fd -e yml -e yaml "${excludes[@]}" '' . .agents/skills .claude/doc-standards .github -X prettier --check --log-level error ;;
     lua:write) fd --hidden -e lua "${excludes[@]}" -X stylua ;;
     lua:check) fd --hidden -e lua "${excludes[@]}" -X stylua --check ;;
-    toml:write) fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format ;;
-    toml:check) fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format --check ;;
+    toml:write)
+      fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format
+      fd -H -d 1 -t f -s "${excludes[@]}" '^\.(gitleaks|marksman|mise)\.toml$' -X env RUST_LOG=taplo=warn taplo format
+      ;;
+    toml:check)
+      fd -e toml "${excludes[@]}" -X env RUST_LOG=taplo=warn taplo format --check
+      fd -H -d 1 -t f -s "${excludes[@]}" '^\.(gitleaks|marksman|mise)\.toml$' -X env RUST_LOG=taplo=warn taplo format --check
+      ;;
     python:write) fd -e py "${excludes[@]}" -X uvx ruff format ;;
     python:check) fd -e py "${excludes[@]}" -X uvx ruff format --check ;;
   esac
