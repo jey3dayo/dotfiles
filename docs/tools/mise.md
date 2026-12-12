@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-11
+timestamp: 2026-12-12
 audience: developer
 owner: dotfiles
 ---
@@ -22,9 +22,9 @@ Claude 向けの短いルールは [`.claude/rules/tools/mise.md`](../../.claude
 
 ## Configuration Structure
 
-`MISE_CONFIG_DIR` で設定ディレクトリを指定し、`MISE_ENV` で適用する環境を選択します。通常はシェル起動時に環境に応じた値が自動で組み立てられます。
+mise は標準で `~/.config/mise` を探索します。別の設定ディレクトリを使う場合は `MISE_CONFIG_DIR` で指定します。通常はシェル起動時に `MISE_ENV` で適用する環境を自動選択します。
 
-標準のグローバル設定探索（global config discovery）により、`config.toml`、`conf.d/`、`config.<env>.toml` の順に読み込みます。`MISE_ENV` に並んだ環境は順に重ねられ、後ろに指定した環境の値が優先されます。
+グローバル設定の優先順位は、低い順に `conf.d/` 内のファイル（ファイル名の辞書順）、共通の `config.toml`、`MISE_ENV` で選択した `config.<env>.toml` です。複数の環境を指定すると、後ろの環境の値が優先されます。
 
 `MISE_CONFIG_FILE` / `MISE_GLOBAL_CONFIG_FILE` は使いません。これらを設定すると探索対象が単一ファイルに置き換わり、環境別設定が読み込まれなくなるためです。`shell/env.sh` でも両変数を明示的に解除しています。
 
@@ -61,7 +61,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/mise.md`](../../.claude
 - `mise/config.*.toml`: `MISE_ENV` で選択する OS・役割ごとのツールや設定。
 - [`.mise.toml`](../../.mise.toml): このリポジトリ専用のバージョン固定とタスク include。
 - [`mise/local-tasks/`](../../mise/local-tasks/): このリポジトリ専用のタスク定義。PC メンテナンスや資格情報に依存する処理、破壊的な操作を含むタスク群はここに置きます。
-- [`mise/tasks/`](../../mise/tasks/): 他のリポジトリからも使うグローバルタスク定義。
+- [`mise/tasks/`](../../mise/tasks/): 他のリポジトリからも使うグローバルタスク定義。たとえば `brewfile:restore` は `~/.config` で `brew bundle install --no-upgrade` を実行して不足するパッケージを導入します。社内 tap があれば、その tap の自動更新を無効にします。
 - [`mise/lib/`](../../mise/lib/): タスクから呼び出すヘルパースクリプト。
 
 Windows では `mise run` がツールごとに PATH へディレクトリを追加するため、ツール数が増えると cmd の上限（8191 文字）を超えてしまい、タスク内で `node` などが見つからなくなります。そのため Windows は pwsh / git / nvim / フックから呼び出すツールだけに絞った最小構成にしています。`config.dev.toml` には Windows でも使うツールだけを置き、それ以外は `config.dev-posix.toml` に置きます。Raspberry Pi も読み込む `config.interactive.toml` では、Windows で使わないツールに `os = ["linux", "macos"]` を付けて除外します。Rust などリポジトリ側で固定するツールは各リポジトリの `mise.toml` に任せます。Windows が受け取るツール数の上限は [`scripts/mise-config.test.ts`](../../scripts/mise-config.test.ts) で検査しています。
@@ -74,10 +74,10 @@ Windows では `mise run` がツールごとに PATH へディレクトリを追
 
 ## Task Boundaries
 
-- `update` / `check` / 通常の `ci` は非破壊的に保ちます。`reset`、`clean`、`prune`、deploy、in-place restore は明示的な個別タスクに置きます。
+- `check` / 通常の `ci` は非破壊的に保ちます。`reset`、`clean`、`prune`、deploy、in-place restore は明示的な個別タスクに置きます。
 - `mise run ci` はローカル検証、`mise run ci:full` は検証に dotfiles の適用・確認を加えます。
 - `mise bootstrap` はマシン全体の状態を宣言どおりに収束させます。`mise dotfiles status` は配布状態を確認し、`mise dotfiles apply` は dotfiles を適用します。
-- `mise run update` は設定済みの更新処理を実行します。submodule 更新や外部リポジトリの強制リセットは別タスクです。
+- `mise run update` は `git pull --ff-only` で最新の変更を取り込み、ツールを更新してから `biome migrate --write` で Biome の設定を書き換えます。submodule 更新や外部リポジトリの強制リセットは別タスクです。
 - `format` 系タスクはファイルを書き換えます。`format:*:check` は確認のみで、ファイルを変更しません。その他の状態変更タスクの詳細は `mise tasks info <task>` で確認してください。
 
 タスク一覧は `mise tasks`、1 件の定義は `mise tasks info ci` のように確認します。実行影響の分類は [Mise Task Safety and Discovery](mise-tasks.md) を参照してください。
