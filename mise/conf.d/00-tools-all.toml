@@ -1,5 +1,5 @@
 # 読む環境: すべて（macOS, Linux/WSL2, Windows, Pi, CI）。CI でも使う tools
-# mise は conf.d/ 配下を辞書順でロードするため 00- prefix で優先度を制御
+# mise は conf.d/ 配下を辞書順でロードする
 
 [tools]
 # Language Runtimes

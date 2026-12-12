@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-12
 audience: developer
 owner: dotfiles
 ---
@@ -25,7 +25,7 @@ owner: dotfiles
 - 環境別のエントリ設定（settings を持つ）: [`config.dev-posix.toml`](../../mise/config.dev-posix.toml)、[`config.dev-windows.toml`](../../mise/config.dev-windows.toml)、[`config.server-pi.toml`](../../mise/config.server-pi.toml)、[`config.ci.toml`](../../mise/config.ci.toml)
 - 重ねて読み込むツール定義: [`config.interactive.toml`](../../mise/config.interactive.toml)、[`config.dev.toml`](../../mise/config.dev.toml)、[`config.bun.toml`](../../mise/config.bun.toml)
 - 全環境共通のツール定義: [`conf.d/00-tools-all.toml`](../../mise/conf.d/00-tools-all.toml)
-- このリポジトリ固有の lint / CI 用ツール: [`.mise.toml`](../../.mise.toml)
+- このリポジトリ固有の lint / CI 用ツール `gh-actions-lock`: [`.mise.toml`](../../.mise.toml)
 
 ## Pins and Backend Choices
 
@@ -49,4 +49,4 @@ WSL の glibc 不整合を回避するため cargo backend を使い、不要な
 ## Environment-specific Exceptions
 
 - Neovim の Lua 依存は Homebrew で管理しています。ツール管理層の使い分けは [セットアップ方針](../setup.md#package-management-philosophy) を参照してください。
-- Raspberry Pi では `luacheck` を mise の管理対象に含めず、`goimports` も `mise/config.server-pi.toml` で無効にしています。理由は同ファイル内のコメントを参照してください。
+- Raspberry Pi では、mise のバックエンドとの相性から `luacheck` と `luarocks` を管理対象から外しています。`goimports` も `go install` でのビルドが不安定だったため除外しています。

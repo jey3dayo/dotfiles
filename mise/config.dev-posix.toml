@@ -38,9 +38,6 @@ deno = "latest"
 # rustfmt (nvim conform) と cargo:* の build 用
 rust = "stable"
 julia = "latest"
-# FIXME: Temporarily disabled due to luarocks 3.13.0 rockspec parsing issues in CI
-# lua = "5.1.5"
-# luajit = "latest"
 
 # Formatters / Linters
 "aqua:reteps/dockerfmt" = "latest"

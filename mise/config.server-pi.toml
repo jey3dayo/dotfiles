@@ -11,18 +11,9 @@ trusted_config_paths = ["~/.config", "~/src/github.com"]
 # 重ねる tools: config.interactive.toml (via MISE_ENV)
 # Language Runtimes
 # Python は mise で管理しない。uv が必要に応じて python-build-standalone を取得する
-# FIXME: Temporarily disabled due to luarocks 3.13.0 rockspec parsing issues in CI
-# lua = "5.1.5"
-# luajit = "latest"
-# luacheck/luarocks は mise registry/backends と相性が不安定なため定義しない。
-# Lua lint は Nix 側で luacheck を供給して実行する。
 
 # Formatters / Linters（hadolint は macOS/Linux x86_64 のみのため除外）
 
 # NPM Global Packages（npm 自体は node 同梱版を使用）
 # Language Servers・デスクトップ開発ツール・クラウド系は除外
 "npm:@earendil-works/pi-coding-agent" = "latest"
-
-# CLI Tools（Cargo 系は ARM 互換性のため除外）
-# goimports は Pi で go install 経由のビルドが不安定なため無効化
-# "go:golang.org/x/tools/cmd/goimports" = "0.41.0"

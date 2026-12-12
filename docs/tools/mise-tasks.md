@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-02
+timestamp: 2026-12-12
 audience: developer
 owner: dotfiles
 ---
@@ -25,7 +25,7 @@ owner: dotfiles
 | 検証のみ         | `ci`、`ci:quick`、`check`、`format:*:check`、`brewfile:diff`、`audit:orphans`、`mise dotfiles status`       | 通常の品質確認として実行できます。`ci` は `busted` が無い・壊れているときだけ `luarocks install --local busted` で導入します。                                                                                   |
 | 作業ツリー変更   | `format`、書き込みを行う `format:*`                                                                         | `format:*:check` はファイルを書き換えません。書き込みタスクは対象と差分を確認します。                                                                                                                            |
 | ローカル状態変更 | `ci:full`、`ci:verify-deploy`、`mise bootstrap`、`setup`、`brewfile:restore`、`mise dotfiles apply --force` | `ci:full` と `ci:verify-deploy` は内部で `mise dotfiles apply --yes --force` を実行し、既存の配布対象ファイルを上書きします。これらと `mise dotfiles apply --force` は、ユーザー確認なしで実行しないでください。 |
-| 外部取得・更新   | `update`、`update:brew`、`update:mise`                                                                      | 取得元と更新対象を確認します。                                                                                                                                                                                   |
+| 外部取得・更新   | `update`、`update:brew`、`update:mise`                                                                      | `update` は `git pull --ff-only` とツールの更新に続き、`biome migrate --write` で Biome の設定を書き換えます。取得元、更新対象、作業ツリーの差分を確認してください。                                             |
 | 破棄を伴う更新   | `update:submodules`、`update:external-repos`                                                                | `update:submodules` はローカル変更を破棄し、`update:external-repos` は外部 checkout を強制リセットします。必要な変更を退避したうえで実行し、ユーザー確認なしでは実行しないでください。                           |
 | 秘密情報関連     | `setup-env`、`env:encrypt`、`env:decrypt`、`env:print`、`ci:gitleaks`                                       | 暗号化ファイル・復号先・出力先を確認します。秘密情報を共有ログへ出力しないでください。                                                                                                                           |
 
