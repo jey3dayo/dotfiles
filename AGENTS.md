@@ -43,7 +43,7 @@
 
 | ルール                                                                                                                                     | 強制                                                                          |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| AGENTS.md・CLAUDE.md・`docs/`・`.claude/`・`.agents/` のインラインコードに書くリポジトリ内パスは、下記の表記規約に従い、追跡されている項目を指す      | `scripts/docs-path-references.test.ts`（`mise run test:ts`、`ci` に含まれる） |
+| AGENTS.md・CLAUDE.md・`docs/`・`.claude/`・`.agents/` のインラインコードのパスは、下記の表記規約に従い、追跡されている項目を指す           | `scripts/docs-path-references.test.ts`（`mise run test:ts`、`ci` に含まれる） |
 | repo-local skill の実体は `.agents/skills/<name>/` の 1 か所に置き、`.claude/skills/<name>` は相対 symlink にする                          | `scripts/repo-local-skills.test.ts`                                           |
 | `docs/` 配下の Markdown は必須 frontmatter 項目、日付形式、タグ接頭辞の規約に従う                                                          | `scripts/docs-metadata.test.ts`（`mise run test:ts`、`ci` に含まれる）        |
 | Ghostty のキーバインドは重複させず、Rex と Herdr のプレフィックスをそろえる。Ghostty はそのプレフィックスと Herdr のリサイズキーを使わない | `scripts/terminal-key-checks.test.ts`（`mise run test:ts`、`ci` に含まれる）  |
