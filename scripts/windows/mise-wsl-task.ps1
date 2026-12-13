@@ -226,7 +226,7 @@ if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
   throw "wsl.exe not found. Install WSL to run '$TaskName' from Windows."
 }
 
-$repoRootWin = Split-Path -Parent $PSScriptRoot
+$repoRootWin = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $repoRootWsl = (& wsl.exe wslpath -a ($repoRootWin -replace "\\", "/") 2>$null)
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($repoRootWsl)) {
   throw "Failed to convert repo path for WSL: $repoRootWin"

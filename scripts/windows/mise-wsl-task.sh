@@ -5,7 +5,7 @@ set -euo pipefail
 task_name=${1:?task name is required}
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-repo_root="$(cd -- "${script_dir}/.." && pwd)"
+repo_root="$(cd -- "${script_dir}/../.." && pwd)"
 snapshot_root="$(mktemp -d /tmp/codex-mise-wsl-repo-XXXXXXXX)"
 
 cleanup() {

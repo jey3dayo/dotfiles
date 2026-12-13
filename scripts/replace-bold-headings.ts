@@ -168,29 +168,29 @@ Usage:
 
 Arguments:
   paths                   Target file/directory paths to process
-                         Default: . (repository root - all markdown files)
+                         Default: . (current directory - all markdown files under it)
                          Can specify multiple paths
 
 Options:
-  --dry-run              Show changes without modifying files
+  --dry-run              Check without modifying files (exit 1 if patterns remain; details with -v)
   --verbose, -v          Show detailed processing information
   --help, -h             Show this help message
 
 Examples:
   # Process all markdown files in repository
-  node replace-bold-headings.ts
+  node scripts/replace-bold-headings.ts
   mise run format:markdown:bold-headings
 
   # In ~/.apm workspace roots, "." resolves to ./catalog/skills automatically
-  node replace-bold-headings.ts .
+  node scripts/replace-bold-headings.ts .
 
   # Process specific directories
-  node replace-bold-headings.ts .claude
-  node replace-bold-headings.ts docs README.md
+  node scripts/replace-bold-headings.ts .claude
+  node scripts/replace-bold-headings.ts docs README.md
   mise run format:markdown:bold-headings -- docs
 
   # Dry run mode
-  node replace-bold-headings.ts --dry-run
+  node scripts/replace-bold-headings.ts --dry-run
 `);
 }
 

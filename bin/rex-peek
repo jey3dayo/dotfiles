@@ -3,7 +3,8 @@
 # Read-only view into Rex terminal panes for agents running outside Rex
 # (e.g. a Claude Code session started through T3). Only three operations exist:
 # list sessions, list a session's panes, and print the tail of one pane.
-# It never sends input, never passes caller arguments through to rex, and
+# It never sends input, never passes unvalidated caller arguments or arbitrary
+# subcommands through to rex, and
 # never starts a Rex server.
 set -euo pipefail
 
@@ -16,6 +17,7 @@ usage() {
 usage: rex-peek ls [--json]
        rex-peek blocks SESSION [--json]
        rex-peek capture BLOCK [LINES]
+       rex-peek -h | --help | help
 
   ls        list Rex sessions
   blocks    list the panes (blocks) of SESSION

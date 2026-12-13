@@ -8,7 +8,7 @@ t=$(jq -r '(.context_window.current_usage // empty)
 [[ "$t" =~ ^[0-9]+$ ]] || exit 0
 sep='\033[38;2;85;87;83m | \033[0m'
 if ((t >= full * 1000)); then
-  printf "$sep"'\033[1;97;41m Ctx FULL >%sk \033[0m' "$full"
+  printf "$sep"'\033[1;97;41m Ctx FULL >=%sk \033[0m' "$full"
 elif ((t >= high * 1000)); then
-  printf "$sep"'\033[1;30;43m Ctx HIGH >%sk \033[0m' "$high"
+  printf "$sep"'\033[1;30;43m Ctx HIGH >=%sk \033[0m' "$high"
 fi
