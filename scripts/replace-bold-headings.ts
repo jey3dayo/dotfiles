@@ -182,7 +182,7 @@ Examples:
   mise run format:markdown:bold-headings
 
   # In ~/.apm workspace roots, "." resolves to ./catalog/skills automatically
-  node scripts/replace-bold-headings.ts .
+  replace-bold-headings .
 
   # Process specific directories
   node scripts/replace-bold-headings.ts .claude
