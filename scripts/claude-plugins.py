@@ -150,7 +150,9 @@ def run(cmd: list[str]) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
-        "--apply", action="store_true", help="不足分の追加・無効化済みの有効化（既定は check のみ）"
+        "--apply",
+        action="store_true",
+        help="不足分の追加・無効化済みの有効化（既定は check のみ）",
     )
     args = ap.parse_args()
 
