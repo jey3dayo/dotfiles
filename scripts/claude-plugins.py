@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Claude Code の marketplace / user scope plugin を宣言リストに揃える。
 
-- 既定は check（読み取りのみ）。--apply で不足分だけ追加する。
+- 既定は check（読み取りのみ）。--apply で不足分の追加と無効化済み user plugin の有効化を行う。
 - 削除は一切しない。リスト外の user scope plugin と、user scope と重複する
   local / project scope の登録は「報告のみ」。
 - リスト: claude-plugins/plugins.toml（公開）+ plugins.local.toml（非公開・任意）。
@@ -46,7 +46,7 @@ def load(path: Path, required: bool) -> dict:
 
 
 def norm(src: str) -> str:
-    """GitHub の owner/repo だけ大文字小文字を無視する。URL やパスはそのまま比較する。
+    """GitHub URL は owner/repo へ正規化して大文字小文字を無視し、ローカルパスは絶対化する。
 
     `#ref` が付いていれば ref はそのまま残して比較する。
     """
@@ -150,7 +150,9 @@ def run(cmd: list[str]) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
-        "--apply", action="store_true", help="不足分を追加する（既定は check のみ）"
+        "--apply",
+        action="store_true",
+        help="不足分の追加・無効化済みの有効化（既定は check のみ）",
     )
     args = ap.parse_args()
 

@@ -2,7 +2,7 @@
 # launchd 直下（ppid==1）に取り残された dev サーバーを検出する（read-only、kill しない）。
 # 終了コード: 0=検出なし（または darwin 以外でスキップ）、1=検出あり、2=実行エラー。
 #
-# 使い方: orphan-dev-servers.sh [--notify] [--help]
+# 使い方: orphan-dev-servers.sh [--notify] [-h|--help]
 # テスト用: ORPHAN_PS_INPUT=<file> で ps の代わりに読む、ORPHAN_UNAME=<値> で OS 判定を差し替える。
 set -euo pipefail
 

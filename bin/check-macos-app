@@ -18,14 +18,14 @@ usage() {
   printf '%s\n' \
     "Usage:" \
     "  check-macos-app --fix" \
-    "  check-macos-app [--fix] /path/to/App.app" \
+    "  check-macos-app [--fix] /path/to/App.app..." \
     "  check-macos-app [--fix] --codex-computer-use" \
     "  check-macos-app --list" \
     "" \
     "Options:" \
     "  --fix                 Fix quarantine/LaunchServices for known app targets, or the given app path." \
     "  --codex-computer-use  Check known Codex and Codex Computer Use app locations." \
-    "  --list                Print known app location aliases." \
+    "  --list                Print known app locations that exist on this machine." \
     "  -h, --help            Show this help."
 }
 
