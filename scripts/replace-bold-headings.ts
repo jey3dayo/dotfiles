@@ -176,7 +176,7 @@ Options:
   --verbose, -v          Show detailed processing information
   --help, -h             Show this help message
 
-Examples:
+Examples (run node commands from the repository root):
   # Process all markdown files in repository
   node scripts/replace-bold-headings.ts
   mise run format:markdown:bold-headings
