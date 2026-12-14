@@ -5,8 +5,6 @@
 [settings]
 env_file = '.env.local'
 experimental = true
-# jobs, idiomatic_version_file_enable_tools, credential_command は各 entry file で定義
-# （entry が MISE_ENV で最後にロードされるため entry 値が優先される）
 disable_backends = ["vfox"]
 # サプライチェーン対策: リリース直後のバージョンへの upgrade を抑止する
 minimum_release_age = "1d"
@@ -17,7 +15,7 @@ minimum_release_age_excludes = [
 
 [settings.github]
 # 有効にしない。mise が実行する `git credential fill` は github.com では
-# `!gh auth git-credential` だけを呼び、その gh は mise shim なので無限再帰する。
+# `!gh auth git-credential` だけを呼び、その gh が mise shim だと無限再帰する。
 # トークンは config.dev-posix.toml の github.credential_command が供給する
 # （gh は keyring 保管のため gh_cli_tokens の hosts.yml 経路では取得できない）。
 use_git_credentials = false
@@ -39,7 +37,7 @@ MD_GLOB = "**/*.md"
 MD_EXCLUDES = "#node_modules #fisher #zsh/.zinit #.worktrees #.apm/skills #.claude/skills #.claude/worktrees #.codex/skills #result #result-* #tmp #.kiro #opencode/agents/*.md #opencode/commands/*.md"
 # TASK_EXCLUDES はタスク側で unquoted 展開して fd の引数列にするため、glob 文字を含めてはならない。
 # 含めると実ファイルへ pathname expansion され、`--exclude` と値のペアが崩れて fd が余りを検索パスと解釈する。
-# result / result-* は .gitignore が担うので fd 側の除外は不要。ディレクトリ単位の除外はルート起点で書く。
+# result-* は .gitignore が担うので fd 側の除外は不要。ディレクトリ単位の除外はルート起点で書く。
 TASK_EXCLUDES = "--exclude .worktrees --exclude .apm/skills --exclude .claude/skills --exclude .claude/worktrees --exclude .codex/skills --exclude result --exclude tmp --exclude .luarocks --exclude .kiro --exclude opencode/agents --exclude opencode/commands --exclude apm.lock.yaml --exclude codexbar"
 
 # OS 非依存の dotfiles 配布（mise bootstrap / mise dotfiles apply で適用）

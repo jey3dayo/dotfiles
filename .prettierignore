@@ -28,8 +28,6 @@ claude/local/node_modules/
 AWS VPN Client/
 configstore/
 
-# Legacy browser plugins (ES5 syntax, not maintained)
-
 # Generated or external-managed files (exclude from Prettier)
 nvim/lazy-lock.json
 nvim/snippets/*.json
