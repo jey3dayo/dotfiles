@@ -18,7 +18,7 @@ Detailed Reference: See [docs/tools/nvim.md](../../../docs/tools/nvim.md) for co
 - Use `NVIM_PACK_BOOTSTRAP=1` for a non-interactive headless first install.
 - The LSP server list lives in `lua/lsp/config.lua` (`M.servers`); per-server settings go in `after/lsp/<server>.lua`. Add new servers through Mason rather than external managers.
 - Retain gitsigns, mini.pick, and mini.files for workflows unless a performance regression is proven.
-- Meet the startup targets in `docs/tools/nvim.md` (measure with `nvim --startuptime`; record measurements there, not in this rule). Disable Treesitter for files >2MB; keep the python/ruby providers disabled unless required.
+- Meet the startup targets in `docs/tools/nvim.md` (measure with `nvim --startuptime`; record measurements there, not in this rule). Disable Treesitter for files >2MB; keep the ruby/node/perl/python3 providers disabled unless required.
 - Add new settings under `lua/settings/` or plugin definitions under `lua/plugins/`. Machine-specific override files are not used; project-specific overrides go through `lua/core/project_config.lua` (`nvim.config.lua` searched upward from cwd).
 - Document major plugin additions with their load conditions to preserve lazy-loading behavior.
 
