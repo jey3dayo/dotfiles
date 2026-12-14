@@ -1,16 +1,11 @@
 # AI 開発協働ガイド
 
-この `AGENTS.md` は `~/.config` リポジトリ専用のプロジェクトルールです。
-共通の作業原則・DoD・Failure Policy・基本ワークフローは共通ガイドを参照し、このファイルにはリポジトリ固有の差分だけを記載します。共通ガイドは runtime 別に配布される同一内容の文書で、Codex は `~/.codex/AGENTS.md`、Claude は `~/.claude/rules/ai-collaboration.md` を読み込みます（正本は apm-workspace checkout の `~/src/github.com/jey3dayo/apm-workspace/catalog/.apm/instructions/ai-collaboration.instructions.md`）。
-このリポジトリで作業するエージェントは、まずこの文書でプロジェクト固有ルールを確認してください。
+この `AGENTS.md` は `~/.config` リポジトリ固有のプロジェクトルールと上書き事項の正本です。作業前にこの文書を確認し、共通の作業原則・DoD・Failure Policy・基本ワークフローは runtime ごとの共通ガイドを参照してください。
 
 ## ドキュメントの役割分担
 
-- このファイル: この repo のプロジェクト固有ルールと上書き事項の正本
-- 共通ガイド（runtime 別配布先 `~/.codex/AGENTS.md` / `~/.claude/rules/ai-collaboration.md`、正本は `~/src/github.com/jey3dayo/apm-workspace/catalog/.apm/instructions/ai-collaboration.instructions.md`）: 共通ルール。この repo 固有のルールは持たない
-- `docs/`: 詳細な手順・運用・設計の正本
-- `.claude/rules/`: Claude 向けの圧縮ルールと導線
-- `CLAUDE.md`: Claude 向けの薄い入口
+- 共通ガイド: Codex は `~/.codex/AGENTS.md`、Claude は `~/.claude/rules/ai-collaboration.md` を読み込みます。両者は同じ内容です。編集元と配布先は [APM Workspace Reference](docs/tools/apm-workspace.md#置き場所) を参照してください。
+- 詳細手順の正本、Claude 向けの圧縮ルールと入口の役割は [Documentation Governance](docs/documentation.md#役割分担) を参照してください。
 
 ## 優先順位
 

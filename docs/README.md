@@ -8,14 +8,14 @@ tags:
   - layer/support
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
 
 # Documentation
 
-手順と運用ルールはトピックごとのガイドにまとめています。リポジトリの概要は [README](../README.md)、AI 協働ルールは [AGENTS.md](../AGENTS.md) を参照してください。
+新しいマシンの導入は [Setup Guide](setup.md) から、既存環境の運用・復旧は下のガイドから始めてください。リポジトリの概要は [README](../README.md)、AI 協働ルールは [AGENTS.md](../AGENTS.md) を参照してください。
 
 ## Setup and operations
 
