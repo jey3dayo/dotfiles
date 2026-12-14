@@ -6,13 +6,9 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { repoFile } from "./repo-file.ts";
+import { makeExecutable } from "./test-helpers.ts";
 
 const sourceScript = repoFile("scripts", "setup-gitleaks.sh");
-
-const makeExecutable = (filePath: string, content: string): void => {
-  fs.writeFileSync(filePath, content, "utf8");
-  fs.chmodSync(filePath, 0o755);
-};
 
 const createTempRepo = (): {
   root: string;

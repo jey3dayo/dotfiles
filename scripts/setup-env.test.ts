@@ -6,50 +6,33 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { repoFile } from "./repo-file.ts";
+import { makeExecutable } from "./test-helpers.ts";
 
 const scriptPath = repoFile("scripts", "setup-env.sh");
 const isWindows = process.platform === "win32";
 
-const makeExecutable = (filePath: string, content: string): void => {
-  fs.writeFileSync(filePath, content, "utf8");
-  fs.chmodSync(filePath, 0o755);
+type SetupEnvOptions = {
+  xdgConfigHome: string;
+  pathPrefix: string[];
+  extraEnv?: Record<string, string>;
 };
 
-const runSetupEnv = ({
-  xdgConfigHome,
-  pathPrefix,
-  extraEnv = {},
-}: {
-  xdgConfigHome: string;
-  pathPrefix: string[];
-  extraEnv?: Record<string, string>;
-}) =>
+const setupEnv = ({ xdgConfigHome, pathPrefix, extraEnv = {} }: SetupEnvOptions) => ({
+  ...process.env,
+  XDG_CONFIG_HOME: xdgConfigHome,
+  PATH: [...pathPrefix, "/usr/bin", "/bin"].join(":"),
+  ...extraEnv,
+});
+
+const runSetupEnv = (options: SetupEnvOptions) =>
   spawnSync("sh", [scriptPath], {
     encoding: "utf8",
-    env: {
-      ...process.env,
-      XDG_CONFIG_HOME: xdgConfigHome,
-      PATH: [...pathPrefix, "/usr/bin", "/bin"].join(":"),
-      ...extraEnv,
-    },
+    env: setupEnv(options),
   });
 
-const spawnSetupEnv = ({
-  xdgConfigHome,
-  pathPrefix,
-  extraEnv = {},
-}: {
-  xdgConfigHome: string;
-  pathPrefix: string[];
-  extraEnv?: Record<string, string>;
-}) =>
+const spawnSetupEnv = (options: SetupEnvOptions) =>
   spawn("sh", [scriptPath], {
-    env: {
-      ...process.env,
-      XDG_CONFIG_HOME: xdgConfigHome,
-      PATH: [...pathPrefix, "/usr/bin", "/bin"].join(":"),
-      ...extraEnv,
-    },
+    env: setupEnv(options),
   });
 
 (isWindows ? describe.skip : describe)("scripts/setup-env.sh", () => {
