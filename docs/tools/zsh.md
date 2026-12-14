@@ -9,7 +9,7 @@ tags:
   - tool/zsh
   - environment/cross-platform
   - audience/advanced
-timestamp: 2026-12-02
+timestamp: 2026-12-14
 audience: advanced
 owner: dotfiles
 ---
@@ -28,7 +28,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/zsh.md`](../../.claude/
 - `.zshrc` は対話シェル向けの薄いエントリポイントとし、`lib/<category>/*.zsh` を明示的な順序で読み込みます。
 - 起動時にインストール・更新・ビルド・プラグインロックの生成は行いません。
 - `ni` / `nlx`、`eza`、`bun` の補完は起動時に生成せず、既存の補完ファイルを読み込みます。
-- `Ctrl-P` / `Ctrl-N` は `zsh/lib/core/history.zsh` の `history-beginning-search-*-end` による前方一致の履歴検索を使用します（`fzf` / `atuin` とは別系統です）。
+- `Ctrl+P` / `Ctrl+N` は `zsh/lib/core/history.zsh` の `history-beginning-search-*-end` による前方一致の履歴検索を使用します（`fzf` / `atuin` とは別系統です）。
 - WSL 固有設定は WSL 環境でのみ読み込みます。
 - Starship はキャッシュファイルがある場合のみ読み込み、起動時に `starship init zsh` は実行しません。キャッシュがない場合や `ZSH_DISABLE_STARSHIP=1` の場合は軽量プロンプトへフォールバックします。キャッシュは `starship init zsh > ~/.cache/zsh/starship/init.zsh` で再生成します。
 
@@ -39,8 +39,8 @@ Claude 向けの短いルールは [`.claude/rules/tools/zsh.md`](../../.claude/
 | 対象                       | 役割                               | 通常時の読み込みタイミング               | 明示確認フラグ                   | 備考                                                                                      |
 | -------------------------- | ---------------------------------- | ---------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------- |
 | `zsh-abbr`（Sheldon）      | abbreviation 展開                  | 最初の `precmd`                          | `ZSH_LOAD_PLUGINS=1`             | キャッシュは `zsh-sheldon-refresh` で明示生成します。                                     |
-| `atuin`                    | `Ctrl-R` 履歴検索                  | `Ctrl-R` の初回実行時                    | `ZSH_LOAD_ATUIN=1`               | `Ctrl-R` は `fzf` より `atuin` を優先します。                                             |
-| `fzf`                      | ファイル・ディレクトリ等の絞り込み | `Ctrl-T` / `Alt-C` / `^g^c` の初回実行時 | `ZSH_LOAD_FZF=1`                 | キャッシュ済み shell integration のみ使用します（`^]` / `^gx` 等も含みます）。            |
+| `atuin`                    | `Ctrl+R` 履歴検索                  | `Ctrl+R` の初回実行時                    | `ZSH_LOAD_ATUIN=1`               | `Ctrl+R` は `fzf` より `atuin` を優先します。                                             |
+| `fzf`                      | ファイル・ディレクトリ等の絞り込み | `Ctrl+T` / `Alt+C` / `^g^c` の初回実行時 | `ZSH_LOAD_FZF=1`                 | キャッシュ済み shell integration のみ使用します（`^]` / `^gx` 等も含みます）。            |
 | `fzf-tab`                  | Tab 補完の fzf UI                  | 最初の `precmd`                          | `ZSH_LOAD_FZF_TAB=1`             | hook 登録順は `fzf` の後、`autosuggestions` / `syntax-highlighting` より前にします。      |
 | Git widgets / `fzf-git`    | Git 操作ウィジェット               | 最初の `precmd`                          | `ZSH_LOAD_GIT_WIDGETS=1`         | バインド一覧は [`docs/tools/fzf-integration.md`](fzf-integration.md) を参照してください。 |
 | `zsh-autosuggestions`      | 入力候補の表示                     | 最初の `precmd`                          | `ZSH_LOAD_AUTOSUGGESTIONS=1`     | —                                                                                         |

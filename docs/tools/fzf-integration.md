@@ -9,7 +9,7 @@ tags:
   - tool/fzf
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -29,7 +29,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | `^]`                     | ghq リポジトリ選択                    | `zsh/lib/widgets/fzf.zsh`        |
 | `^gx` / `^g^x`           | プロセス選択・kill                    | `zsh/lib/widgets/fzf.zsh`        |
 | `^T`                     | ファイル選択                          | `zsh/lib/widgets/fzf.zsh`        |
-| `Alt-C` / `^gc` / `^g^c` | ディレクトリ選択・移動                | `zsh/lib/widgets/fzf.zsh`        |
+| `Alt+C` / `^gc` / `^g^c` | ディレクトリ選択・移動                | `zsh/lib/widgets/fzf.zsh`        |
 | `^R`                     | コマンド履歴検索（atuin、FZF 不使用） | `zsh/lib/integrations/atuin.zsh` |
 
 ### Git

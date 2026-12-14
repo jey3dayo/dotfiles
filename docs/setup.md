@@ -9,7 +9,7 @@ tags:
   - layer/core
   - environment/cross-platform
   - audience/beginner
-timestamp: 2026-12-02
+timestamp: 2026-12-14
 audience: beginner
 owner: dotfiles
 ---
@@ -73,7 +73,7 @@ exec zsh
 
 ### macOS: ai-usage-snapshot の前提（プライベートリポジトリの手動 clone）
 
-LaunchAgent `ai-usage-snapshot`（平日 9:50 / 14:50 に codexbar の使用量をエクスポート）は、プライベートリポジトリ `jey3dayo/ai-usage-log` の `snapshot.sh` を実行します。このリポジトリは公開リポジトリのため、`mise bootstrap` では自動配置しません。利用する Mac では `gh auth login` 済みの状態で一度だけ手動 clone してください。
+LaunchAgent `ai-usage-snapshot`（平日 9:50 / 14:50 に codexbar の使用量をエクスポート）は、プライベートリポジトリ `jey3dayo/ai-usage-log` の `snapshot.sh` を実行します。このリポジトリはプライベートリポジトリのため、`mise bootstrap` では自動配置しません。利用する Mac では `gh auth login` 済みの状態で一度だけ手動 clone してください。
 
 ```bash
 gh repo clone jey3dayo/ai-usage-log ~/.local/share/ai-usage-log
