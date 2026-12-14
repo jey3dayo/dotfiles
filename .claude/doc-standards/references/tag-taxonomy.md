@@ -44,6 +44,7 @@
 - tool/ghostty
 - tool/rex
 - tool/karabiner
+- tool/hammerspoon
 - tool/tmux
 - tool/git
 - tool/fzf
