@@ -8,7 +8,7 @@ tags:
   - layer/support
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -19,11 +19,14 @@ owner: dotfiles
 
 ## 役割分担
 
-- `AGENTS.md`: リポジトリ固有の AI 協働ルールと `docs/` の参照先
-- `README.md`: リポジトリの概要と主要リンク
-- `docs/README.md`: `docs/` の索引（詳細手順は持たない）
-- `docs/`: 人間向けの詳細手順と運用の正本
-- `.claude/rules/`: `docs/` の要約と制約のみをまとめた Claude 向けルール
+- [AGENTS.md](../AGENTS.md): リポジトリ固有の AI 協働ルールと優先順位の正本
+- [CLAUDE.md](../CLAUDE.md): Claude が `AGENTS.md` を読み込むための入口（ルールは再掲しない）
+- `.claude/rules/`: `docs/` への導線を持つ Claude 向けの短い要約と制約
+- [README.md](../README.md): リポジトリの概要と主要リンク
+- [docs/README.md](README.md): `docs/` の索引（詳細手順は持たない）
+- `docs/`: 詳細な手順・運用・設計の正本
+
+全リポジトリ共通のガイドは [apm-workspace 側で編集・配布](tools/apm-workspace.md#置き場所) します。このリポジトリ固有のルールは共通ガイドに置きません。
 
 ## 正本マップ
 
@@ -41,7 +44,7 @@ owner: dotfiles
 
 ## 更新ルール
 
-1. まず対応する `docs/` の正本を更新します。
+1. まず対応する正本を更新します。リポジトリ固有の AI 協働ルールは `AGENTS.md`、詳細な手順・運用・設計は `docs/` にあります。
 2. 必要な場合のみ `AGENTS.md`、`README.md`、`docs/README.md`、`.claude/rules/` の案内を同期します。
 3. 同じ手順や数値を複数の文書へ重複して記載しません。ツールのバージョン番号は `mise/*.toml` のみに記述し、`docs/` には固定する理由だけを残します。
 4. 更新後は `mise run format:markdown:check` を実行し、フォーマットと lint（`replace-bold-headings.ts` / `markdownlint-cli2` / `prettier`）を通過することを確認します。

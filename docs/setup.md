@@ -18,6 +18,12 @@ owner: dotfiles
 
 この文書は、macOS / Linux / WSL2 / Windows 向け開発環境のセットアップ手順とツール管理方針の正本です（`README.md` にはリンクのみを置きます）。macOS / Linux / WSL2 は `mise bootstrap` を中心に構成し、Windows は Chocolatey と `mise` を組み合わせて管理します。なお、Home Manager / Nix flake による管理は撤去済みです。
 
+## OS 別の入口
+
+- macOS: [前提条件](#prerequisites)を確認してから [Quick Setup](#quick-setup) に進みます。
+- Linux / WSL2: [前提条件](#prerequisites)を確認し、[Quick Setup](#quick-setup) の OS 別の注意に従います。
+- Windows: POSIX 向けの Quick Setup ではなく、[Windows Bootstrap](#windows-bootstrap) に進みます。
+
 ## セットアップの全体像
 
 セットアップの本体は **`mise bootstrap`** です。1 コマンドでマシン全体を宣言的に収束させます。
@@ -36,7 +42,9 @@ owner: dotfiles
 
 ## Quick Setup
 
-前提として、Homebrew がインストール済みである必要があります（初期状態の macOS では、先に後述の `scripts/bootstrap.sh` を実行してください）。
+以下は macOS の初回セットアップ例です。上の「前準備と自己更新ツールの扱い」に沿って `mise` を導入し、macOS では Homebrew も準備してください。Linux / WSL2 では手順 3 を飛ばし、手順 4 の `MISE_ENV` を [Mise の環境一覧](tools/mise.md#configuration-structure) にある Linux / WSL2 向けの値に置き換えてください。
+
+既存の `~/.gitconfig_local` をそのまま使う場合は、上書きする手順 2 を飛ばしてください。
 
 ```bash
 # 1. リポジトリをクローン

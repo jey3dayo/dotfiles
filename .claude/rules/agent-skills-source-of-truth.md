@@ -9,7 +9,7 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 
 ## 編集場所
 
-- managed asset の正本は apm-workspace checkout（`~/src/github.com/jey3dayo/apm-workspace`）にある。personal skill は `catalog/.apm/skills/**`、agent は `catalog/.apm/agents/**`、共通ガイドは `catalog/.apm/instructions/ai-collaboration.instructions.md`、commands / rules は `catalog/{commands,rules}/**` を編集する。
+- managed asset は [APM Workspace Reference の置き場所](../../docs/tools/apm-workspace.md#置き場所) にある authoring checkout の正本を編集する。
 - この `.config` repo から apm-workspace の catalog や global 配布（`~/.apm` の consumer state を含む）を操作しない。必要なら説明文書だけ更新する。repo-local skill の再配布は下記の例外。
 - `~/.claude/skills/**` は配布物。検証対象にはしてよいが、修正対象にはしない。
 
@@ -39,4 +39,4 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 
 ## スキルが配布されない・古いとき
 
-`~/.claude/skills/` が空または古い場合は、apm-workspace checkout で `mise -C ~/src/github.com/jey3dayo/apm-workspace run native:sync` と `mise -C ~/src/github.com/jey3dayo/apm-workspace run doctor` の実行をユーザーに案内する（この repo のセッションからは操作しない）。手順の正本は `apm-workspace/docs/native-distribution.md` で、配布先は直接編集しない。
+`~/.claude/skills/` が空または古い場合は、ユーザーに [APM Workspace Reference の配布・診断コマンド](../../docs/tools/apm-workspace.md#よく使うコマンド) を案内する（この repo のセッションからは操作しない）。配布先は直接編集しない。手順の正本は `apm-workspace/docs/native-distribution.md`。

@@ -10,9 +10,9 @@ Personal development environment configuration for macOS, Linux/WSL2, and Window
 
 ## Start here
 
-- [Setup guide](docs/setup.md)
-- [Documentation index](docs/README.md)
-- [Repository-specific AI instructions](AGENTS.md)
+- Setting up a machine: [Setup guide](docs/setup.md)
+- Maintaining or troubleshooting an existing setup: [Documentation index](docs/README.md)
+- Working with an AI agent in this repository: [Repository-specific AI instructions](AGENTS.md)
 
 ## License
 
