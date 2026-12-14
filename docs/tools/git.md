@@ -9,7 +9,7 @@ tags:
   - tool/git
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-04
 audience: developer
 owner: dotfiles
 ---

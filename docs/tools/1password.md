@@ -9,7 +9,7 @@ tags:
   - tool/1password
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-02
+timestamp: 2026-12-04
 audience: developer
 owner: dotfiles
 ---

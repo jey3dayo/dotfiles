@@ -8,7 +8,7 @@ tags:
   - layer/tool
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -58,7 +58,7 @@ hook やタスクの対象・引数を変えるときは `lefthook.yml` と該�
 | ----------------------------- | --------------------------- | ------------------------------- |
 | `mysql`                       | `restart_service: :changed` | 更新時にサービスを再起動        |
 | `utf8proc`                    | `args: ["HEAD"]`            | Julia の依存関係                |
-| `daipeihust/tap/im-select`    | `trusted: true`             | macOS の入力ソース切替          |
+| `daipeihust/tap/im-select`    | `trusted: true`             | macOS の入力ソース切り替え      |
 | `steipete/tap/peekaboo`       | `trusted: true`             | macOS の画面操作・キャプチャ    |
 | `steipete/tap/remindctl`      | `trusted: true`             | Apple Reminders の CLI 操作     |
 | `perman/tap/perman-aws-vault` | `trusted: true`             | AWS 認証情報の管理（aws-vault） |

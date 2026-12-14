@@ -9,7 +9,7 @@ tags:
   - tool/karabiner
   - environment/macos
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -22,7 +22,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/karabiner.md`](../../.c
 
 ## 現在のルール構成
 
-### 1. コマンドキー単体押しによる英数 / かな切替（`complex_modifications`）
+### 1. コマンドキー単体押しによる英数 / かな切り替え（`complex_modifications`）
 
 左右どちらの ⌘ キーを単体で押した際も、入力ソース（英数 / かな）をトグルで切り替えます。
 
