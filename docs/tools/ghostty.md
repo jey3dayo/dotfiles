@@ -9,7 +9,7 @@ tags:
   - tool/ghostty
   - environment/macos
   - audience/developer
-timestamp: 2026-12-01
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -49,13 +49,13 @@ keybind = ctrl+b>KEY=action
 
 ### ペイン分割・整理
 
-| Ctrl+B →         | アクション         | Ghostty action      |
-| ---------------- | ------------------ | ------------------- |
-| `-`              | 下方向へ分割       | `new_split:down`    |
-| `\` / `¥` / `\|` | 右方向へ分割       | `new_split:right`   |
-| `o`              | 次のペインへ移動   | `goto_split:next`   |
-| `z`              | ペインズーム切替   | `toggle_split_zoom` |
-| `Space`          | ペインサイズ均等化 | `equalize_splits`   |
+| Ctrl+B →         | アクション           | Ghostty action      |
+| ---------------- | -------------------- | ------------------- |
+| `-`              | 下方向へ分割         | `new_split:down`    |
+| `\` / `¥` / `\|` | 右方向へ分割         | `new_split:right`   |
+| `o`              | 次のペインへ移動     | `goto_split:next`   |
+| `z`              | ペインズーム切り替え | `toggle_split_zoom` |
+| `Space`          | ペインサイズ均等化   | `equalize_splits`   |
 
 ### ペイン移動（Vim 風）
 

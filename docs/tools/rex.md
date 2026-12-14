@@ -9,7 +9,7 @@ tags:
   - tool/rex
   - environment/macos
   - audience/developer
-timestamp: 2026-12-10
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -59,19 +59,19 @@ Claude 向けの短いルールは [`.claude/rules/tools/rex.md`](../../.claude/
 
 ### ペイン分割・移動・整理
 
-| Ctrl+X →  | アクション         | Rex action                            |
-| --------- | ------------------ | ------------------------------------- |
-| `-`       | 下方向へ分割       | `pane.split`（`direction = "down"`）  |
-| `¥`       | 右方向へ分割       | `pane.split`（`direction = "right"`） |
-| `h`       | 左ペインへ         | `pane.focus`（`direction = "left"`）  |
-| `j`       | 下ペインへ         | `pane.focus`（`direction = "down"`）  |
-| `k`       | 上ペインへ         | `pane.focus`（`direction = "up"`）    |
-| `l`       | 右ペインへ         | `pane.focus`（`direction = "right"`） |
-| `o`       | 次のペインへ移動   | `pane.focus_next`                     |
-| `z`       | ペインズーム切替   | `pane.zoom`                           |
-| `x`       | ペインを閉じる     | `pane.close`                          |
-| `=`       | ペインサイズ均等化 | `pane.balance`                        |
-| `Shift+,` | ペイン名を変更     | `pane.rename`                         |
+| Ctrl+X →  | アクション           | Rex action                            |
+| --------- | -------------------- | ------------------------------------- |
+| `-`       | 下方向へ分割         | `pane.split`（`direction = "down"`）  |
+| `¥`       | 右方向へ分割         | `pane.split`（`direction = "right"`） |
+| `h`       | 左ペインへ           | `pane.focus`（`direction = "left"`）  |
+| `j`       | 下ペインへ           | `pane.focus`（`direction = "down"`）  |
+| `k`       | 上ペインへ           | `pane.focus`（`direction = "up"`）    |
+| `l`       | 右ペインへ           | `pane.focus`（`direction = "right"`） |
+| `o`       | 次のペインへ移動     | `pane.focus_next`                     |
+| `z`       | ペインズーム切り替え | `pane.zoom`                           |
+| `x`       | ペインを閉じる       | `pane.close`                          |
+| `=`       | ペインサイズ均等化   | `pane.balance`                        |
+| `Shift+,` | ペイン名を変更       | `pane.rename`                         |
 
 ### ペインリサイズ（`Ctrl+HJKL`）
 
