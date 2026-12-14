@@ -76,6 +76,8 @@ jobs:
           # required, not a symlink farm).
           mkdir -p "$HOME/.config"
           cp -a "$GITHUB_WORKSPACE/." "$HOME/.config/"
+          printf 'MISE_IGNORED_CONFIG_PATHS=%s%s/mise/config.ci.toml\n' \
+            "${MISE_IGNORED_CONFIG_PATHS:+$MISE_IGNORED_CONFIG_PATHS:}" "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       - name: Prepare mise task include path
         run: |
