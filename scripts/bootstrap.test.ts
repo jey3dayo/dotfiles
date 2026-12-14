@@ -6,14 +6,10 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { repoFile } from "./repo-file.ts";
+import { makeExecutable } from "./test-helpers.ts";
 
 const scriptPath = repoFile("scripts", "bootstrap.sh");
 const isWindows = process.platform === "win32";
-
-const makeExecutable = (filePath: string, content: string): void => {
-  fs.writeFileSync(filePath, content, "utf8");
-  fs.chmodSync(filePath, 0o755);
-};
 
 // PATH holds only the fake bin so "missing command" cases stay missing: on Linux
 // /bin is a symlink to /usr/bin, where git/zsh/curl exist. sh is invoked by
