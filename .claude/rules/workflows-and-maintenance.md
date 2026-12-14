@@ -16,12 +16,9 @@ Detailed Reference: [docs/tools/workflows.md](../../docs/tools/workflows.md)
 
 ## Core rules
 
-- Weekly, monthly, and quarterly maintenance details live only in `docs/tools/workflows.md`.
-- Keep this rule focused on routing and decision criteria; do not duplicate operational tables here.
-- Package layer ownership (mise [tools] / mise [bootstrap.packages] / Brewfile / self-updating standalone, with Chocolatey as the Windows bootstrap) is defined in [docs/setup.md](../../docs/setup.md#package-management-philosophy); do not restate it here.
+- Link to the [maintenance cadence](../../docs/tools/workflows.md#maintenance-cadence) and [package ownership policy](../../docs/setup.md#package-management-philosophy) instead of repeating their tables or rules.
 
 ## Troubleshooting Routing
 
-- Startup performance issues: `docs/tools/workflows.md` (Troubleshooting Routing), then `docs/tools/zsh.md` / `docs/tools/nvim.md` for baselines
-- Zsh, LSP, Git auth, and maintenance troubleshooting: `docs/tools/workflows.md`
-- Tool-specific issues: the corresponding `docs/tools/*.md`
+- Start with [Troubleshooting Routing](../../docs/tools/workflows.md#troubleshooting-routing), then use the relevant tool guide. For startup baselines, see [Zsh](../../docs/tools/zsh.md#検証) and [Neovim](../../docs/tools/nvim.md#検証).
+- Check [LSP status](../../docs/tools/nvim.md) or [Git configuration origins](../../docs/tools/git.md#動作確認) in the respective guides.
