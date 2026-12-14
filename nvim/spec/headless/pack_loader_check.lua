@@ -362,6 +362,14 @@ local function run_checks(pack)
     expect_equal(fake.configs["lib.nvim"], 1, "config runs once")
     expect_equal(pcall(require, "fakelib.no_such_module"), false, "missing module still fails")
   end)
+
+  check("colorscheme: missing 0x96f falls back to default", function()
+    vim.o.background = "light"
+    vim.g.colors_name = nil
+    require "settings.colorscheme"
+    expect_equal(vim.g.colors_name, "default", "fallback colorscheme")
+    expect_equal(vim.o.background, "dark", "fallback background")
+  end)
 end
 
 local function main()
