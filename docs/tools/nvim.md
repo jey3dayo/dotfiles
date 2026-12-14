@@ -9,7 +9,7 @@ tags:
   - tool/nvim
   - environment/cross-platform
   - audience/advanced
-timestamp: 2026-12-02
+timestamp: 2026-11-30
 audience: advanced
 owner: dotfiles
 ---
