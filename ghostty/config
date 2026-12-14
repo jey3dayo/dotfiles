@@ -17,7 +17,7 @@ keybind = alt+enter=text:\x0a
 keybind = cmd+enter=unbind
 
 ############################
-# Font (match WezTerm)
+# Font
 ############################
 font-family = "UDEV Gothic 35NFLG"
 font-family = "Inconsolata Nerd Font Mono"
@@ -25,7 +25,7 @@ font-family = "Noto Color Emoji"
 font-size = 15
 
 ############################
-# Theme / Window (match WezTerm)
+# Theme / Window
 ############################
 theme = 0x96f
 background-opacity = 0.94
@@ -101,7 +101,6 @@ keybind = ctrl+b>l=goto_split:right
 ############################
 # Pane resize (prefix + HJKL)
 ############################
-# 10 は大きめ。細かくしたいなら 5 へ。
 
 keybind = ctrl+b>shift+h=resize_split:left,32
 keybind = ctrl+b>shift+j=resize_split:down,32
@@ -119,7 +118,7 @@ keybind = ctrl+b>x=close_surface
 
 
 ############################
-# Search / Command palette
+# Command palette
 ############################
 
 keybind = ctrl+b>/=toggle_command_palette

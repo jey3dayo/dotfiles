@@ -1,4 +1,4 @@
-# HISTSIZE / SAVEHIST are set in .zshenv; this file only wires key bindings.
+# HISTSIZE / SAVEHIST are set in .zshenv.
 mkdir -p "${HISTFILE:h}"
 
 autoload -Uz history-search-end

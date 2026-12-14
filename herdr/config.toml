@@ -20,7 +20,7 @@ workspace_picker = "prefix+w"
 goto = "prefix+g"
 close_workspace = "prefix+d"
 
-# tab (C-x t=新規 / C-x Tab/Shift+Tab=次/前 / C-x <=リネーム)
+# tab (C-x t=新規 / C-x Tab/Shift+Tab=次/前)
 # デフォルトの c/n/p は workspace 側へ譲ったため明示バインドが必須
 new_tab = "prefix+t"
 next_tab = "prefix+tab"
@@ -29,7 +29,7 @@ rename_tab = "prefix+shift+t"
 
 # split (Ghostty 互換: c-x - = 上下分割, c-x ¥ = 左右分割)
 # 日本語キーボードの¥キーはshiftなしで¥(U+00A5)を送るため、
-# shift+¥相当の"|"ではなくunshiftedの"¥"にバインドする
+# shift+¥相当の"|"とunshiftedの"¥"にバインドする
 split_horizontal = "prefix+minus"
 split_vertical = ["prefix+¥", "prefix+|"]
 
