@@ -18,7 +18,7 @@ Detailed Reference: [docs/tools/workflows.md](../../docs/tools/workflows.md)
 
 - Weekly, monthly, and quarterly maintenance details live only in `docs/tools/workflows.md`.
 - Keep this rule focused on routing and decision criteria; do not duplicate operational tables here.
-- Package layer ownership (mise vs Homebrew vs Chocolatey) is defined in [docs/setup.md](../../docs/setup.md#package-management-philosophy); do not restate it here.
+- Package layer ownership (mise [tools] / mise [bootstrap.packages] / Brewfile / self-updating standalone, with Chocolatey as the Windows bootstrap) is defined in [docs/setup.md](../../docs/setup.md#package-management-philosophy); do not restate it here.
 
 ## Troubleshooting Routing
 

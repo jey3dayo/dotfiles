@@ -9,7 +9,7 @@ tags:
   - tool/apm
   - tool/mise
   - audience/developer
-timestamp: 2026-11-27
+timestamp: 2026-12-14
 audience: developer
 owner: dotfiles
 ---
@@ -18,7 +18,7 @@ owner: dotfiles
 
 グローバルなスキル・エージェント・共通ガイドの編集と配布は、`apm-workspace` の checkout で行います。この `.config` リポジトリでは APM の編集も配布操作も行わず、参照先の案内だけを持ちます。手順の正本は `apm-workspace` 側の `README.md`・`AGENTS.md`・`apm-workspace/docs/native-distribution.md` であり、ここには複製しません。
 
-親ドキュメントは [Mise Reference](mise.md)、Claude 向けの短いルールは [`.claude/rules/tools/mise.md`](../../.claude/rules/tools/mise.md) にあります。
+親ドキュメントは [Mise Reference](mise.md) です。Claude 向けの短いルールは、APM の編集元については [`.claude/rules/agent-skills-source-of-truth.md`](../../.claude/rules/agent-skills-source-of-truth.md)、mise 本体については [`.claude/rules/tools/mise.md`](../../.claude/rules/tools/mise.md) にあります。
 
 ## 置き場所
 
