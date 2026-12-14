@@ -62,7 +62,7 @@ list_known_targets() {
   targets=()
   add_known_apps
 
-  printf '%s\n' "Known aliases:"
+  printf '%s\n' "Existing app locations by alias:"
   printf '%s\n' "  --codex-computer-use"
   for app_path in "${targets[@]}"; do
     printf '    %s\n' "${app_path}"
