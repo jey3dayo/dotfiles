@@ -91,39 +91,72 @@ describe("hammerspoon mic watchers", function()
     assert.spy(env.hs.timer.doAfter).was.called(1)
   end)
 
-  it("sets the solo AirPods volume once per connection", function()
-    local env, audio_callback = load_config()
-    local output = {
+  local function output_device(name)
+    return {
       name = function()
-        return "AirPods Pro"
+        return name
       end,
       uid = function()
-        return "airpods"
+        return name
       end,
       setOutputVolume = spy.new(function()
         return true
       end),
     }
-    local outputs = { output }
+  end
+
+  local function watch_outputs()
+    local env, audio_callback = load_config()
+    local outputs
     env.hs.audiodevice.allOutputDevices = function()
       return outputs
     end
     env.hs.audiodevice.defaultOutputDevice = function()
-      return output
+      return outputs[1]
     end
     env.hs.timer.doAfter = function(_, callback)
       callback()
     end
 
-    audio_callback "dev#"
-    audio_callback "dev#"
+    return env, function(devices)
+      outputs = devices
+      audio_callback "dev#"
+    end
+  end
+
+  it("sets the home DAC volume once and leaves other outputs alone", function()
+    local env, refresh = watch_outputs()
+    env.hs.screen.allScreens = function()
+      return { {
+        name = function()
+          return "DELL P3425WE"
+        end,
+      } }
+    end
+    local speaker = output_device "MacBook Pro Speakers"
+    local dac = output_device "TX-384Khz Hifi Type-C Audio"
+    local airpods = output_device "AirPods Pro"
+
+    refresh { speaker }
+    assert.spy(speaker.setOutputVolume).was_not.called()
+    refresh { dac }
+    refresh { dac }
+    assert.spy(dac.setOutputVolume).was.called_with(dac, 100)
+    refresh { airpods, dac }
+    assert.spy(airpods.setOutputVolume).was_not.called()
+    assert.spy(dac.setOutputVolume).was.called(1)
+  end)
+
+  it("sets the solo AirPods volume once per connection", function()
+    local _, refresh = watch_outputs()
+    local output = output_device "AirPods Pro"
+    refresh { output }
+    refresh { output }
     assert.spy(output.setOutputVolume).was.called(1)
     assert.spy(output.setOutputVolume).was.called_with(output, 75)
 
-    outputs = {}
-    audio_callback "dev#"
-    outputs = { output }
-    audio_callback "dev#"
+    refresh {}
+    refresh { output }
     assert.spy(output.setOutputVolume).was.called(2)
   end)
 
