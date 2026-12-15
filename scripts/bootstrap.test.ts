@@ -24,17 +24,30 @@ const runBootstrap = (pathPrefix: string[]) =>
     input: "n\n",
   });
 
-(isWindows ? describe.skip : describe)("scripts/bootstrap.sh", () => {
-  it("exits when uname is not Darwin", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "bootstrap-test-"));
-    const fakeBin = path.join(tempRoot, "bin");
-    fs.mkdirSync(fakeBin, { recursive: true });
-    makeExecutable(
-      path.join(fakeBin, "uname"),
-      `#!/bin/sh
+const createFixture = (platform: "Linux" | "Darwin") => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "bootstrap-test-"));
+  const fakeBin = path.join(tempRoot, "bin");
+  fs.mkdirSync(fakeBin, { recursive: true });
+  makeExecutable(
+    path.join(fakeBin, "uname"),
+    platform === "Darwin"
+      ? `#!/bin/sh
+case "$1" in
+  -s) echo Darwin ;;
+  -m) echo arm64 ;;
+  *) echo Darwin ;;
+esac
+`
+      : `#!/bin/sh
 echo Linux
 `,
-    );
+  );
+  return { tempRoot, fakeBin };
+};
+
+(isWindows ? describe.skip : describe)("scripts/bootstrap.sh", () => {
+  it("exits when uname is not Darwin", () => {
+    const { tempRoot, fakeBin } = createFixture("Linux");
 
     try {
       const result = runBootstrap([fakeBin]);
@@ -46,19 +59,7 @@ echo Linux
   });
 
   it("exits when git is missing on Darwin", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "bootstrap-test-"));
-    const fakeBin = path.join(tempRoot, "bin");
-    fs.mkdirSync(fakeBin, { recursive: true });
-    makeExecutable(
-      path.join(fakeBin, "uname"),
-      `#!/bin/sh
-case "$1" in
-  -s) echo Darwin ;;
-  -m) echo arm64 ;;
-  *) echo Darwin ;;
-esac
-`,
-    );
+    const { tempRoot, fakeBin } = createFixture("Darwin");
 
     try {
       const result = runBootstrap([fakeBin]);
@@ -70,19 +71,7 @@ esac
   });
 
   it("skips Homebrew install when brew is already on PATH", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "bootstrap-test-"));
-    const fakeBin = path.join(tempRoot, "bin");
-    fs.mkdirSync(fakeBin, { recursive: true });
-    makeExecutable(
-      path.join(fakeBin, "uname"),
-      `#!/bin/sh
-case "$1" in
-  -s) echo Darwin ;;
-  -m) echo arm64 ;;
-  *) echo Darwin ;;
-esac
-`,
-    );
+    const { tempRoot, fakeBin } = createFixture("Darwin");
     for (const name of ["git", "zsh", "curl"]) {
       makeExecutable(path.join(fakeBin, name), "#!/bin/sh\nexit 0\n");
     }

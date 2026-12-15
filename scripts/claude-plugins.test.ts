@@ -2,10 +2,11 @@
 
 import { afterAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { repoFile } from "./repo-file.ts";
+import { makeExecutable } from "./test-helpers.ts";
 
 const scriptPath = repoFile("scripts", "claude-plugins.py");
 const dirs: string[] = [];
@@ -27,12 +28,10 @@ const run = (f: Fixture) => {
   writeFileSync(join(dir, "markets.json"), JSON.stringify(f.markets).replaceAll("__DIR__", dir));
   writeFileSync(join(dir, "plugins.json"), JSON.stringify(f.plugins));
   writeFileSync(join(dir, "settings.json"), JSON.stringify({ enabledPlugins: f.enabledPlugins }));
-  const fake = join(dir, "claude");
-  writeFileSync(
-    fake,
+  makeExecutable(
+    join(dir, "claude"),
     `#!/bin/sh\nif [ "$2" = marketplace ]; then cat "${dir}/markets.json"; else cat "${dir}/plugins.json"; fi\n`,
   );
-  chmodSync(fake, 0o755);
   return spawnSync("python3", [scriptPath], {
     encoding: "utf8",
     env: {

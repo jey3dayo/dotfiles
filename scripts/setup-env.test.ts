@@ -35,6 +35,30 @@ const spawnSetupEnv = (options: SetupEnvOptions) =>
     env: setupEnv(options),
   });
 
+const createFixture = () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
+  const configHome = path.join(tempRoot, "config");
+  const fakeBin = path.join(tempRoot, "bin");
+  fs.mkdirSync(configHome, { recursive: true });
+  fs.mkdirSync(fakeBin, { recursive: true });
+  return { tempRoot, configHome, fakeBin };
+};
+
+const collect = (child: ReturnType<typeof spawnSetupEnv>) =>
+  new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.on("close", (code) => {
+      resolve({ code, stdout, stderr });
+    });
+  });
+
 (isWindows ? describe.skip : describe)("scripts/setup-env.sh", () => {
   it("fails when .env is missing", () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
@@ -74,12 +98,8 @@ const spawnSetupEnv = (options: SetupEnvOptions) =>
   });
 
   it("generates .env.local when missing", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
+    const { tempRoot, configHome, fakeBin } = createFixture();
     const logFile = path.join(tempRoot, "dotenvx.log");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
 
     fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
     fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
@@ -110,12 +130,8 @@ printf '%s\\n' "SECRET=decrypted"
   });
 
   it("skips decryption when .env.local is newer", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
+    const { tempRoot, configHome, fakeBin } = createFixture();
     const logFile = path.join(tempRoot, "dotenvx.log");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
 
     const envFile = path.join(configHome, ".env");
     const envLocal = path.join(configHome, ".env.local");
@@ -150,12 +166,8 @@ printf '%s\\n' "SECRET=decrypted"
   });
 
   it("updates .env.local when .env is newer", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
+    const { tempRoot, configHome, fakeBin } = createFixture();
     const logFile = path.join(tempRoot, "dotenvx.log");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
 
     const envFile = path.join(configHome, ".env");
     const envLocal = path.join(configHome, ".env.local");
@@ -192,11 +204,7 @@ printf '%s\\n' "SECRET=new"
   });
 
   it("decrypts with node on the sanitized PATH and an explicit keys file", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
+    const { tempRoot, configHome, fakeBin } = createFixture();
 
     fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
     fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
@@ -225,12 +233,8 @@ printf '%s\\n' "SECRET=decrypted"
   });
 
   it("does not put the cwd on the sanitized PATH when node is not found", () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
+    const { tempRoot, configHome, fakeBin } = createFixture();
     const pathLog = path.join(tempRoot, "path.log");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
 
     fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
     fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
@@ -259,12 +263,8 @@ printf '%s\\n' "SECRET=decrypted"
   });
 
   it("keeps decrypt temp file mode 0600 before plaintext is written", async () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
+    const { tempRoot, configHome, fakeBin } = createFixture();
     const gateFile = path.join(tempRoot, "release-gate");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
 
     fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
     fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key", "utf8");
@@ -306,19 +306,7 @@ printf '%s\\n' "SECRET=decrypted"
 
       fs.writeFileSync(gateFile, "go\n", "utf8");
 
-      const result = await new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve) => {
-        let stdout = "";
-        let stderr = "";
-        child.stdout.on("data", (chunk) => {
-          stdout += chunk.toString();
-        });
-        child.stderr.on("data", (chunk) => {
-          stderr += chunk.toString();
-        });
-        child.on("close", (code) => {
-          resolve({ code, stdout, stderr });
-        });
-      });
+      const result = await collect(child);
 
       expect(result.code).toBe(0);
       expect(result.stderr).toBe("");
@@ -331,11 +319,7 @@ printf '%s\\n' "SECRET=decrypted"
   });
 
   it("allows concurrent setup-env runs without false failures", async () => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
-    const configHome = path.join(tempRoot, "config");
-    const fakeBin = path.join(tempRoot, "bin");
-    fs.mkdirSync(configHome, { recursive: true });
-    fs.mkdirSync(fakeBin, { recursive: true });
+    const { tempRoot, configHome, fakeBin } = createFixture();
 
     fs.writeFileSync(path.join(configHome, ".env"), "SECRET=from-env\n", "utf8");
     fs.writeFileSync(path.join(configHome, ".env.keys"), "private-key\n", "utf8");
@@ -347,21 +331,6 @@ sleep 0.2
 printf '%s\\n' "SECRET=decrypted"
 `,
     );
-
-    const collect = (child: ReturnType<typeof spawnSetupEnv>) =>
-      new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve) => {
-        let stdout = "";
-        let stderr = "";
-        child.stdout.on("data", (chunk) => {
-          stdout += chunk.toString();
-        });
-        child.stderr.on("data", (chunk) => {
-          stderr += chunk.toString();
-        });
-        child.on("close", (code) => {
-          resolve({ code, stdout, stderr });
-        });
-      });
 
     try {
       const first = spawnSetupEnv({

@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { repoFile } from "./repo-file.ts";
+import { makeExecutable } from "./test-helpers.ts";
 
 const scriptPath = repoFile("scripts", "orphan-dev-servers.sh");
 const isWindows = process.platform === "win32";
@@ -44,8 +45,7 @@ const runAudit = ({
   const osascriptCalledMarker = path.join(dir, "osascript-called");
   if (stubOsascript) {
     const stubPath = path.join(stubDir, "osascript");
-    fs.writeFileSync(stubPath, `#!/bin/sh\ntouch "${osascriptCalledMarker}"\nexit ${stubOsascript.exitCode}\n`, "utf8");
-    fs.chmodSync(stubPath, 0o755);
+    makeExecutable(stubPath, `#!/bin/sh\ntouch "${osascriptCalledMarker}"\nexit ${stubOsascript.exitCode}\n`);
   }
 
   const result = spawnSync("bash", [scriptPath, ...args], {
