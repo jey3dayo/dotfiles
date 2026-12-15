@@ -34,23 +34,23 @@ end
 function M.select_devices(screen_names, input_names, output_names, in_zoom_meeting)
   local airpods = find_index(output_names, AIRPODS_PATTERNS)
   local input_patterns, output_patterns
-  local zero_output_volume = false
+  local volume_percent
   if find_index(screen_names, HOME_DISPLAY_PATTERNS) then
     input_patterns = (airpods or in_zoom_meeting) and USB_MIC_PATTERNS or ANKER_MIC_PATTERNS
     output_patterns = M.HOME_OUTPUT_PATTERNS
   elseif find_index(screen_names, OFFICE_DISPLAY_PATTERNS) then
     input_patterns, output_patterns = OFFICE_MIC_PATTERNS, OFFICE_DISPLAY_PATTERNS
-    zero_output_volume = true
+    if not airpods then volume_percent = 0 end
   elseif #screen_names <= 1 then
     input_patterns, output_patterns = LAPTOP_MIC_PATTERNS, LAPTOP_OUTPUT_PATTERNS
-    zero_output_volume = true
+    volume_percent = airpods and 75 or 0
   else
-    return nil, nil, false
+    return nil, nil, nil
   end
 
   local input_index = find_index(input_names, input_patterns, AIRPODS_NAME)
   local output_index = airpods or find_index(output_names, output_patterns)
-  return input_index, output_index, zero_output_volume and not airpods
+  return input_index, output_index, volume_percent
 end
 
 return M
