@@ -39,7 +39,7 @@ local function apply_audio()
   local inputs = hs.audiodevice.allInputDevices()
   local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
   if not listed then outputs = {} end
-  local input_index, output_index, output_volume = mic_rules.select_devices(
+  local input_index, output_index, volume_percent = mic_rules.select_devices(
     device_names(hs.screen.allScreens()),
     device_names(inputs),
     device_names(outputs),
@@ -47,14 +47,14 @@ local function apply_audio()
   )
 
   local output = output_index and outputs[output_index]
-  if output_volume == nil or not output then
+  if volume_percent == nil or not output then
     if listed then applied_volume = nil end
   elseif
     not applied_volume
-    or applied_volume.level ~= output_volume
+    or applied_volume.level ~= volume_percent
     or not is_same_device(applied_volume.device, output)
   then
-    applied_volume = output:setOutputVolume(output_volume) and { device = output, level = output_volume } or nil
+    applied_volume = output:setOutputVolume(volume_percent) and { device = output, level = volume_percent } or nil
   end
 
   if output then

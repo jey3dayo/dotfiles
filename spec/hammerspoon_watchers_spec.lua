@@ -118,7 +118,7 @@ describe("hammerspoon mic watchers", function()
     audio_callback "dev#"
     audio_callback "dev#"
     assert.spy(output.setOutputVolume).was.called(1)
-    assert.spy(output.setOutputVolume).was.called_with(output, 0.75)
+    assert.spy(output.setOutputVolume).was.called_with(output, 75)
 
     outputs = {}
     audio_callback "dev#"

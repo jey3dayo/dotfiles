@@ -38,7 +38,7 @@ describe("hammerspoon mic_rules", function()
       AIRPODS_OUTPUTS,
       6,
       3,
-      0.75,
+      75,
     },
     { "他の外部画面では AirPods も選ばない", { BUILT_IN_DISPLAY, OTHER_DISPLAY }, true, AIRPODS_OUTPUTS },
   } do
