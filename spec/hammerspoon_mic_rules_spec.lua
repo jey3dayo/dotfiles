@@ -17,8 +17,26 @@ local AIRPODS_OUTPUTS = { OUTPUTS[1], OUTPUTS[2], "自分の AirPods Pro", OUTPU
 
 describe("hammerspoon mic_rules", function()
   for _, case in ipairs {
-    { "自宅は会議外に Anker と USB DAC を選ぶ", { HOME_DISPLAY .. " (1)" }, false, OUTPUTS, 2, 3, 100 },
-    { "Zoom 中は自宅の最初の USB を優先する", { OFFICE_DISPLAY, HOME_DISPLAY }, true, OUTPUTS, 3, 3, 100 },
+    {
+      "自宅は会議外に Anker と USB DAC を選ぶ",
+      { HOME_DISPLAY .. " (1)" },
+      false,
+      OUTPUTS,
+      2,
+      3,
+      100,
+      true,
+    },
+    {
+      "Zoom 中は自宅の最初の USB を優先する",
+      { OFFICE_DISPLAY, HOME_DISPLAY },
+      true,
+      OUTPUTS,
+      3,
+      3,
+      100,
+      true,
+    },
     { "会社は画面 1 枚でも会社扱い", { OFFICE_DISPLAY .. " (1)" }, false, OUTPUTS, 5, 1, 0 },
     { "単独は会議中も内蔵入出力を選ぶ", { BUILT_IN_DISPLAY }, true, OUTPUTS, 6, 2, 0 },
     { "他の外部画面では何も選ばない", { BUILT_IN_DISPLAY, OTHER_DISPLAY }, false, OUTPUTS },
@@ -42,12 +60,14 @@ describe("hammerspoon mic_rules", function()
     },
     { "他の外部画面では AirPods も選ばない", { BUILT_IN_DISPLAY, OTHER_DISPLAY }, true, AIRPODS_OUTPUTS },
   } do
-    local title, screens, zoom, outputs, expected_input, expected_output, expected_volume = table.unpack(case, 1, 7)
+    local title, screens, zoom, outputs, expected_input, expected_output, expected_volume, expected_unmute =
+      table.unpack(case, 1, 8)
     it(title, function()
-      local input, output, volume = mic_rules.select_devices(screens, INPUTS, outputs, zoom)
+      local input, output, volume, unmute = mic_rules.select_devices(screens, INPUTS, outputs, zoom)
       assert.are.equal(expected_input, input)
       assert.are.equal(expected_output, output)
       assert.are.equal(expected_volume, volume)
+      assert.are.equal(expected_unmute, unmute)
     end)
   end
 

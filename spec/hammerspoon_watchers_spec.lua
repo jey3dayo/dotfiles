@@ -99,14 +99,26 @@ describe("hammerspoon mic watchers", function()
       uid = function()
         return name
       end,
+      setOutputMuted = spy.new(function()
+        return true
+      end),
       setOutputVolume = spy.new(function()
         return true
       end),
     }
   end
 
-  local function watch_outputs()
+  local function watch_outputs(display)
     local env, audio_callback = load_config()
+    if display then
+      env.hs.screen.allScreens = function()
+        return { {
+          name = function()
+            return display
+          end,
+        } }
+      end
+    end
     local outputs
     env.hs.audiodevice.allOutputDevices = function()
       return outputs
@@ -118,37 +130,62 @@ describe("hammerspoon mic watchers", function()
       callback()
     end
 
-    return env, function(devices)
+    return function(devices)
       outputs = devices
       audio_callback "dev#"
     end
   end
 
-  it("sets the home DAC volume once and leaves other outputs alone", function()
-    local env, refresh = watch_outputs()
-    env.hs.screen.allScreens = function()
-      return { {
-        name = function()
-          return "DELL P3425WE"
-        end,
-      } }
-    end
+  it("sets the home DAC volume and unmutes once and leaves other outputs alone", function()
+    local refresh = watch_outputs "DELL P3425WE"
     local speaker = output_device "MacBook Pro Speakers"
     local dac = output_device "TX-384Khz Hifi Type-C Audio"
     local airpods = output_device "AirPods Pro"
 
     refresh { speaker }
     assert.spy(speaker.setOutputVolume).was_not.called()
-    refresh { dac }
+    assert.spy(speaker.setOutputMuted).was_not.called()
     refresh { dac }
     assert.spy(dac.setOutputVolume).was.called_with(dac, 100)
+    assert.spy(dac.setOutputMuted).was.called_with(dac, false)
+    refresh { dac }
     refresh { airpods, dac }
     assert.spy(airpods.setOutputVolume).was_not.called()
+    assert.spy(airpods.setOutputMuted).was_not.called()
     assert.spy(dac.setOutputVolume).was.called(1)
+    assert.spy(dac.setOutputMuted).was.called(1)
+  end)
+
+  for _, method in ipairs { "setOutputVolume", "setOutputMuted" } do
+    it("retries the home DAC settings after a failed " .. method, function()
+      local refresh = watch_outputs "DELL P3425WE"
+      local dac = output_device "TX-384Khz Hifi Type-C Audio"
+      local success = false
+      dac[method] = spy.new(function()
+        return success
+      end)
+      refresh { dac }
+      if method == "setOutputVolume" then assert.spy(dac.setOutputMuted).was_not.called() end
+      success = true
+      refresh { dac }
+      refresh { dac }
+      assert.spy(dac.setOutputVolume).was.called(2)
+      assert.spy(dac.setOutputMuted).was.called(method == "setOutputMuted" and 2 or 1)
+    end)
+  end
+
+  it("leaves mute unchanged at zero volume in the office and on the laptop", function()
+    for _, name in ipairs { "DELL S3423DWC", "MacBook Pro Speakers" } do
+      local refresh = watch_outputs(name == "DELL S3423DWC" and name or nil)
+      local output = output_device(name)
+      refresh { output }
+      assert.spy(output.setOutputVolume).was.called_with(output, 0)
+      assert.spy(output.setOutputMuted).was_not.called()
+    end
   end)
 
   it("sets the solo AirPods volume once per connection", function()
-    local _, refresh = watch_outputs()
+    local refresh = watch_outputs()
     local output = output_device "AirPods Pro"
     refresh { output }
     refresh { output }
@@ -158,6 +195,7 @@ describe("hammerspoon mic watchers", function()
     refresh {}
     refresh { output }
     assert.spy(output.setOutputVolume).was.called(2)
+    assert.spy(output.setOutputMuted).was_not.called()
   end)
 
   it("subscribes to Zoom window events on the retained filter", function()
