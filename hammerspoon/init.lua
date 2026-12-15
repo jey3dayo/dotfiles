@@ -6,7 +6,7 @@ local ZOOM_BUNDLE_ID = "us.zoom.xos"
 
 local apply_timer = nil
 local in_zoom_meeting = false
-local zeroed_output = nil
+local applied_volume = nil
 
 local function device_names(devices)
   local names = {}
@@ -39,7 +39,7 @@ local function apply_audio()
   local inputs = hs.audiodevice.allInputDevices()
   local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
   if not listed then outputs = {} end
-  local input_index, output_index, zero_output_volume = mic_rules.select_devices(
+  local input_index, output_index, output_volume = mic_rules.select_devices(
     device_names(hs.screen.allScreens()),
     device_names(inputs),
     device_names(outputs),
@@ -47,12 +47,14 @@ local function apply_audio()
   )
 
   local output = output_index and outputs[output_index]
-  if zero_output_volume then
-    if output and (not zeroed_output or not is_same_device(zeroed_output, output)) then
-      zeroed_output = output:setOutputVolume(0) and output or nil
-    end
-  else
-    zeroed_output = nil
+  if output_volume == nil or not output then
+    if listed then applied_volume = nil end
+  elseif
+    not applied_volume
+    or applied_volume.level ~= output_volume
+    or not is_same_device(applied_volume.device, output)
+  then
+    applied_volume = output:setOutputVolume(output_volume) and { device = output, level = output_volume } or nil
   end
 
   if output then

@@ -91,6 +91,42 @@ describe("hammerspoon mic watchers", function()
     assert.spy(env.hs.timer.doAfter).was.called(1)
   end)
 
+  it("sets the solo AirPods volume once per connection", function()
+    local env, audio_callback = load_config()
+    local output = {
+      name = function()
+        return "AirPods Pro"
+      end,
+      uid = function()
+        return "airpods"
+      end,
+      setOutputVolume = spy.new(function()
+        return true
+      end),
+    }
+    local outputs = { output }
+    env.hs.audiodevice.allOutputDevices = function()
+      return outputs
+    end
+    env.hs.audiodevice.defaultOutputDevice = function()
+      return output
+    end
+    env.hs.timer.doAfter = function(_, callback)
+      callback()
+    end
+
+    audio_callback "dev#"
+    audio_callback "dev#"
+    assert.spy(output.setOutputVolume).was.called(1)
+    assert.spy(output.setOutputVolume).was.called_with(output, 0.75)
+
+    outputs = {}
+    audio_callback "dev#"
+    outputs = { output }
+    audio_callback "dev#"
+    assert.spy(output.setOutputVolume).was.called(2)
+  end)
+
   it("subscribes to Zoom window events on the retained filter", function()
     local env = load_config()
     local filter = rawget(env._G, "mic_zoom_window_filter")
