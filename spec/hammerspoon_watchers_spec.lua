@@ -73,6 +73,31 @@ local function load_config()
   return env, audio_callback
 end
 
+local function mock_timers(env)
+  local timers = {}
+  env.hs.timer.doAfter = function(_, callback)
+    local timer = {
+      callback = callback,
+      stop = function(self)
+        self.stopped = true
+      end,
+    }
+    table.insert(timers, timer)
+    return timer
+  end
+
+  return function()
+    while #timers > 0 do
+      local timer = table.remove(timers, 1)
+      if not timer.stopped then
+        timer.callback()
+        return true
+      end
+    end
+    return false
+  end
+end
+
 describe("hammerspoon mic watchers", function()
   for _, kind in ipairs { "screen", "caffeinate" } do
     it("starts the " .. kind .. " watcher and retains it in the config globals", function()
@@ -97,16 +122,28 @@ describe("hammerspoon mic watchers", function()
 
   local function output_device(name)
     return {
+      outputMuted = function(self)
+        return self.mute
+      end,
+      outputVolume = function(self)
+        return self.volume
+      end,
+      mute = true,
+      volume = 24,
       name = function()
         return name
       end,
       uid = function()
         return name
       end,
-      setOutputMuted = spy.new(function()
+      setOutputMuted = spy.new(function(self, muted)
+        if self.mute_fails then return false end
+        self.mute = muted
         return true
       end),
-      setOutputVolume = spy.new(function()
+      setOutputVolume = spy.new(function(self, level)
+        if self.volume_fails then return false end
+        self.volume = level
         return true
       end),
     }
@@ -130,13 +167,12 @@ describe("hammerspoon mic watchers", function()
     env.hs.audiodevice.defaultOutputDevice = function()
       return outputs[1]
     end
-    env.hs.timer.doAfter = function(_, callback)
-      callback()
-    end
+    local run_timer = mock_timers(env)
 
     return function(devices)
       outputs = devices
       audio_callback "dev#"
+      run_timer()
     end, env
   end
 
@@ -165,7 +201,7 @@ describe("hammerspoon mic watchers", function()
 
   local function observe_routing()
     local env, audio_callback = load_config()
-    local state = { screens = {}, inputs = {}, outputs = {}, titles = {} }
+    local state = { screens = {}, inputs = {}, outputs = {}, titles = {}, output_listing_attempts = 0 }
     env.hs.screen.allScreens = function()
       local screens = {}
       for _, name in ipairs(state.screens) do
@@ -181,6 +217,7 @@ describe("hammerspoon mic watchers", function()
       return state.inputs
     end
     env.hs.audiodevice.allOutputDevices = function()
+      state.output_listing_attempts = state.output_listing_attempts + 1
       if state.output_listing_fails then error "output listing unavailable" end
       return state.outputs
     end
@@ -190,9 +227,7 @@ describe("hammerspoon mic watchers", function()
     env.hs.audiodevice.defaultOutputDevice = function()
       return state.current_output
     end
-    env.hs.timer.doAfter = function(_, callback)
-      callback()
-    end
+    local run_timer = mock_timers(env)
     env.hs.notify = {
       new = function()
         return { send = function() end }
@@ -234,12 +269,21 @@ describe("hammerspoon mic watchers", function()
     return state,
       device,
       {
-        audio = audio_callback,
+        audio = function(kind)
+          audio_callback(kind)
+          if kind == "dev#" then run_timer() end
+        end,
+        queue_audio = audio_callback,
         wake = function()
           env.mic_caffeinate_watcher.callback(env.hs.caffeinate.watcher.systemDidWake)
+          run_timer()
         end,
-        screens = env.mic_screen_watcher.callback,
+        screens = function()
+          env.mic_screen_watcher.callback()
+          run_timer()
+        end,
         poll_zoom = env.mic_zoom_poll_timer.callback,
+        run_timer = run_timer,
       }
   end
 
@@ -281,6 +325,7 @@ describe("hammerspoon mic watchers", function()
     state.current_input, state.current_output = manual_input, manual_output
     state.titles = { "Zoom Meeting" }
     event.poll_zoom()
+    event.run_timer()
     assert.are.equal(usb, state.current_input)
     assert.are.equal(manual_output, state.current_output)
     assert.spy(usb.setInputVolume).was.called_with(usb, 100)
@@ -299,6 +344,7 @@ describe("hammerspoon mic watchers", function()
 
     state.titles = {}
     event.poll_zoom()
+    event.run_timer()
     assert.are.equal(anker, state.current_input)
     assert.spy(usb.setInputVolume).was.called(1)
 
@@ -391,11 +437,62 @@ describe("hammerspoon mic watchers", function()
     assert.are.equal(manual_output, state.current_output)
 
     state.output_listing_fails = false
-    event.audio "dev#"
+    assert.is_true(event.run_timer())
     assert.are.equal(usb, state.current_input)
     assert.are.equal(manual_output, state.current_output)
     assert.spy(anker.setDefaultInputDevice).was_not.called()
     assert.spy(airpods.setDefaultOutputDevice).was.called(1)
+  end)
+
+  it("retries a transient output listing error after the Zoom state has already changed", function()
+    local state, device, event = observe_routing()
+    local anker, usb = device "Anker PowerConf C200", device "USB audio CODEC"
+    local dac = device "TX-384Khz Hifi Type-C Audio"
+    state.screens, state.inputs, state.outputs = { "DELL P3425WE" }, { anker, usb }, { dac }
+    event.audio "dev#"
+
+    state.titles, state.output_listing_fails = { "Zoom Meeting" }, true
+    event.poll_zoom()
+    assert.is_true(event.run_timer())
+    assert.are.equal(anker, state.current_input)
+
+    state.output_listing_fails = false
+    event.poll_zoom()
+    assert.is_true(event.run_timer())
+    assert.are.equal(usb, state.current_input)
+    assert.is_false(event.run_timer())
+  end)
+
+  it("coalesces fresh audio events with a pending retry and stops after two retries", function()
+    local state, device, event = observe_routing()
+    local dac = device "TX-384Khz Hifi Type-C Audio"
+    state.screens, state.outputs = { "DELL P3425WE" }, { dac }
+    state.output_listing_fails = true
+    event.audio "dev#"
+
+    event.queue_audio "dev#"
+    event.queue_audio "dev#"
+    for _ = 1, 3 do
+      assert.is_true(event.run_timer())
+    end
+    assert.is_false(event.run_timer())
+    assert.are.equal(4, state.output_listing_attempts)
+    assert.spy(dac.setDefaultOutputDevice).was_not.called()
+  end)
+
+  it("does not write a pending output setup after moving to an unknown external display", function()
+    local state, device, event = observe_routing()
+    local dac = device "TX-384Khz Hifi Type-C Audio"
+    state.screens, state.outputs = { "DELL P3425WE" }, { dac }
+    dac.volume_fails = true
+    event.audio "dev#"
+
+    dac.volume_fails = false
+    state.screens = { "Built-in Retina Display", "Unrecognized monitor" }
+    assert.is_true(event.run_timer())
+    assert.spy(dac.setOutputVolume).was.called(1)
+    assert.spy(dac.setOutputMuted).was_not.called()
+    assert.is_false(event.run_timer())
   end)
 
   it("sets USB input volume once after a successful switch", function()
@@ -453,23 +550,46 @@ describe("hammerspoon mic watchers", function()
     assert.spy(dac.setOutputMuted).was.called(1)
   end)
 
-  for _, method in ipairs { "setOutputVolume", "setOutputMuted" } do
-    it("retries the home DAC settings after a failed " .. method, function()
-      local refresh = watch_outputs "DELL P3425WE"
-      local dac = output_device "TX-384Khz Hifi Type-C Audio"
-      local success = false
-      dac[method] = spy.new(function()
-        return success
-      end)
-      refresh { dac }
-      if method == "setOutputVolume" then assert.spy(dac.setOutputMuted).was_not.called() end
-      success = true
-      refresh { dac }
-      refresh { dac }
-      assert.spy(dac.setOutputVolume).was.called(2)
-      assert.spy(dac.setOutputMuted).was.called(method == "setOutputMuted" and 2 or 1)
+  for _, property in ipairs { "volume", "mute" } do
+    local failure = property .. "_fails"
+    it("retries failed " .. property .. " off the default without changing the manually selected device", function()
+      local state, device, event = observe_routing()
+      local dac = device "TX-384Khz Hifi Type-C Audio"
+      local manual = device "Manual output"
+      state.screens, state.outputs = { "DELL P3425WE" }, { dac, manual }
+      dac[failure] = true
+      event.audio "dev#"
+      assert.are.equal(dac, state.current_output)
+      assert.is_true(dac.mute)
+
+      state.current_output, dac[failure] = manual, false
+      assert.is_true(event.run_timer())
+      assert.are.equal(manual, state.current_output)
+      assert.are.equal(100, dac.volume)
+      assert.is_false(dac.mute)
+      assert.spy(dac.setOutputVolume).was.called(failure == "volume_fails" and 2 or 1)
+      assert.spy(dac.setDefaultOutputDevice).was.called(1)
+      assert.is_false(event.run_timer())
     end)
   end
+
+  it("does not reset a manual volume adjustment after unsuccessful automatic setup", function()
+    local state, device, event = observe_routing()
+    local dac = device "TX-384Khz Hifi Type-C Audio"
+    local manual = device "Manual output"
+    state.screens, state.outputs = { "DELL P3425WE" }, { dac, manual }
+    dac.volume_fails = true
+    event.audio "dev#"
+
+    state.current_output, dac.volume, dac.volume_fails = manual, 42, false
+    event.run_timer()
+    state.current_output = dac
+    event.wake()
+    assert.are.equal(42, dac.volume)
+    assert.spy(dac.setOutputVolume).was.called(1)
+    assert.spy(dac.setOutputMuted).was_not.called()
+    assert.is_false(event.run_timer())
+  end)
 
   it("leaves mute unchanged at zero volume in the office and on the laptop", function()
     for _, name in ipairs { "DELL S3423DWC", "MacBook Pro Speakers" } do

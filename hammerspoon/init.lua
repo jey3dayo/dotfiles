@@ -1,12 +1,12 @@
 local mic_rules = require "mic_rules"
 
 local DEBOUNCE_SECONDS = 1.5
+local AUDIO_RETRY_LIMIT = 2
 local ZOOM_POLL_SECONDS = 5
 local ZOOM_BUNDLE_ID = "us.zoom.xos"
 
 local apply_timer = nil
 local in_zoom_meeting = false
-local applied_volume = nil
 local input_plan = nil
 local output_plan = nil
 
@@ -42,6 +42,31 @@ local function should_switch(plan, current)
   return true
 end
 
+local function apply_output_settings(plan, output)
+  if plan.level == nil or plan.settings_done then return false end
+
+  local previous = plan.settings_failure
+  if
+    previous and (previous.volume ~= output:outputVolume() or plan.unmute and previous.muted ~= output:outputMuted())
+  then
+    plan.settings_done = true
+    return false
+  end
+
+  plan.volume_set = plan.volume_set or output:setOutputVolume(plan.level)
+  if plan.volume_set and (not plan.unmute or output:setOutputMuted(false)) then
+    plan.settings_done = true
+    return false
+  end
+
+  local volume = output:outputVolume()
+  local muted = plan.unmute and output:outputMuted()
+  plan.settings_failure = { volume = volume, muted = muted }
+  plan.settings_attempts = (plan.settings_attempts or 0) + 1
+  plan.settings_done = plan.settings_attempts > AUDIO_RETRY_LIMIT or volume == nil or (plan.volume_set and muted == nil)
+  return not plan.settings_done
+end
+
 local function is_zoom_app(app)
   return app ~= nil and app:bundleID() == ZOOM_BUNDLE_ID
 end
@@ -57,7 +82,7 @@ end
 local function apply_audio()
   in_zoom_meeting = zoom_meeting_active()
   local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
-  if not listed then return end
+  if not listed or type(outputs) ~= "table" then return true end
 
   local inputs = hs.audiodevice.allInputDevices()
   local input_index, output_index, volume_percent, unmute, input_volume_percent = mic_rules.select_devices(
@@ -72,19 +97,9 @@ local function apply_audio()
   local current_output = output_plan and device_key(hs.audiodevice.defaultOutputDevice())
   local switch_output = output_plan and should_switch(output_plan, current_output)
 
-  if volume_percent == nil or not output_plan then
-    applied_volume = nil
-  elseif
-    (switch_output or current_output == output_plan.key)
-    and (
-      not applied_volume
-      or applied_volume.level ~= volume_percent
-      or applied_volume.unmute ~= unmute
-      or applied_volume.key ~= output_plan.key
-    )
-  then
-    local applied = output:setOutputVolume(volume_percent) and (not unmute or output:setOutputMuted(false))
-    applied_volume = applied and { key = output_plan.key, level = volume_percent, unmute = unmute } or nil
+  local retry_output = false
+  if output_plan and (switch_output or current_output == output_plan.key or output_plan.settings_failure) then
+    retry_output = apply_output_settings(output_plan, output)
   end
 
   if switch_output and output:setDefaultOutputDevice() then
@@ -104,11 +119,31 @@ local function apply_audio()
     if input_volume_percent then input:setInputVolume(input_volume_percent) end
     hs.notify.new({ title = "マイク切替", informativeText = input:name() }):send()
   end
+
+  return retry_output
+end
+
+local function schedule_audio(callback)
+  if apply_timer then apply_timer:stop() end
+  apply_timer = hs.timer.doAfter(DEBOUNCE_SECONDS, function()
+    apply_timer = nil
+    callback()
+  end)
+end
+
+local function refresh_audio(retries_left)
+  local retry = apply_audio()
+  if not retry or retries_left == 0 then return end
+
+  schedule_audio(function()
+    refresh_audio(retries_left - 1)
+  end)
 end
 
 local function apply_audio_debounced()
-  if apply_timer then apply_timer:stop() end
-  apply_timer = hs.timer.doAfter(DEBOUNCE_SECONDS, apply_audio)
+  schedule_audio(function()
+    refresh_audio(AUDIO_RETRY_LIMIT)
+  end)
 end
 
 local function update_zoom_meeting()
@@ -145,4 +180,4 @@ mic_zoom_window_filter:subscribe({
 }, update_zoom_meeting)
 mic_zoom_poll_timer = hs.timer.doEvery(ZOOM_POLL_SECONDS, update_zoom_meeting)
 
-apply_audio()
+refresh_audio(AUDIO_RETRY_LIMIT)
