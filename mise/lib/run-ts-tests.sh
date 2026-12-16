@@ -19,9 +19,18 @@ fi
 
 test_files=()
 if ((${#search_roots[@]} > 0)); then
-  while IFS= read -r file; do
+  test_file_list=$(mktemp "${TMPDIR:-/tmp}/dotfiles-ts-tests.XXXXXX")
+  trap 'rm -f -- "$test_file_list"' EXIT
+
+  fd --type f --print0 --glob "*.test.ts" "${search_roots[@]}" | sort -zu > "$test_file_list" || {
+    status=$?
+    echo "Failed to discover bun test suites." >&2
+    exit "$status"
+  }
+
+  while IFS= read -r -d '' file; do
     test_files+=("${file}")
-  done < <(fd --type f --glob "*.test.ts" "${search_roots[@]}" | sort -u)
+  done < "$test_file_list"
 fi
 
 if ((${#test_files[@]} > 0)); then
