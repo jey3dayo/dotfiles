@@ -352,7 +352,7 @@ describe("hammerspoon mic watchers", function()
     event.screens()
     assert.are.equal(office_input, state.current_input)
     assert.are.equal(office_output, state.current_output)
-    assert.spy(office_output.setOutputVolume).was.called_with(office_output, 0)
+    assert.are.equal(0, office_output.volume)
     assert.spy(office_output.setOutputMuted).was_not.called()
 
     state.outputs = { office_output, airpods }
@@ -362,7 +362,7 @@ describe("hammerspoon mic watchers", function()
     state.screens = { "Built-in Retina Display" }
     event.screens()
     assert.are.equal(airpods, state.current_output)
-    assert.spy(airpods.setOutputVolume).was.called_with(airpods, 75)
+    assert.are.equal(75, airpods.volume)
     assert.spy(airpods.setOutputMuted).was_not.called()
 
     state.screens, state.outputs = { "Built-in Retina Display", "Unrecognized monitor" }, { office_output, airpods }
@@ -540,8 +540,8 @@ describe("hammerspoon mic watchers", function()
     assert.spy(speaker.setOutputVolume).was_not.called()
     assert.spy(speaker.setOutputMuted).was_not.called()
     refresh { dac }
-    assert.spy(dac.setOutputVolume).was.called_with(dac, 100)
-    assert.spy(dac.setOutputMuted).was.called_with(dac, false)
+    assert.are.equal(100, dac.volume)
+    assert.is_false(dac.mute)
     refresh { dac }
     refresh { airpods, dac }
     assert.spy(airpods.setOutputVolume).was_not.called()
@@ -596,7 +596,7 @@ describe("hammerspoon mic watchers", function()
       local refresh = watch_outputs(name == "DELL S3423DWC" and name or nil)
       local output = output_device(name)
       refresh { output }
-      assert.spy(output.setOutputVolume).was.called_with(output, 0)
+      assert.are.equal(0, output.volume)
       assert.spy(output.setOutputMuted).was_not.called()
     end
   end)
@@ -607,7 +607,7 @@ describe("hammerspoon mic watchers", function()
     refresh { output }
     refresh { output }
     assert.spy(output.setOutputVolume).was.called(1)
-    assert.spy(output.setOutputVolume).was.called_with(output, 75)
+    assert.are.equal(75, output.volume)
 
     refresh {}
     refresh { output }
