@@ -53,7 +53,8 @@ function M.select_devices(screen_names, input_names, output_names, in_zoom_meeti
 
   local input_index = find_index(input_names, input_patterns, AIRPODS_NAME)
   local output_index = airpods or find_index(output_names, output_patterns)
-  return input_index, output_index, volume_percent, output_index and unmute
+  local input_volume_percent = input_index and input_patterns == USB_MIC_PATTERNS and 100 or nil
+  return input_index, output_index, volume_percent, output_index and unmute, input_volume_percent
 end
 
 return M

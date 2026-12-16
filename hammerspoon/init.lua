@@ -39,7 +39,7 @@ local function apply_audio()
   local inputs = hs.audiodevice.allInputDevices()
   local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
   if not listed then outputs = {} end
-  local input_index, output_index, volume_percent, unmute = mic_rules.select_devices(
+  local input_index, output_index, volume_percent, unmute, input_volume_percent = mic_rules.select_devices(
     device_names(hs.screen.allScreens()),
     device_names(inputs),
     device_names(outputs),
@@ -70,6 +70,7 @@ local function apply_audio()
     local target = inputs[input_index]
     local current = hs.audiodevice.defaultInputDevice()
     if (not current or not is_same_device(current, target)) and target:setDefaultInputDevice() then
+      if input_volume_percent then target:setInputVolume(input_volume_percent) end
       hs.notify.new({ title = "マイク切替", informativeText = target:name() }):send()
     end
   end

@@ -133,7 +133,65 @@ describe("hammerspoon mic watchers", function()
     return function(devices)
       outputs = devices
       audio_callback "dev#"
+    end, env
+  end
+
+  local function watch_input(display, name, current, success)
+    local refresh, env = watch_outputs(display)
+    local target = output_device(name)
+    target.setInputVolume = spy.new(function() end)
+    target.setDefaultInputDevice = spy.new(function()
+      if success == false then return false end
+      current = target
+      return true
+    end)
+    env.hs.audiodevice.allInputDevices = function()
+      return { target }
     end
+    env.hs.audiodevice.defaultInputDevice = function()
+      return current
+    end
+    env.hs.notify = {
+      new = function()
+        return { send = function() end }
+      end,
+    }
+    return refresh, target
+  end
+
+  it("sets USB input volume once after a successful switch", function()
+    local airpods = output_device "AirPods Pro"
+    local refresh, usb = watch_input("DELL P3425WE", "USB audio CODEC (2)", airpods)
+    refresh { airpods }
+    assert.spy(usb.setInputVolume).was.called_with(usb, 100)
+    refresh { airpods }
+    assert.spy(usb.setInputVolume).was.called(1)
+  end)
+
+  it("leaves USB input volume alone when already selected or switching fails", function()
+    local name = "USB audio CODEC"
+    local refresh, usb = watch_input("DELL P3425WE", name, output_device(name))
+    refresh { output_device "AirPods Pro" }
+    assert.spy(usb.setDefaultInputDevice).was_not.called()
+    assert.spy(usb.setInputVolume).was_not.called()
+    refresh, usb = watch_input("DELL P3425WE", name, nil, false)
+    refresh { output_device "AirPods Pro" }
+    assert.spy(usb.setDefaultInputDevice).was.called(1)
+    assert.spy(usb.setInputVolume).was_not.called()
+  end)
+
+  for _, case in ipairs {
+    { "Anker PowerConf C200", "DELL P3425WE" },
+    { "Logicool Webcam C930e", "DELL S3423DWC" },
+    { "MacBook Pro Microphone" },
+    { "AirPods Pro" },
+  } do
+    it("leaves input volume alone for " .. case[1], function()
+      local refresh, input = watch_input(case[2], case[1])
+      refresh {}
+      assert.spy(input.setDefaultInputDevice).was.called(case[1] == "AirPods Pro" and 0 or 1)
+      assert.spy(input.setInputVolume).was_not.called()
+    end)
   end
 
   it("sets the home DAC volume and unmutes once and leaves other outputs alone", function()
