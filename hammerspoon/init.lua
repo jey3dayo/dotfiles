@@ -7,6 +7,8 @@ local ZOOM_BUNDLE_ID = "us.zoom.xos"
 local apply_timer = nil
 local in_zoom_meeting = false
 local applied_volume = nil
+local input_plan = nil
+local output_plan = nil
 
 local function device_names(devices)
   local names = {}
@@ -16,10 +18,28 @@ local function device_names(devices)
   return names
 end
 
-local function is_same_device(a, b)
-  local uid_a, uid_b = a:uid(), b:uid()
-  if uid_a and uid_b then return uid_a == uid_b end
-  return a == b
+local function device_key(device)
+  return device and (device:uid() or device)
+end
+
+local function track_plan(previous, device, level, unmute)
+  if not device then return nil end
+
+  local key = device_key(device)
+  if previous and previous.key == key and previous.level == level and previous.unmute == unmute then return previous end
+  return { key = key, level = level, unmute = unmute, pending = true }
+end
+
+local function should_switch(plan, current)
+  if not plan.pending then return false end
+  if current == plan.key or (plan.attempted and current ~= plan.before) then
+    plan.pending = false
+    return false
+  end
+
+  plan.attempted = true
+  plan.before = current
+  return true
 end
 
 local function is_zoom_app(app)
@@ -36,9 +56,10 @@ end
 
 local function apply_audio()
   in_zoom_meeting = zoom_meeting_active()
-  local inputs = hs.audiodevice.allInputDevices()
   local listed, outputs = pcall(hs.audiodevice.allOutputDevices)
-  if not listed then outputs = {} end
+  if not listed then return end
+
+  local inputs = hs.audiodevice.allInputDevices()
   local input_index, output_index, volume_percent, unmute, input_volume_percent = mic_rules.select_devices(
     device_names(hs.screen.allScreens()),
     device_names(inputs),
@@ -47,32 +68,41 @@ local function apply_audio()
   )
 
   local output = output_index and outputs[output_index]
-  if volume_percent == nil or not output then
-    if listed then applied_volume = nil end
+  output_plan = track_plan(output_plan, output, volume_percent, unmute)
+  local current_output = output_plan and device_key(hs.audiodevice.defaultOutputDevice())
+  local switch_output = output_plan and should_switch(output_plan, current_output)
+
+  if volume_percent == nil or not output_plan then
+    applied_volume = nil
   elseif
-    not applied_volume
-    or applied_volume.level ~= volume_percent
-    or applied_volume.unmute ~= unmute
-    or not is_same_device(applied_volume.device, output)
+    (switch_output or current_output == output_plan.key)
+    and (
+      not applied_volume
+      or applied_volume.level ~= volume_percent
+      or applied_volume.unmute ~= unmute
+      or applied_volume.key ~= output_plan.key
+    )
   then
     local applied = output:setOutputVolume(volume_percent) and (not unmute or output:setOutputMuted(false))
-    applied_volume = applied and { device = output, level = volume_percent, unmute = unmute } or nil
+    applied_volume = applied and { key = output_plan.key, level = volume_percent, unmute = unmute } or nil
   end
 
-  if output then
-    local current = hs.audiodevice.defaultOutputDevice()
-    if (not current or not is_same_device(current, output)) and output:setDefaultOutputDevice() then
-      hs.notify.new({ title = "出力切替", informativeText = output:name() }):send()
-    end
+  if switch_output and output:setDefaultOutputDevice() then
+    output_plan.pending = false
+    hs.notify.new({ title = "出力切替", informativeText = output:name() }):send()
   end
 
-  if input_index then
-    local target = inputs[input_index]
-    local current = hs.audiodevice.defaultInputDevice()
-    if (not current or not is_same_device(current, target)) and target:setDefaultInputDevice() then
-      if input_volume_percent then target:setInputVolume(input_volume_percent) end
-      hs.notify.new({ title = "マイク切替", informativeText = target:name() }):send()
-    end
+  local input = input_index and inputs[input_index]
+  input_plan = track_plan(input_plan, input, input_volume_percent)
+  if
+    input_plan
+    and input_plan.pending
+    and should_switch(input_plan, device_key(hs.audiodevice.defaultInputDevice()))
+    and input:setDefaultInputDevice()
+  then
+    input_plan.pending = false
+    if input_volume_percent then input:setInputVolume(input_volume_percent) end
+    hs.notify.new({ title = "マイク切替", informativeText = input:name() }):send()
   end
 end
 

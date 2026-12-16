@@ -1,13 +1,16 @@
 local function watcher_api()
   return {
-    new = spy.new(function()
-      return { start = spy.new(function() end) }
+    new = spy.new(function(callback)
+      return { callback = callback, start = spy.new(function() end) }
     end),
   }
 end
 
 local function load_config()
   local audio_callback
+  local caffeinate = watcher_api()
+  caffeinate.systemDidWake = "systemDidWake"
+  caffeinate.screensDidWake = "screensDidWake"
   local hs = {
     screen = {
       allScreens = function()
@@ -15,7 +18,7 @@ local function load_config()
       end,
       watcher = watcher_api(),
     },
-    caffeinate = { watcher = watcher_api() },
+    caffeinate = { watcher = caffeinate },
     audiodevice = {
       allInputDevices = function()
         return {}
@@ -47,8 +50,9 @@ local function load_config()
     },
     timer = {
       doAfter = spy.new(function() end),
-      doEvery = spy.new(function()
+      doEvery = spy.new(function(_, callback)
         return {
+          callback = callback,
           running = function()
             return true
           end,
@@ -158,6 +162,241 @@ describe("hammerspoon mic watchers", function()
     }
     return refresh, target
   end
+
+  local function observe_routing()
+    local env, audio_callback = load_config()
+    local state = { screens = {}, inputs = {}, outputs = {}, titles = {} }
+    env.hs.screen.allScreens = function()
+      local screens = {}
+      for _, name in ipairs(state.screens) do
+        screens[#screens + 1] = {
+          name = function()
+            return name
+          end,
+        }
+      end
+      return screens
+    end
+    env.hs.audiodevice.allInputDevices = function()
+      return state.inputs
+    end
+    env.hs.audiodevice.allOutputDevices = function()
+      if state.output_listing_fails then error "output listing unavailable" end
+      return state.outputs
+    end
+    env.hs.audiodevice.defaultInputDevice = function()
+      return state.current_input
+    end
+    env.hs.audiodevice.defaultOutputDevice = function()
+      return state.current_output
+    end
+    env.hs.timer.doAfter = function(_, callback)
+      callback()
+    end
+    env.hs.notify = {
+      new = function()
+        return { send = function() end }
+      end,
+    }
+    env.mic_zoom_window_filter.getWindows = function()
+      local windows = {}
+      for _, title in ipairs(state.titles) do
+        windows[#windows + 1] = {
+          title = function()
+            return title
+          end,
+        }
+      end
+      return windows
+    end
+
+    local function device(name, id)
+      local target = output_device(name)
+      target.uid = function()
+        return id or name
+      end
+      target.setDefaultInputDevice = spy.new(function()
+        if target.input_fails then return false end
+        state.current_input = target
+        return true
+      end)
+      target.setDefaultOutputDevice = spy.new(function()
+        if target.output_fails then return false end
+        state.current_output = target
+        return true
+      end)
+      target.setInputVolume = spy.new(function()
+        return true
+      end)
+      return target
+    end
+
+    return state,
+      device,
+      {
+        audio = audio_callback,
+        wake = function()
+          env.mic_caffeinate_watcher.callback(env.hs.caffeinate.watcher.systemDidWake)
+        end,
+        screens = env.mic_screen_watcher.callback,
+        poll_zoom = env.mic_zoom_poll_timer.callback,
+      }
+  end
+
+  it("leaves manual input and output alone across wake and unrelated device changes", function()
+    local state, device, event = observe_routing()
+    local input = device "Anker PowerConf C200"
+    local dac = device "TX-384Khz Hifi Type-C Audio"
+    local manual_input, manual_output = device "Manual mic", device "Manual output"
+    state.screens, state.inputs, state.outputs = { "DELL P3425WE" }, { input }, { dac }
+
+    event.audio "dev#"
+    assert.are.equal(input, state.current_input)
+    assert.are.equal(dac, state.current_output)
+    state.current_input, state.current_output = manual_input, manual_output
+    event.audio "dIn "
+    event.audio "dOut"
+    event.wake()
+    state.inputs, state.outputs = { input, manual_input }, { dac, manual_output }
+    event.audio "dev#"
+
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+    assert.spy(input.setDefaultInputDevice).was.called(1)
+    assert.spy(dac.setDefaultOutputDevice).was.called(1)
+    assert.spy(dac.setOutputVolume).was.called(1)
+    assert.spy(dac.setOutputMuted).was.called(1)
+  end)
+
+  it("applies only the side whose plan changes through Zoom, AirPods, and location transitions", function()
+    local state, device, event = observe_routing()
+    local anker, usb = device "Anker PowerConf C200", device "USB audio CODEC"
+    local dac, airpods = device "TX-384Khz Hifi Type-C Audio", device "AirPods Pro"
+    local office_input, office_output = device "Logicool Webcam C930e", device "DELL S3423DWC"
+    local manual_input, manual_output = device "Manual mic", device "Manual output"
+    state.screens, state.inputs, state.outputs =
+      { "DELL P3425WE" }, { anker, usb, office_input }, { dac, office_output }
+
+    event.audio "dev#"
+    state.current_input, state.current_output = manual_input, manual_output
+    state.titles = { "Zoom Meeting" }
+    event.poll_zoom()
+    assert.are.equal(usb, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+    assert.spy(usb.setInputVolume).was.called_with(usb, 100)
+
+    state.current_input = manual_input
+    state.outputs = { dac, airpods, office_output }
+    event.audio "dev#"
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(airpods, state.current_output)
+    assert.spy(airpods.setOutputVolume).was_not.called()
+
+    state.outputs = { dac, office_output }
+    event.audio "dev#"
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(dac, state.current_output)
+
+    state.titles = {}
+    event.poll_zoom()
+    assert.are.equal(anker, state.current_input)
+    assert.spy(usb.setInputVolume).was.called(1)
+
+    state.screens = { "DELL S3423DWC" }
+    event.screens()
+    assert.are.equal(office_input, state.current_input)
+    assert.are.equal(office_output, state.current_output)
+    assert.spy(office_output.setOutputVolume).was.called_with(office_output, 0)
+    assert.spy(office_output.setOutputMuted).was_not.called()
+
+    state.outputs = { office_output, airpods }
+    event.audio "dev#"
+    assert.are.equal(airpods, state.current_output)
+    state.current_output = manual_output
+    state.screens = { "Built-in Retina Display" }
+    event.screens()
+    assert.are.equal(airpods, state.current_output)
+    assert.spy(airpods.setOutputVolume).was.called_with(airpods, 75)
+    assert.spy(airpods.setOutputMuted).was_not.called()
+
+    state.screens, state.outputs = { "Built-in Retina Display", "Unrecognized monitor" }, { office_output, airpods }
+    state.current_input, state.current_output = manual_input, manual_output
+    event.screens()
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+  end)
+
+  it("compares devices by UID and applies a target again after it disappears", function()
+    local state, device, event = observe_routing()
+    local input = device("Anker PowerConf C200", "input-uid")
+    local dac = device("TX-384Khz Hifi Type-C Audio", "output-uid")
+    local same_input = device("Anker PowerConf C200 (relisted)", "input-uid")
+    local same_dac = device("TX-384Khz Hifi Type-C Audio (relisted)", "output-uid")
+    local manual_input, manual_output = device "Manual mic", device "Manual output"
+    state.screens, state.inputs, state.outputs = { "DELL P3425WE" }, { input }, { dac }
+    event.audio "dev#"
+
+    state.current_input, state.current_output = manual_input, manual_output
+    state.inputs, state.outputs = { same_input }, { same_dac }
+    event.audio "dev#"
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+    assert.spy(same_input.setDefaultInputDevice).was_not.called()
+    assert.spy(same_dac.setDefaultOutputDevice).was_not.called()
+
+    state.inputs, state.outputs = { manual_input }, { manual_output }
+    event.audio "dev#"
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+    state.inputs, state.outputs = { same_input }, { same_dac }
+    event.audio "dev#"
+    assert.are.equal(same_input, state.current_input)
+    assert.are.equal(same_dac, state.current_output)
+  end)
+
+  it("retries a failed default change only while the observed default stays the same", function()
+    local state, device, event = observe_routing()
+    local input = device "Anker PowerConf C200"
+    local dac = device "TX-384Khz Hifi Type-C Audio"
+    local previous_input, previous_output = device "Old mic", device "Old output"
+    local manual_input = device "Manual mic"
+    input.input_fails, dac.output_fails = true, true
+    state.screens, state.inputs, state.outputs = { "DELL P3425WE" }, { input }, { dac }
+    state.current_input, state.current_output = previous_input, previous_output
+    event.audio "dev#"
+
+    input.input_fails, dac.output_fails = false, false
+    state.current_input = manual_input
+    event.wake()
+    assert.are.equal(manual_input, state.current_input)
+    assert.are.equal(dac, state.current_output)
+    assert.spy(input.setDefaultInputDevice).was.called(1)
+    assert.spy(dac.setDefaultOutputDevice).was.called(2)
+  end)
+
+  it("does not mistake an output listing error for a lost AirPods plan", function()
+    local state, device, event = observe_routing()
+    local anker, usb = device "Anker PowerConf C200", device "USB audio CODEC"
+    local dac, airpods = device "TX-384Khz Hifi Type-C Audio", device "AirPods Pro"
+    local manual_output = device "Manual output"
+    state.screens, state.inputs, state.outputs = { "DELL P3425WE" }, { anker, usb }, { dac, airpods }
+    event.audio "dev#"
+    assert.are.equal(usb, state.current_input)
+    assert.are.equal(airpods, state.current_output)
+
+    state.current_output = manual_output
+    state.output_listing_fails = true
+    event.wake()
+    assert.are.equal(usb, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+
+    state.output_listing_fails = false
+    event.audio "dev#"
+    assert.are.equal(usb, state.current_input)
+    assert.are.equal(manual_output, state.current_output)
+    assert.spy(anker.setDefaultInputDevice).was_not.called()
+    assert.spy(airpods.setDefaultOutputDevice).was.called(1)
+  end)
 
   it("sets USB input volume once after a successful switch", function()
     local airpods = output_device "AirPods Pro"
