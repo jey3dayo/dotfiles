@@ -8,7 +8,7 @@ tags:
   - layer/support
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-05
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -79,20 +79,9 @@ cp .config/newtool/config.local .config/newtool/config.local.example
 
 ## Lefthook と gitleaks の運用
 
-### セットアップ
+hook の定義と実行方法は [Verification and Git Hooks](tools/workflows.md#verification-and-git-hooks) を参照してください。lefthook と gitleaks は `mise install` で導入します。`pre-commit` はステージ済みファイルを、`pre-push` は `mise run ci:gitleaks`（履歴全体）を毎回自動で検査します。
 
 ```bash
-mise install           # lefthook と gitleaks をインストール
-lefthook install       # Git hook をインストール
-```
-
-フックは lefthook が管理します。`pre-commit` でステージ済みファイルを gitleaks が検査し、`pre-push` で `mise run ci:gitleaks`（履歴全体）が毎回自動実行されます。`scripts/setup-gitleaks.sh` は `pre-commit` フレームワーク前提（`pre-commit install` を実行する）のため、このリポジトリでは使いません。
-
-### 日常的な使用
-
-```bash
-git commit -m "feat: add new feature"     # pre-commit で自動実行
-lefthook run pre-commit                   # ステージ済みファイル向けの hook を手動実行
 gitleaks git --config=.gitleaks.toml -v   # 手動スキャン
 mise run ci:gitleaks                      # CI と同じシークレットスキャン
 ```
