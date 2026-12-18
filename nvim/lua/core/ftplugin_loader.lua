@@ -155,12 +155,4 @@ function M.setup()
   })
 end
 
-function M.get_supported_filetypes()
-  return vim.tbl_keys(config_map)
-end
-
-function M.is_supported(filetype)
-  return config_map[filetype] ~= nil
-end
-
 return M
