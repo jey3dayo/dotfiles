@@ -41,7 +41,7 @@ case "$task" in
     if is_wsl_checkout; then
       exec bash ./scripts/windows/mise-wsl-task.sh ci
     fi
-    mise run check ::: test:ts ::: test:lua ::: ci:gitleaks
+    mise run check ::: test:ts ::: test:lua ::: test:nvim ::: ci:gitleaks
     ;;
   *)
     echo "Unsupported CI task: $task" >&2
