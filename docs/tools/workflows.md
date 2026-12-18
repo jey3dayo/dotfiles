@@ -29,7 +29,7 @@ Claude 向けの短いルールは [`.claude/rules/workflows-and-maintenance.md`
 
 ## Verification and Git Hooks
 
-`mise run ci` は `check`、`test:ts`、`test:lua`、`ci:gitleaks` を実行します。`ci:verify-deploy` と `test:nvim` は含まず、GitHub Actions と同じ流れは `ci:full` です。タスクの定義は [`mise/local-tasks/`](../../mise/local-tasks/) を参照してください。
+`mise run ci` は `check`、`test:ts`、`test:lua`、`ci:gitleaks` を実行します。`ci:verify-deploy` と `test:nvim` は含まず、GitHub Actions と同じ流れは `ci:full` に `test:nvim` を加えたものです。タスクの定義は [`mise/local-tasks/`](../../mise/local-tasks/) を参照してください。
 
 `lefthook.yml` が Git hook の実行内容を定義します。
 
