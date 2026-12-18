@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["mise", "npm", "github-actions"],
+  "includePaths": [
+    ".mise.toml",
+    "mise/config{,.*}.toml",
+    "mise/conf.d/*.toml",
+    "opencode/package.json",
+    "opencode/package-lock.json",
+    ".github/workflows/**",
+    ".github/actions/**"
+  ],
+  "mise": {
+    "managerFilePatterns": ["mise/conf.d/*.toml"]
+  },
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * * * 1"],
+  "updateNotScheduled": false,
+  "minimumReleaseAge": "1 day",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "automerge": false,
+  "prConcurrentLimit": 1,
+  "prHourlyLimit": 1,
+  "constraints": {
+    "ghActionsLock": "v0.4.1"
+  },
+  "packageRules": [
+    {
+      "description": "完全なバージョンを固定している依存のみ更新する",
+      "matchCurrentValue": "!/^v?\\d+\\.\\d+\\.\\d+([+-][0-9A-Za-z.-]+)?$/",
+      "enabled": false
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions",
+      "separateMajorMinor": false
+    },
+    {
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["github/gh-actions-lock"],
+      "minimumReleaseAge": "7 days"
+    }
+  ]
+}
