@@ -98,9 +98,8 @@ pre-push:
       run: mise run check:lint:quick
     - name: test-ts
       glob:
-        - "{AGENTS,CLAUDE}.md"
-        - "{docs,.agents,.claude}/*.md"
-        - "{docs,.agents,.claude}/**/*.md"
+        - "docs/setup.md"
+        - ".agents/skills/**/*.md"
         - "bin/**"
         - ".claude/skills/**"
         - "scripts/**"
