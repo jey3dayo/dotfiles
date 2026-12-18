@@ -39,6 +39,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | -------------- | ----------------------------------------------------------------------- | --------------------------------- |
 | `^gg` / `^g^g` | Git 操作メニュー                                                        | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gs` / `^g^s` | `git status -sb` をバッファへ挿入・実行                                 | `zsh/lib/widgets/git-widgets.zsh` |
+| `^gd` / `^g^d` | `git diff` をバッファへ挿入・実行                                       | `zsh/lib/widgets/git-widgets.zsh` |
 | `^ga` / `^g^a` | `git add -p` をバッファへ挿入・実行                                     | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gb` / `^g^b` | `gh browse` でリポジトリを開く                                          | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gw` / `^g^w` | worktree とブランチの一覧から移動・切り替え（`Alt-W` で worktree 作成） | `zsh/lib/widgets/git-widgets.zsh` |

@@ -162,9 +162,21 @@ describe("zsh plugin bootstrap", () => {
         "zsh",
         [
           "-lic",
-          ['bindkey "^]"', 'bindkey "^T"', 'bindkey "^[c"', 'bindkey "^gx"', 'bindkey "^g^x"', 'bindkey "^gh"'].join(
-            "; ",
-          ),
+          [
+            'bindkey "^]"',
+            'bindkey "^T"',
+            'bindkey "^[c"',
+            'bindkey "^gx"',
+            'bindkey "^g^x"',
+            'bindkey "^gh"',
+            'bindkey "^gc"',
+            'bindkey -M viins "^T"',
+            'bindkey -M vicmd "^]"',
+            'print -r -- "fzf_loaded=${ZSH_FZF_LOADED:-unset}"',
+            'print -r -- "ssh_fn=$+functions[_zsh_fzf_ssh_widget]"',
+            'print -r -- "ghq_fn=$+functions[_zsh_fzf_ghq_widget]"',
+            'print -r -- "kill_fn=$+functions[_zsh_fzf_kill_widget]"',
+          ].join("; "),
         ],
         {
           encoding: "utf8",
@@ -192,6 +204,12 @@ describe("zsh plugin bootstrap", () => {
       expect(result.stdout).toContain('"^Gx" _zsh_fzf_kill_widget');
       expect(result.stdout).toContain('"^G^X" _zsh_fzf_kill_widget');
       expect(result.stdout).toContain('"^Gh" _zsh_fzf_ssh_widget');
+      expect(result.stdout).toContain('"^Gc" _zsh_fzf_cd_widget');
+      // The picker widgets run without the cached fzf integration, which stays unloaded until first use.
+      expect(result.stdout).toContain("fzf_loaded=unset");
+      expect(result.stdout).toContain("ssh_fn=1");
+      expect(result.stdout).toContain("ghq_fn=1");
+      expect(result.stdout).toContain("kill_fn=1");
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true });
     }
@@ -377,9 +395,11 @@ describe("zsh plugin bootstrap", () => {
         widgets.add(widgetMatch[1]);
       }
 
-      const bindkeyMatch = /^\s*bindkey\s+-M\s+"\$keymap"\s+'([^']+)'\s+(\S+)\s*$/.exec(line);
-      if (bindkeyMatch) {
-        pairs.push({ key: bindkeyMatch[1], widget: bindkeyMatch[2] });
+      const bindMatch = /^\s*_zsh_bind_keys\s+(\S+)\s+((?:'[^']+'\s*)+)$/.exec(line);
+      if (bindMatch) {
+        for (const keyMatch of bindMatch[2].matchAll(/'([^']+)'/g)) {
+          pairs.push({ key: keyMatch[1], widget: bindMatch[1] });
+        }
       }
     }
 
@@ -447,6 +467,65 @@ describe("zsh plugin bootstrap", () => {
       }
 
       expect(dump.get(normalizedKey), `git widget binding mismatch: ${pair.key} -> ${pair.widget}`).toBe(pair.widget);
+    }
+  });
+
+  it("keeps fzf.zsh keys and fzf-git relocations after git widgets load", () => {
+    const expected: Record<string, string> = {
+      "^gh": "_zsh_fzf_ssh_widget",
+      "^g^h": "_zsh_fzf_ssh_widget",
+      "^gH": "fzf-git-hashes-widget",
+      "^gw": "_zsh_git_switch_widget",
+      "^g^w": "_zsh_git_switch_widget",
+      "^gW": "fzf-git-worktrees-widget",
+      "^gc": "_zsh_fzf_cd_widget",
+      "^gx": "_zsh_fzf_kill_widget",
+      "^gd": "_zsh_git_diff_widget",
+      "^g^d": "_zsh_git_diff_widget",
+      "^T": "_zsh_fzf_file_widget",
+      "^]": "_zsh_fzf_ghq_widget",
+      "^[c": "_zsh_fzf_cd_widget",
+    };
+    const keyList = Object.keys(expected)
+      .map((key) => `'${key}'`)
+      .join(" ");
+    const script = [
+      'print -r -- "__git_widgets=$+ZSH_GIT_WIDGETS_LOADED"',
+      `for m in emacs viins vicmd; do for k in ${keyList}; do print -rn -- "$m "; bindkey -M $m "$k"; done; done`,
+    ].join("; ");
+
+    const result = spawnSync("zsh", ["-lic", script], {
+      encoding: "utf8",
+      cwd: os.homedir(),
+      env: {
+        ...process.env,
+        HOME: os.homedir(),
+        XDG_CONFIG_HOME: repoRoot,
+        ZDOTDIR: zdotdir,
+        ZSH_LOAD_GIT_WIDGETS: "1",
+        PATH: "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        LOGNAME: os.userInfo().username,
+        USER: os.userInfo().username,
+        SHELL: "/bin/zsh",
+        TERM: "xterm-256color",
+      },
+    });
+
+    expect(result.status).toBe(0);
+    expect(withoutMiseIgnoredConfigWarnings(result.stderr)).toBe("");
+
+    // The git widget loader bails out without fzf or fzf-git.sh, so skip where either is absent.
+    if (!result.stdout.includes("__git_widgets=1")) {
+      return;
+    }
+
+    const lines = result.stdout.split("\n");
+    for (const keymap of ["emacs", "viins", "vicmd"]) {
+      for (const [key, widget] of Object.entries(expected)) {
+        // bindkey prints control keys as "^G..." and keeps the case of literal letters.
+        const printedKey = key.replace(/\^([a-z])/g, (_match: string, letter: string) => `^${letter.toUpperCase()}`);
+        expect(lines, `${keymap} ${key}`).toContain(`${keymap} "${printedKey}" ${widget}`);
+      }
     }
   });
 

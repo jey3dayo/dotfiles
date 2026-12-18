@@ -40,7 +40,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/zsh.md`](../../.claude/
 | -------------------------- | ---------------------------------- | ---------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------- |
 | `zsh-abbr`（Sheldon）      | abbreviation 展開                  | 最初の `precmd`                          | `ZSH_LOAD_PLUGINS=1`             | キャッシュは `zsh-sheldon-refresh` で明示生成します。                                     |
 | `atuin`                    | `Ctrl+R` 履歴検索                  | `Ctrl+R` の初回実行時                    | `ZSH_LOAD_ATUIN=1`               | `Ctrl+R` は `fzf` より `atuin` を優先します。                                             |
-| `fzf`                      | ファイル・ディレクトリ等の絞り込み | `Ctrl+T` / `Alt+C` / `^g^c` の初回実行時 | `ZSH_LOAD_FZF=1`                 | キャッシュ済み shell integration のみ使用します（`^]` / `^gx` 等も含みます）。            |
+| `fzf`                      | ファイル・ディレクトリ等の絞り込み | `Ctrl+T` / `Alt+C` / `^g^c` の初回実行時 | `ZSH_LOAD_FZF=1`                 | キャッシュ済み shell integration のみ使用します（`^]` / `^gx` 等は不要です）。            |
 | `fzf-tab`                  | Tab 補完の fzf UI                  | 最初の `precmd`                          | `ZSH_LOAD_FZF_TAB=1`             | hook 登録順は `fzf` の後、`autosuggestions` / `syntax-highlighting` より前にします。      |
 | Git widgets / `fzf-git`    | Git 操作ウィジェット               | 最初の `precmd`                          | `ZSH_LOAD_GIT_WIDGETS=1`         | バインド一覧は [`docs/tools/fzf-integration.md`](fzf-integration.md) を参照してください。 |
 | `zsh-autosuggestions`      | 入力候補の表示                     | 最初の `precmd`                          | `ZSH_LOAD_AUTOSUGGESTIONS=1`     | —                                                                                         |

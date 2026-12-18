@@ -60,11 +60,12 @@ _zsh_git_switch_widget() {
     zle reset-prompt
     return 1
   }
+  _zsh_fzf_require || return 0
 
   local -a result
   result=("${(@f)$(
     _zsh_git_switch_candidates |
-      fzf --prompt='Switch> ' --height=50% --reverse \
+      _zsh_fzf_pick --prompt='Switch> ' \
         --delimiter=$'\t' --with-nth=3 --expect=alt-w \
         --header='Enter: cd / switch   Alt-W: open in worktree (git wt)' \
         --preview 'if [ {1} = worktree ]; then git -C {2} status -sb; echo; git -C {2} log --oneline --color=always -15; else git log --oneline --color=always -20 {2}; fi'
@@ -81,38 +82,36 @@ _zsh_git_switch_widget() {
   local name="$target"
   [[ "$kind" == remote ]] && name="${target#*/}"
 
+  local command_line
   if [[ "$key" == alt-w && "$kind" != worktree ]]; then
-    if [[ "$kind" == remote ]]; then
-      BUFFER="wt=\$(git wt --nocd ${(q)name} ${(q)target} | tail -1) && cd \"\$wt\""
-    else
-      BUFFER="wt=\$(git wt --nocd ${(q)name} | tail -1) && cd \"\$wt\""
-    fi
+    local wt_args="${(q)name}"
+    [[ "$kind" == remote ]] && wt_args+=" ${(q)target}"
+    command_line="wt=\$(git wt --nocd ${wt_args} | tail -1) && cd \"\$wt\""
   else
     case "$kind" in
-      worktree) BUFFER="cd ${(q)target}" ;;
-      branch) BUFFER="git switch ${(q)target}" ;;
-      remote) BUFFER="git switch --track ${(q)target}" ;;
+      worktree) command_line="cd ${(q)target}" ;;
+      branch) command_line="git switch ${(q)target}" ;;
+      remote) command_line="git switch --track ${(q)target}" ;;
     esac
   fi
-  zle accept-line
+  _zsh_accept_buffer "$command_line"
 }
 
 _zsh_git_status_widget() {
-  _zsh_git_accept_command 'git status -sb'
+  _zsh_accept_buffer 'git status -sb'
+}
+
+_zsh_git_diff_widget() {
+  _zsh_accept_buffer 'git diff'
 }
 
 _zsh_git_browse_widget() {
   _zsh_git_is_repo || return 1
-  _zsh_git_accept_command 'gh browse'
+  _zsh_accept_buffer 'gh browse'
 }
 
 _zsh_git_add_patch_widget() {
-  _zsh_git_accept_command 'git add -p'
-}
-
-_zsh_git_accept_command() {
-  BUFFER="$1"
-  zle accept-line
+  _zsh_accept_buffer 'git add -p'
 }
 
 _zsh_git_menu_widget() {
@@ -134,18 +133,18 @@ _zsh_git_menu_widget() {
       'worktree-new: git wt <branch>' \
       'worktree-prune: git worktree prune' \
       'browse: gh browse' |
-      fzf --prompt='Git Action: ' --height=40% --reverse
+      _zsh_fzf_pick --prompt='Git Action: '
   )"
 
   case "$choice" in
     status:*)
-      _zsh_git_accept_command 'git status -sb'
+      _zsh_accept_buffer 'git status -sb'
       ;;
     diff:*)
-      _zsh_git_accept_command 'git diff'
+      _zsh_accept_buffer 'git diff'
       ;;
     add-patch:*)
-      _zsh_git_accept_command 'git add -p'
+      _zsh_accept_buffer 'git add -p'
       ;;
     switch:*)
       _zsh_git_switch_widget
@@ -161,17 +160,17 @@ _zsh_git_menu_widget() {
       fi
       ;;
     worktrees:*)
-      _zsh_git_accept_command 'git worktree list'
+      _zsh_accept_buffer 'git worktree list'
       ;;
     worktree-new:*)
       BUFFER='git wt '
       zle end-of-line
       ;;
     worktree-prune:*)
-      _zsh_git_accept_command 'git worktree prune'
+      _zsh_accept_buffer 'git worktree prune'
       ;;
     browse:*)
-      _zsh_git_accept_command 'gh browse'
+      _zsh_accept_buffer 'gh browse'
       ;;
   esac
 }
@@ -180,42 +179,31 @@ _zsh_register_git_widgets() {
   zle -N _zsh_git_menu_widget
   zle -N _zsh_git_switch_widget
   zle -N _zsh_git_status_widget
+  zle -N _zsh_git_diff_widget
   zle -N _zsh_git_add_patch_widget
   zle -N _zsh_git_browse_widget
 
-  local keymap
-  for keymap in emacs viins vicmd; do
-    bindkey -M "$keymap" '^gg' _zsh_git_menu_widget
-    bindkey -M "$keymap" '^g^g' _zsh_git_menu_widget
-    bindkey -M "$keymap" '^gs' _zsh_git_status_widget
-    bindkey -M "$keymap" '^g^s' _zsh_git_status_widget
-    bindkey -M "$keymap" '^ga' _zsh_git_add_patch_widget
-    bindkey -M "$keymap" '^g^a' _zsh_git_add_patch_widget
-    bindkey -M "$keymap" '^gb' _zsh_git_browse_widget
-    bindkey -M "$keymap" '^g^b' _zsh_git_browse_widget
-    # zsh cannot distinguish ^g^w from ^g^W. The worktree / branch picker owns
-    # ^gw / ^g^w and fzf-git's worktree list moves to the uppercase key.
-    bindkey -M "$keymap" '^gw' _zsh_git_switch_widget
-    bindkey -M "$keymap" '^g^w' _zsh_git_switch_widget
+  _zsh_bind_keys _zsh_git_menu_widget '^gg' '^g^g'
+  _zsh_bind_keys _zsh_git_status_widget '^gs' '^g^s'
+  _zsh_bind_keys _zsh_git_diff_widget '^gd' '^g^d'
+  _zsh_bind_keys _zsh_git_add_patch_widget '^ga' '^g^a'
+  _zsh_bind_keys _zsh_git_browse_widget '^gb' '^g^b'
+  # zsh cannot distinguish ^g^w from ^g^W. The worktree / branch picker owns
+  # ^gw / ^g^w and fzf-git's worktree list moves to the uppercase key.
+  _zsh_bind_keys _zsh_git_switch_widget '^gw' '^g^w'
 
-    if (( $+widgets[fzf-git-stashes-widget] )); then
-      bindkey -M "$keymap" '^gz' fzf-git-stashes-widget
-      bindkey -M "$keymap" '^g^z' fzf-git-stashes-widget
-    fi
+  if (( $+widgets[fzf-git-stashes-widget] )); then
+    _zsh_bind_keys fzf-git-stashes-widget '^gz' '^g^z'
+  fi
+  if (( $+widgets[fzf-git-hashes-widget] )); then
+    _zsh_bind_keys fzf-git-hashes-widget '^gH'
+  fi
+  if (( $+widgets[fzf-git-worktrees-widget] )); then
+    _zsh_bind_keys fzf-git-worktrees-widget '^gW'
+  fi
 
-    # ^gh / ^g^h belong to the SSH host picker in fzf.zsh; fzf-git hashes
-    # move to the uppercase key.
-    if (( $+widgets[fzf-git-hashes-widget] )); then
-      bindkey -M "$keymap" '^gH' fzf-git-hashes-widget
-    fi
-    if (( $+widgets[fzf-git-worktrees-widget] )); then
-      bindkey -M "$keymap" '^gW' fzf-git-worktrees-widget
-    fi
-    if (( $+widgets[_zsh_fzf_ssh_widget] )); then
-      bindkey -M "$keymap" '^gh' _zsh_fzf_ssh_widget
-      bindkey -M "$keymap" '^g^h' _zsh_fzf_ssh_widget
-    fi
-  done
+  # fzf-git.sh claims ^gh / ^g^h for hashes; give the fzf.zsh keys back.
+  _zsh_fzf_bind_keys
 }
 
 if [[ -n "${ZSH_LOAD_GIT_WIDGETS:-}" ]]; then
