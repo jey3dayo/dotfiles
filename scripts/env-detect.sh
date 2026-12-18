@@ -69,7 +69,7 @@ printf "\n"
 # ==============================================================================
 # Environment Type Detection
 # ==============================================================================
-# Follows zsh/config/tools/mise-env.zsh logic: CI > Pi > Default
+# Detection order matches shell/env.sh: CI > Pi > Default.
 
 is_raspberry_pi() {
   # 1. Check architecture (ARM only)

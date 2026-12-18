@@ -9,7 +9,7 @@ tags:
   - tool/git
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-04
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -43,8 +43,9 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 `git/config` 内での読み込み順は以下のとおりです（後ろほど優先されます）。
 
 1. `diff.gitconfig` / `ghq.gitconfig` / `alias.gitconfig`（`git/config` 冒頭で include する機能別設定）
-2. `git/config` 本体（このリポジトリで管理する共通設定）
-3. `~/.gitconfig_local`（`git/config` 末尾で include するユーザー・環境固有の上書き）
+2. `git/config` の共通設定（`[user]` の既定値を含む）
+3. `~/.gitconfig_local`（ユーザー名やメールアドレスなど、環境ごとの上書き）
+4. `git/config` の GitHub 向け認証設定と URL の書き換え設定
 
 ## worktree フック
 

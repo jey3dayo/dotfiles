@@ -33,6 +33,7 @@ owner: dotfiles
   - [Task Safety & Discovery](tools/mise-tasks.md) - タスクの調べ方と実行時の影響確認
   - [Config Reference](tools/mise-config.md) - backend 選定とバージョン固定の理由
 - [APM Workspace](tools/apm-workspace.md) - 共通スキル・エージェント・ガイドの編集元と配布先
+- [Claude Code プラグイン](../claude-plugins/README.md) - `claude:plugins` による設定の確認と反映
 - [1Password CLI](tools/1password.md) - CLI 認証、環境変数の 2 層管理、service account の運用
 
 ### Shell and development tools
@@ -43,6 +44,7 @@ owner: dotfiles
 - [Neovim](tools/nvim.md) - エディタ設定、LSP、プラグイン管理
 - [Rex](tools/rex.md) - Rex ターミナルの設定と `Ctrl+X` プレフィックス
 - [Ghostty](tools/ghostty.md) - Ghostty ターミナルの設定と `Ctrl+B` リーダーキー
+- [Herdr](../herdr/config.toml) - キーバインドとペインの設定
 - [WezTerm](tools/wezterm.md) - WezTerm ターミナルの設定とキーバインド
 - [Karabiner-Elements](tools/karabiner.md) - macOS のキーバインド設定とリーダーキー実装パターン
 - [Hammerspoon](tools/hammerspoon.md) - ディスプレイ接続状況などに応じた音声入出力の自動切り替え

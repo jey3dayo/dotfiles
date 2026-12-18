@@ -15,7 +15,7 @@
 
 - [ ] Shell (Zsh / Bash)
 - [ ] Editor (Neovim)
-- [ ] Terminal (Rex / WezTerm / Ghostty / Tmux)
+- [ ] Terminal (Rex / WezTerm / Ghostty / Herdr)
 - [ ] Git / SSH
 - [ ] mise / パッケージ管理
 - [ ] CI/CD
@@ -28,4 +28,4 @@
 ## 確認済み
 
 - [ ] 動作確認完了
-- [ ] lint / test / build 通過
+- [ ] `mise run ci` 通過

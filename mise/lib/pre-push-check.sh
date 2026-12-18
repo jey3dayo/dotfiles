@@ -67,7 +67,7 @@ changed_files() {
 }
 
 # Classification contract: sets run_ts / run_lua for a changed path.
-# TS covers bin/, scripts/, zsh/, mise/; Lua covers *.lua files and spec trees.
+# These path filters select tests for local pushes; they do not cover every test input.
 mark_tests_for_file() {
   case "$1" in
     bin/* | scripts/* | zsh/* | mise/lib/* | mise/local-tasks/* | .mise.toml | ghostty/config | herdr/config.toml | rex/init.lua)

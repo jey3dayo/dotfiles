@@ -57,7 +57,7 @@ nvim/
 └── after/lsp/            # サーバー別 LSP 上書き（12 ファイル、`ls nvim/after/lsp`）
 ```
 
-読み込み順序として、`lua/core/bootstrap.lua` がコア（options / keymaps / `vim.pack` 起動）を即座に読み込み、UI・LSP オートフォーマット・カラースキームなどの重い初期化は `vim.defer_fn` で遅延読み込みします。`after/lsp/<server>.lua` は `runtimepath` の読み込み順序により `nvim-lspconfig` 自身の `lsp/*.lua` より後に評価され、サーバー別設定を上書きします。
+読み込み順序として、`lua/core/bootstrap.lua` がコア（options / keymaps / `vim.pack` 起動）を即座に読み込み、UI、カラースキーム、手動整形の有効・無効を管理する `lsp.autoformat` などは `vim.defer_fn` で遅延読み込みします。`after/lsp/<server>.lua` は `runtimepath` の読み込み順序により `nvim-lspconfig` 自身の `lsp/*.lua` より後に評価され、サーバー別設定を上書きします。
 
 ## プラグイン管理（`vim.pack`）
 
@@ -218,7 +218,8 @@ mise run ci   # check + test:ts + test:lua + gitleaks（test:nvim は含まな�
 ```
 
 - `blink.cmp` の `:checkhealth` で「Some providers may show up as "disabled"」と表示されるのは仕様であり、設定側で info 扱いへ変換しています。
-- `conform` は Biome の設定ファイルが存在するときのみ Biome を有効化し、存在しない場合は Prettier / `eslint_d` のみで動作します。
+- JavaScript / TypeScript（JSX / TSX を含む）、Vue、JSON / JSONC では、`conform` は設定ファイルとコマンドがそろったものを Prettier → Biome の順で選びます。該当しない場合は、設定がなくてもコマンドがあれば Biome → Prettier の順で選びます。`eslint_d` は自動選択の対象外です。
+- Zsh の整形には、Neovim の `conform` では `shfmt`、リポジトリの `format:shell` では `beautysh` を使います。
 
 ## デバッグ・プロファイリング
 

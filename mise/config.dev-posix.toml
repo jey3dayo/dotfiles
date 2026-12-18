@@ -121,8 +121,8 @@ fzf = "latest"
 "npm:neovim" = "latest"
 "npm:zx" = "latest"
 
-# 自己更新機能を持つ CLI(claude / codex / herdr)は [tools] で管理せず、公式インストーラで導入して
-# 各ツールの自己更新に任せる。mise は未導入時のインストールだけを保証する(方針: .claude/rules/tools/tool-install-policy.md)。
+# 自己更新 CLI は [tools] に置かず、ensure-standalone.sh で未導入のものだけをインストールする。
+# 更新対象は mise/local-tasks/updates.toml の update:standalone を参照。
 [bootstrap.hooks.post-tools]
 run = "sh ~/.config/mise/lib/ensure-standalone.sh"
 

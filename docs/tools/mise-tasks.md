@@ -31,6 +31,8 @@ owner: dotfiles
 | 破棄を伴う更新   | `update:submodules`、`update:external-repos`                                                                | `update:submodules` はローカル変更を破棄し、`update:external-repos` は外部 checkout を強制リセットします。必要な変更を退避したうえで実行し、ユーザー確認なしでは実行しないでください。                           |
 | 秘密情報関連     | `setup-env`、`env:encrypt`、`env:decrypt`、`env:print`、`ci:gitleaks`                                       | 暗号化ファイル・復号先・出力先を確認します。秘密情報を共有ログへ出力しないでください。                                                                                                                           |
 
+`mise run claude:plugins` は既定では読み取り専用です。`-- --apply` を付けると、不足しているマーケットプレイスとプラグインを追加し、無効なユーザープラグインを有効にします。詳細は [Claude Code プラグイン](../../claude-plugins/README.md) を参照してください。
+
 `mise bootstrap --dry-run` は適用前の差分確認に使います。`mise tasks info <task>` で対象や実行内容が分からない場合は、該当する TOML とヘルパースクリプトを確認してから実行してください。
 
 ## Ownership and References
