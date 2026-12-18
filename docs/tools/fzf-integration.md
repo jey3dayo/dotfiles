@@ -9,7 +9,7 @@ tags:
   - tool/fzf
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-14
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -49,7 +49,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | `^g^f`         | fzf-git の Git file / diff picker                                       | `fzf-git.sh`                      |
 | `^g?`          | fzf-git のキーバインド一覧                                              | `fzf-git.sh`                      |
 
-`gco` は静的な `git checkout` abbreviation です。`^gs` / `^ga` は Git コマンドをバッファへ挿入して実行します。`^gw` はこのリポジトリ独自の切り替え機能です。既存の worktree、worktree のないローカルブランチ、ローカルにないリモートブランチを 1 つの一覧に出します。`Enter` で worktree なら `cd`、ブランチなら `git switch` を実行し、`Alt-W` で `git wt` を使って worktree を作成（既存なら再利用）して移動します。worktree の作成・整理は `^gg` のメニューからも実行できます。
+`gco` は静的な `git checkout` abbreviation です。`^gs` / `^ga` は Git コマンドをバッファへ挿入して実行します。`^gw` はこのリポジトリ独自の切り替え機能です。既存の worktree、worktree のないローカルブランチ、ローカルにないリモートブランチを 1 つの一覧に出します。`Enter` で worktree なら `cd`、ブランチなら `git switch` を実行し、`Alt-W` を押すと、`git wt` で worktree を作成して移動します（既存の worktree があれば再利用します）。worktree の作成・整理は `^gg` のメニューからも実行できます。
 
 ## Configuration and Troubleshooting
 
