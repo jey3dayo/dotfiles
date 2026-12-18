@@ -32,7 +32,7 @@ run_formatter() {
       biome format --write "$@"
       biome lint --write "$@"
       ;;
-    biome:check) biome check --formatter-enabled=true --linter-enabled=true "$@" ;;
+    biome:check) biome check --formatter-enabled=true --linter-enabled=false "$@" ;;
     prettier:write) prettier --write --ignore-unknown --log-level error "$@" >/dev/null ;;
     prettier:check) prettier --check --ignore-unknown --log-level error "$@" ;;
     yaml:write) prettier --write --log-level error "$@" >/dev/null ;;

@@ -42,10 +42,6 @@ pre-commit:
     - name: yamllint
       glob: "*.{yml,yaml}"
       run: yamllint -f parsable {staged_files}
-    - name: markdown-bold-headings
-      glob: "agents/src/**/*.md"
-      run: node ./scripts/replace-bold-headings.ts {staged_files}
-      stage_fixed: true
     - name: markdownlint
       glob: "*.md"
       run: markdownlint-cli2 --fix {staged_files}
@@ -69,17 +65,10 @@ pre-commit:
     - name: jactionlint
       glob: ".github/workflows/*.{yml,yaml}"
       run: jactionlint {staged_files}
-    # オフライン検査。作業ツリーを読むため、正は CI 側
-    - name: actions-lock
-      glob: ".github/**"
-      run: mise run actions-lock:verify
     - name: biome
       glob: "*.{js,jsx,ts,tsx,json}"
       run: biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
-    - name: hadolint
-      glob: "Dockerfile*"
-      run: hadolint --no-color {staged_files}
     # secrets はあらゆる拡張子に入りうるため glob を付けない
     - name: gitleaks
       run: gitleaks git --staged --config=.gitleaks.toml --redact

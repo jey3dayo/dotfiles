@@ -47,7 +47,7 @@ owner: dotfiles
 1. まず対応する正本を更新します。リポジトリ固有の AI 協働ルールは `AGENTS.md`、詳細な手順・運用・設計は `docs/` にあります。
 2. 必要な場合のみ `AGENTS.md`、`README.md`、`docs/README.md`、`.claude/rules/` の案内を同期します。
 3. 同じ手順や数値を複数の文書へ重複して記載しません。ツールのバージョン番号は `mise/*.toml` のみに記述し、`docs/` には固定する理由だけを残します。
-4. 更新後は `mise run format:markdown:check` を実行し、フォーマットと lint（`replace-bold-headings.ts` / `markdownlint-cli2` / `prettier`）を通過することを確認します。
+4. 更新後は `mise run format:markdown:check` と `mise run lint:markdown` を実行し、フォーマットと lint（`replace-bold-headings.ts` / `markdownlint-cli2` / `prettier`）を通過することを確認します。
 
 ## メタデータ規約
 
