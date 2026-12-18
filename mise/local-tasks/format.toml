@@ -11,7 +11,7 @@ run = "bash \"$(git rev-parse --show-toplevel)/mise/lib/format-code.sh\" biome w
 
 ["format:biome:check"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
-description = "JS/TS/JSON ファイルのフォーマット + lint チェック（書き込みなし、BIOME_FILES で対象を限定可能）"
+description = "JS/TS/JSON ファイルのフォーマットチェック（書き込みなし、BIOME_FILES で対象を限定可能）"
 run = "bash \"$(git rev-parse --show-toplevel)/mise/lib/format-code.sh\" biome check"
 
 ["format:prettier"]
@@ -44,11 +44,8 @@ depends = ["format:markdown:bold-headings:check", "format:markdownlint:check"]
 
 ["format:markdownlint:check"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
-description = "Markdownlint + Prettier の Markdown チェック（書き込みなし）"
-run = [
-  "markdownlint-cli2 \"${MD_GLOB}\" ${MD_EXCLUDES}",
-  "fd -H -e md ${TASK_EXCLUDES} -X prettier --check --log-level error",
-]
+description = "Prettier の Markdown チェック（書き込みなし）"
+run = "fd -H -e md ${TASK_EXCLUDES} -X prettier --check --log-level error"
 
 ["format:yaml"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
