@@ -146,7 +146,7 @@ powershell -ExecutionPolicy Bypass -File .\windows\setup.ps1 -ProfilesOnly
 sh ./scripts/bootstrap.sh
 ```
 
-このスクリプトは、Homebrew のインストール（未導入時のみ）、アーキテクチャ検出、前提コマンド（`git` / `zsh` / `curl`）の確認、現在セッションへの `brew` PATH 設定を行います。Linux / WSL2 では使用しません。
+このスクリプトは、Homebrew のインストール（未導入時のみ）、アーキテクチャ検出、前提コマンド（`git` / `zsh` / `curl`）の確認、現在セッションへの `brew` PATH 設定を行います。既存の Homebrew は検出してスキップするため、複数回実行しても問題ありません。Linux / WSL2 では使用しません。
 
 ### Linux / WSL2（各ディストリのパッケージマネージャー）
 
@@ -218,7 +218,10 @@ zsh-benchmark            # Zsh の起動時間を計測（エラーが出る場�
 nvim                     # 初回起動時にプラグインを導入
 git config user.name     # ~/.gitconfig_local のユーザー名が表示されることを確認
 mise ls                  # mise 管理ツールの一覧を確認
+mise run ci              # ローカルで CI 相当の検証を実行
 ```
+
+起動時間の実測値は [Zsh](tools/zsh.md#検証) と [Neovim](tools/nvim.md#検証) の検証節を参照してください。定期メンテナンスと横断的なトラブルシューティングの正本は [Workflows & Maintenance](tools/workflows.md) です。
 
 ## Atuin（シェル履歴のマシン間同期）
 
@@ -260,16 +263,6 @@ atuin status   # Last sync / Username / Sync frequency を表示
 - ターミナル: Rex は `Ctrl+X` → `r`、Ghostty は `Ctrl+B` → `r` で再読み込み、WezTerm は設定を自動再読み込みします。
 - 秘密情報・環境変数: `dotenvx` / `.env.keys` / 1Password service account の運用は [1Password CLI](tools/1password.md) を参照してください。
 
-## Maintenance
-
-- 定期メンテナンスとトラブルシューティングの正本は [Workflows & Maintenance](tools/workflows.md) です。
-- 起動時間の実測値は [Zsh](tools/zsh.md#検証) と [Neovim](tools/nvim.md#検証) の検証節を参照してください。
-- セットアップ直後の健全性チェックは次を実行します。
-
-```bash
-mise run ci
-```
-
 ## Troubleshooting
 
 ### `bootstrap.sh` 実行後に "Command not found: brew" と表示される
@@ -291,11 +284,3 @@ eval "$(/usr/local/bin/brew shellenv)"
 - インターネット接続を確認します。
 - `sh ./scripts/bootstrap.sh` を再実行します。
 - 解決しない場合は「手動インストール」の手順で Homebrew を直接導入します。
-
-### Homebrew がすでに存在する場合
-
-- `scripts/bootstrap.sh` は既存インストールを検出して安全にスキップするため、複数回実行しても問題ありません。
-
-### その他のトラブルシューティング
-
-詳細なトラブルシューティング手順は [Workflows & Maintenance](tools/workflows.md) を参照してください。
