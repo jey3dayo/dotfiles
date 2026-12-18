@@ -34,7 +34,7 @@ Claude 向けの短いルールは [`.claude/rules/workflows-and-maintenance.md`
 `lefthook.yml` が Git hook の実行内容を定義します。
 
 - `pre-commit` はステージ済みファイルに対して該当するフォーマッター / リンターを実行し、ステージ済み差分を gitleaks で検査します。
-- `pre-push` は変更ファイルの種類に応じて `check:format`、`check:lint:quick`、TypeScript / Lua / Neovim のテストを実行し、gitleaks は毎回実行します。ネットワークが必要な `lint:links` はこの hook に含めません。
+- `pre-push` は変更ファイルの種類に応じて `check:format`、`check:lint:quick`、TypeScript / Lua / Neovim のテストを実行し、gitleaks は毎回実行します。
 
 初回は `lefthook install` で hook を設定します。手動実行は `lefthook run pre-commit` または `lefthook run pre-push`、全体の検証は `mise run ci` です。これとは別に `mise run pre-push` タスクも用意されており、変更ファイルに応じた追加テストを選択実行できます。
 

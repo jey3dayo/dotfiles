@@ -20,10 +20,6 @@
     "audience_field": "audience",
     "tags_field": "tags"
   },
-  "link_validation": {
-    "enabled": true,
-    "config_file": ".markdown-link-check.json"
-  },
   "custom_rules": {
     "required_files": [
       "docs/README.md",

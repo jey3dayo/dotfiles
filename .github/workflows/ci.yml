@@ -36,7 +36,6 @@ on:
       - "herdr/config.toml"
       - "mise.toml"
       - "mise/**/*.toml"
-      - ".markdown-link-check.json"
       - ".prettierignore"
       - ".github/workflows/ci.yml"
       - ".github/workflows/actions.lock"

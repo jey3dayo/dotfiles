@@ -113,7 +113,6 @@ const distinctMisePackages = new Map([
     "npm:dbdocs",
     "npm:difit",
     "npm:exa-mcp-server",
-    "npm:markdown-link-check",
     "npm:textlint",
     "npm:textlint-rule-preset-ja-technical-writing",
     "npm:tsx",

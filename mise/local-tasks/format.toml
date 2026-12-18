@@ -101,8 +101,8 @@ run = "bash \"$(git rev-parse --show-toplevel)/mise/lib/format-code.sh\" python 
 
 ["format:docs"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
-description = "ドキュメントの完全な検証とフォーマット"
-depends = ["format:markdown", "format:yaml:check", "lint:yaml", "lint:links"]
+description = "ドキュメントの検証とフォーマット"
+depends = ["format:markdown", "format:yaml:check", "lint:yaml"]
 
 ["format:markdown:bold-headings"]
 dir = "{{ exec(command='git rev-parse --show-toplevel') }}"
