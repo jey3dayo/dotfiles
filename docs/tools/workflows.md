@@ -21,11 +21,11 @@ Claude 向けの短いルールは [`.claude/rules/workflows-and-maintenance.md`
 
 ## Maintenance Cadence
 
-| 頻度   | 作業                                                                                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 週次   | `mise run update`（cask は対象外。必要なら `brew upgrade --cask`）、`mise run update:standalone`、Sheldon / Neovim `vim.pack` / tmux の更新 |
-| 月次   | 起動時間の計測（[Zsh](zsh.md#検証) / [Neovim](nvim.md#検証)）、ログ整理、`mise prune`、`mise bootstrap --yes`                               |
-| 四半期 | 設定監査、依存関係の整理、バックアップの復元確認                                                                                            |
+| 頻度   | 作業                                                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 週次   | `mise run update`（cask は対象外。必要なら `brew upgrade --cask`）、`mise run update:standalone`、Sheldon / Neovim `vim.pack` の更新 |
+| 月次   | 起動時間の計測（[Zsh](zsh.md#検証) / [Neovim](nvim.md#検証)）、ログ整理、`mise prune`、`mise bootstrap --yes`                        |
+| 四半期 | 設定監査、依存関係の整理、バックアップの復元確認                                                                                     |
 
 ## Verification and Git Hooks
 

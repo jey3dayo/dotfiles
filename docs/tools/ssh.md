@@ -9,7 +9,7 @@ tags:
   - layer/tool
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-07
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -57,8 +57,8 @@ Mac では mise で導入した `cloudflared` が `PATH` にある状態で `ssh
 設定は [`config.d/common/01-1password.sshconfig`](../../ssh/config.d/common/01-1password.sshconfig) にあります。現在は無効です。利用する場合は、次の手順で有効にして確認します。
 
 1. 1Password の設定で SSH Agent を有効にします。
-2. 同ファイルにある 1Password 用ブロックのコメントを解除します。
-3. `ssh-add -l` で Agent の状態を確認します。
+2. 同ファイルで `IdentityAgent none` の `Host *` ブロックをコメントアウトし、1Password 用の `Host *` ブロックのコメントを解除します。
+3. `ssh -G github.com | grep '^identityagent '` で、使用するソケットが `~/.1password/agent.sock` になっていることを確認します。`github.com` は確認したい接続先に置き換えてください。
 
 ## ホスト追加手順
 

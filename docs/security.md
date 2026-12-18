@@ -32,14 +32,17 @@ Claude 向けの短いルールは [`.claude/rules/security.md`](../.claude/rule
 主な `.gitignore` パターン:
 
 ```gitignore
-**/.ssh/*_rsa
-**/.ssh/*_ed25519
-**/.ssh/*.pem
-**/.gnupg/private-keys-v1.d/
-**/.gnupg/secring.gpg
-**/.aws/credentials
-**/.config/gh/hosts.yml
+**/id_*
+**/*_rsa*
+**/*_ed25519*
+*.pem
+*.key
+*.p12
+*.pfx
+gh/hosts.yml
 ```
+
+`.aws/credentials` や GnuPG の秘密鍵ディレクトリは、このリポジトリの `.gitignore` では除外していません。リポジトリ内に置かないでください。
 
 ### レベル 2: 個人固有の情報（公開非推奨）
 
@@ -58,9 +61,9 @@ Claude 向けの短いルールは [`.claude/rules/security.md`](../.claude/rule
 
 ### レベル 3: 一時ファイルとビルド成果物
 
-- ビルド成果物: `result`, `result-*`, `dist/`, `build/`
-- 一時ファイル: `*.tmp`, `*.log`, `.DS_Store`
-- 依存関係キャッシュ: `node_modules/`, `.venv/`, `__pycache__/`
+- ビルド成果物: `result`, `result-*`, `build/`
+- 一時ファイル: `tmp/`, `.DS_Store`
+- Python の仮想環境とキャッシュ: `.venv`, `__pycache__/`
 
 ## `.gitignore` メンテナンス
 
@@ -97,8 +100,8 @@ API_KEY = "example_key_for_documentation"  # gitleaks:allow
 ### バイパス（緊急時のみ）
 
 ```bash
-git commit --no-verify -m "emergency fix"   # 全フックをスキップ（非推奨）
-SKIP=gitleaks git commit -m "message"       # gitleaks のみスキップ
+git commit --no-verify -m "emergency fix"   # pre-commit と commit-msg をスキップ（非推奨）
+LEFTHOOK_EXCLUDE=gitleaks git commit -m "message"  # gitleaks のみスキップ
 ```
 
 バイパスを使う前に、「なぜスキップが必要か」「秘密情報流出のリスクはないか」「後で検証・レビューする手段があるか」を必ず確認してください。
@@ -196,6 +199,5 @@ git push --force-with-lease origin main
 
 - `.gitignore` — 除外パターン定義
 - `lefthook.yml` — Git hook の設定
-- `scripts/setup-gitleaks.sh` — gitleaks セットアップスクリプト
 - [GitHub: Removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 - [Gitleaks Documentation](https://github.com/gitleaks/gitleaks)

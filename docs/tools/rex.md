@@ -9,7 +9,7 @@ tags:
   - tool/rex
   - environment/macos
   - audience/developer
-timestamp: 2026-12-14
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -167,7 +167,7 @@ Rex の外で動くエージェント（T3 経由で起動した Claude Code な
 
 - できるのはこの 3 つだけです。`send`・`send-key`・`kill` などの操作や、`-S`・`-C` などのフラグの受け渡しはしません。SESSION と BLOCK は `--json` が返す完全な ID（`session:...` / `block:...`）だけを受け付けます。ラベルや短縮 ID は rex 側でラベル・位置・末尾一致として解決され、意図しないペインを指しうるため受け付けません
 - Rex サーバーを起動しません（`--autostart=false`）。サーバーが止まっているときはエラーで終わります
-- `PATH` には載せていないので、フルパスで呼びます。Claude Code で確認なしに実行する許可は `claude-workspace/settings.json` 側で設定します
+- Zsh と Bash では設定ディレクトリの `bin` を `PATH` に追加しています。外部エージェントがその `PATH` を引き継ぐとは限らないため、フルパスで呼びます。Claude Code で確認なしに実行する許可は `claude-workspace/settings.json` 側で設定します
 - 読んだ内容は、会社のコードを含む場合も含めて、呼び出し元のエージェントにそのまま渡ります
 
 ## 公式リファレンス

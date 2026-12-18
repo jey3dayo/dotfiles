@@ -100,7 +100,7 @@ local wezterm_keybinds = {
   -- { key = "0",   mods = "ALT",            action = act.ShowLauncherArgs { flags = "FUZZY|COMMANDS" } },
   { key = "0", mods = "ALT", action = act.ShowLauncher },
 }
--- LEADER/ALT + number to activate that window
+-- LEADER + number activates the corresponding tab.
 for i = 1, 8 do
   table.insert(wezterm_keybinds, { key = tostring(i), mods = "LEADER", action = act.ActivateTab(i - 1) })
 end

@@ -6,8 +6,7 @@
 # mise の python は installs/python/<major>.<minor> -> ./<major>.<minor>.<patch> の symlink で、patch が上がると
 # 実体が切り替わり site-packages が参照から外れる。このフックがそのとき入れ直す。
 #
-# playwright: diagram-design の PNG export が `from playwright.sync_api import sync_playwright`
-# として使う(skills/diagram-design/references/export.md, scripts/lint-render.py)。
+# playwright は diagram-design スキルの PNG 出力に使う。
 set -eu
 
 run_python() {

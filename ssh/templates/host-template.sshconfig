@@ -10,9 +10,8 @@ Host HOSTNAME_ALIAS
   IdentitiesOnly yes
 
 # Common Options (uncomment as needed)
-#  ServerAliveInterval 30
-#  ServerAliveCountMax 10
-#  ForwardAgent yes
+#  00-global.sshconfig sets keepalives, ForwardAgent, PasswordAuthentication
+#  and connection sharing first. Later host blocks cannot override them.
 #  LocalForward LOCAL_PORT REMOTE_HOST:REMOTE_PORT
 #  RemoteForward REMOTE_PORT LOCAL_HOST:LOCAL_PORT
 #  ProxyJump BASTION_HOST
@@ -21,11 +20,7 @@ Host HOSTNAME_ALIAS
 # Security Options
 #  StrictHostKeyChecking yes
 #  UserKnownHostsFile ~/.ssh/known_hosts_ENVIRONMENT
-#  PasswordAuthentication no
-#  ChallengeResponseAuthentication no
+#  KbdInteractiveAuthentication no
 
 # Performance Options
 #  Compression yes
-#  ControlMaster auto
-#  ControlPath ~/.ssh/sockets/%r@%h:%p
-#  ControlPersist 600
