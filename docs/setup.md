@@ -146,7 +146,7 @@ powershell -ExecutionPolicy Bypass -File .\windows\setup.ps1 -ProfilesOnly
 sh ./scripts/bootstrap.sh
 ```
 
-このスクリプトは、Homebrew のインストール（未導入時のみ）、アーキテクチャ検出、前提コマンド（`git` / `zsh` / `curl`）の確認、現在セッションへの `brew` PATH 設定を行います。既存の Homebrew は検出してスキップするため、複数回実行しても問題ありません。Linux / WSL2 では使用しません。
+このスクリプトは、Homebrew のインストール（未導入時のみ）、アーキテクチャ検出、前提コマンド（`git` / `zsh` / `curl`）の確認、スクリプト自身のプロセス内での `brew` PATH 設定を行います（呼び出し元シェルの PATH やシェル設定ファイルは変更しません）。既存の Homebrew は検出してスキップするため、複数回実行しても問題ありません。Linux / WSL2 では使用しません。
 
 ### Linux / WSL2（各ディストリのパッケージマネージャー）
 
@@ -277,7 +277,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 eval "$(/usr/local/bin/brew shellenv)"
 ```
 
-その後、`exec zsh` でシェルを再起動すると永続的に有効になります。
+`bootstrap.sh` は呼び出し元シェルの PATH を変更しません。恒久化は、Quick Setup の手順 4 で dotfiles を配布した後に `exec zsh` で再起動すると、`zsh/.zshenv` が `/opt/homebrew/bin` を PATH に加えます。
 
 ### Bootstrap がネットワークエラーで失敗する
 
