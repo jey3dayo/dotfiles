@@ -9,7 +9,7 @@ tags:
   - layer/core
   - environment/cross-platform
   - audience/beginner
-timestamp: 2026-12-14
+timestamp: 2026-12-18
 audience: beginner
 owner: dotfiles
 ---
@@ -123,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File .\windows\setup.ps1
 ### Windows bootstrap の対象
 
 - Chocolatey: `git`, `mise`, `wezterm`, `neovim`, `7zip`, `googlechrome`, `vscode`
-- mise: `MISE_ENV=bun,interactive,dev,dev-windows` で読み込む設定（`conf.d/00-tools-all.toml`、`config.bun.toml`、`config.interactive.toml`、`config.dev.toml`、`config.dev-windows.toml`）に定義した CLI・ランタイム・formatter・MCP 関連
+- mise: [Windows で読み込む設定](tools/mise.md#configuration-structure)にある CLI・ランタイム・フォーマッター（`os` で Linux / macOS に限定したツールを除く）
 
 現在の Chocolatey パッケージ一覧を manifest として書き出す場合は次を実行します。
 
