@@ -539,6 +539,7 @@ describe("zsh plugin bootstrap", () => {
         "Include conf.d/*.conf",
         'Include "conf.d/sp ace/*"',
         "Include config",
+        "Include ~/tilde/*",
         "Host alpha beta *.wild !neg -oProxyCommand=evil",
         "Match host gamma",
         '  Host "quoted one"',
@@ -548,6 +549,8 @@ describe("zsh plugin bootstrap", () => {
     );
     fs.writeFileSync(path.join(sshDir, "conf.d", "a.conf"), "Host=included\nHost alpha", "utf8");
     fs.writeFileSync(path.join(sshDir, "conf.d", "sp ace", "b"), "Host spaced\n", "utf8");
+    fs.mkdirSync(path.join(tempRoot, "tilde"));
+    fs.writeFileSync(path.join(tempRoot, "tilde", "c"), "Host tilded\n", "utf8");
 
     try {
       const result = spawnSync("zsh", ["-fc", `source ${repoFile("zsh/lib/widgets/fzf.zsh")}; _zsh_ssh_config_hosts`], {
@@ -558,7 +561,7 @@ describe("zsh plugin bootstrap", () => {
       expect(result.status).toBe(0);
       expect(result.stderr).toBe("");
       expect(result.stdout.trim().split("\n").sort()).toEqual(
-        ["alpha", "beta", "included", "last", "quoted one", "spaced"].sort(),
+        ["alpha", "beta", "included", "last", "quoted one", "spaced", "tilded"].sort(),
       );
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true });

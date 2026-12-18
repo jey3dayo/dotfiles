@@ -40,13 +40,13 @@ _zsh_git_switch_candidates() {
 
   local -A local_branches
   local branch
-  for branch in ${(f)"$(git for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads 2>/dev/null)"}; do
+  for branch in ${(f)"$(git for-each-ref --sort=-committerdate --format='%(refname:lstrip=2)' refs/heads 2>/dev/null)"}; do
     local_branches[$branch]=1
     (( $+checked_out[$branch] )) && continue
     print -r -- "branch"$'\t'"$branch"$'\t'"branch    $branch"
   done
 
-  for branch in ${(f)"$(git for-each-ref --sort=-committerdate --format='%(refname:short)' refs/remotes 2>/dev/null)"}; do
+  for branch in ${(f)"$(git for-each-ref --sort=-committerdate --format='%(refname:lstrip=2)' refs/remotes 2>/dev/null)"}; do
     [[ "$branch" == */* && "$branch" != */HEAD ]] || continue
     (( $+local_branches[${branch#*/}] )) && continue
     print -r -- "remote"$'\t'"$branch"$'\t'"remote    $branch"
