@@ -9,36 +9,27 @@ tags:
   - tool/nvim
   - environment/cross-platform
   - audience/advanced
-timestamp: 2026-11-30
+timestamp: 2026-12-18
 audience: advanced
 owner: dotfiles
 ---
 
 # Neovim Configuration Guide
 
-Neovim 組み込みの `vim.pack` と自前ローダーで管理する Lua 設定の正本です。warm 起動 約 50ms（ファイルなし・中央値、2026-11-09 実測、目標 `<200ms`）と 15 言語以上対応の LSP を備えています。
+Neovim 組み込みの `vim.pack` と自前ローダーで管理する Lua 設定の正本です。起動時間の実測値と測定条件は「[検証](#検証)」を参照してください。
 
 Claude 向けの短いルールは [`.claude/rules/tools/nvim.md`](../../.claude/rules/tools/nvim.md) にあります。
 
 ## 主要機能
 
-- 高速起動: 自前ローダーによる遅延ロードで warm 起動 約 50ms（ファイルなし）/ 約 78ms（ファイルあり）、実測 2026-11-09（[検証](#検証)）
 - LSP 対応: 15 以上の言語・設定形式をサポート
 - モダン UI: `mini.pick`、`mini.files`、`flash.nvim` による高速ナビゲーション
 - 補完: `blink.cmp` + `friendly-snippets`
 - フォーマット: 保存時の自動フォーマットは行わず、`:Format`（`<C-e>f`）で手動実行します。コミット時の整形は lefthook の `pre-commit`（ステージ済みファイル）が担います。
 
-## パフォーマンス指標
-
-| 項目               | 起動時間                                 | 最適化手法                                              |
-| ------------------ | ---------------------------------------- | ------------------------------------------------------- |
-| 全体起動           | 約 50ms（ファイルなし）/ 約 78ms（あり） | 自前ローダー（`nvim/lua/pack/`）による遅延ロード        |
-| プラグイン読み込み | 遅延実行                                 | `event` / `cmd` / `keys` / `ft` / `VeryLazy` で読み込み |
-| LSP 初期化         | オンデマンド                             | 言語別設定                                              |
-
 ## 検証
 
-目標 `<200ms` の範囲内です。測定条件は 2026-11-09、Apple M4 Max（arm64）、NVIM v0.12.6、`nvim --headless --startuptime <log> [file] -c qa`、設定はこのリポジトリ直下の `nvim/`、ファイルなしとファイルありを交互に各 20 回計測しています。
+warm 起動時間は目標 `<200ms` の範囲内です。測定条件は 2026-11-09、Apple M4 Max（arm64）、NVIM v0.12.6、`nvim --headless --startuptime <log> [file] -c qa`、設定はこのリポジトリ直下の `nvim/`、ファイルなしとファイルありを交互に各 20 回計測しています。
 
 | 区分                                                                                | 中央値 | 最小 | 最大 |
 | ----------------------------------------------------------------------------------- | ------ | ---- | ---- |
@@ -79,6 +70,7 @@ nvim/
 - `lazy = false` を指定したプラグインは起動時にロードします。それ以外のトリガーのないプラグインのうち、`config` / `opts` を持たないライブラリは起動時に `runtimepath` へ載せます。`config` / `opts` を持つものは、依存元のロード時、対象モジュールを `require` した際（`package.loaders` に登録したフック経由で設定付きロードを実行）、または対象カラースキームの使用時（`ColorSchemePre` で `colors/` を持つプラグインをロード）に読み込みます。
 - イベントでロードしたプラグインは、ロード後に同じイベントを対象バッファへ再発火します（最初のバッファでも `gitsigns` などが有効になります）。`VeryLazy` は `UIEnter` 後に発火します。
 - `lazy.nvim` が無効化していた内蔵プラグイン（`gzip`, `matchit`, `matchparen`, `netrwPlugin`, `tarPlugin`, `zipPlugin`, `tutor`）は、`nvim/lua/pack/init.lua` の `loaded_*` ガード変数で無効化しています。
+- LSP の基盤となる `nvim-lspconfig` は起動時に読み込み、言語サーバーは言語別の設定に従って必要なときに初期化します。
 
 ### 更新と初回導入
 
