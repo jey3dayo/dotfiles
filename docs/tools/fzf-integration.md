@@ -42,14 +42,14 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | `^gd` / `^g^d` | `git diff` をバッファへ挿入・実行                                       | `zsh/lib/widgets/git-widgets.zsh` |
 | `^ga` / `^g^a` | `git add -p` をバッファへ挿入・実行                                     | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gb` / `^g^b` | `gh browse` でリポジトリを開く                                          | `zsh/lib/widgets/git-widgets.zsh` |
-| `^gw` / `^g^w` | worktree とブランチの一覧から移動・切り替え（`Alt-W` で worktree 作成） | `zsh/lib/widgets/git-widgets.zsh` |
+| `^gw` / `^g^w` | worktree とブランチの一覧から移動・切り替え（`Alt+W` で worktree 作成） | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gW`          | fzf-git の worktree 一覧（自動移動せず、`Ctrl+X` で削除）               | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gz` / `^g^z` | fzf-git の stash 一覧（`Ctrl+X` で削除）                                | `fzf-git.sh`                      |
 | `^gH`          | fzf-git のコミット一覧（`^gh` は SSH 選択に使う）                       | `zsh/lib/widgets/git-widgets.zsh` |
 | `^g^f`         | fzf-git の Git file / diff picker                                       | `fzf-git.sh`                      |
 | `^g?`          | fzf-git のキーバインド一覧                                              | `fzf-git.sh`                      |
 
-`gco` は静的な `git checkout` abbreviation です。`^gs` / `^ga` は Git コマンドをバッファへ挿入して実行します。`^gw` はこのリポジトリ独自の切り替え機能です。既存の worktree、worktree のないローカルブランチ、ローカルにないリモートブランチを 1 つの一覧に出します。`Enter` で worktree なら `cd`、ブランチなら `git switch` を実行し、`Alt-W` を押すと、`git wt` で worktree を作成して移動します（既存の worktree があれば再利用します）。worktree の作成・整理は `^gg` のメニューからも実行できます。
+`gco` は静的な `git checkout` abbreviation です。`^gs` / `^ga` は Git コマンドをバッファへ挿入して実行します。`^gw` はこのリポジトリ独自の切り替え機能です。既存の worktree、worktree のないローカルブランチ、ローカルにないリモートブランチを 1 つの一覧に出します。`Enter` で worktree なら `cd`、ブランチなら `git switch` を実行し、`Alt+W` を押すと、`git wt` で worktree を作成して移動します（既存の worktree があれば再利用します）。worktree の作成・整理は `^gg` のメニューからも実行できます。
 
 ## Configuration and Troubleshooting
 
