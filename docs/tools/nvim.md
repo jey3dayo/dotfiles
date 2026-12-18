@@ -92,7 +92,7 @@ NVIM_PACK_BOOTSTRAP=1 nvim --headless -c 'lua vim.wait(1000)' -c qa
 
 ### テストと移行履歴
 
-- ローダーのトリガー（`cmd` の bang・範囲・引数、`keys` の初回入力、`event` の再発火、`config` 失敗時の通知）は、偽プラグインを使う headless テストで検証します。実行は `mise run test:nvim`（`nvim/spec/headless/pack_loader_check.lua`、実プラグイン・ネットワーク不要）で行います。CI でもこのテストを実行します。
+- ローダーのトリガー（`cmd` の bang・範囲・引数、`keys` の初回入力、`event` の再発火、`config` 失敗時の通知）は、偽プラグインを使う headless テストで検証します。実行は `mise run test:nvim`（`nvim/spec/headless/pack_loader_check.lua`、実プラグイン・ネットワーク不要）で行います。GitHub Actions では `mise run test:nvim` を別のステップで実行するため、ローカルの `mise run ci` に Neovim は不要です。
 - `gitlinker.nvim` は削除しています。`lazy.nvim` 下でも `keys = {}` のまま一度もロードされておらず、`vim.pack` で `runtimepath` に載せると `plugin/` が自動的に読み込まれて `:GitLink` が意図せず定義されるためです。
 - `lazy.nvim` 版の最終状態は Git タグ `nvim-lazy-last` に記録されています。
 

@@ -136,3 +136,6 @@ jobs:
 
       - name: Run all CI checks
         run: mise run ci
+
+      - name: Run Neovim headless tests
+        run: mise run test:nvim
