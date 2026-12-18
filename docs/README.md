@@ -8,7 +8,7 @@ tags:
   - layer/support
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-14
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -31,7 +31,7 @@ owner: dotfiles
 
 - [Mise](tools/mise.md) - mise の環境選択、設定構成、タスクの境界
   - [Task Safety & Discovery](tools/mise-tasks.md) - タスクの調べ方と実行時の影響確認
-  - [Config Reference](tools/mise-config.md) - mise 設定ファイルの役割とバージョン固定の理由
+  - [Config Reference](tools/mise-config.md) - backend 選定とバージョン固定の理由
 - [APM Workspace](tools/apm-workspace.md) - 共通スキル・エージェント・ガイドの編集元と配布先
 - [1Password CLI](tools/1password.md) - CLI 認証、環境変数の 2 層管理、service account の運用
 

@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-12
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -50,6 +50,8 @@ mise は標準で `~/.config/mise` を探索します。別の設定ディレク
 | `config.server-pi.toml`    | Pi                        |   —   |      —       |    —    | ✅  |  —  |
 | `config.ci.toml`           | CI                        |   —   |      —       |    —    |  —  | ✅  |
 
+`config.dev-posix.toml`、`config.dev-windows.toml`、`config.server-pi.toml`、`config.ci.toml` は環境別のエントリ設定（settings を持つ）で、残りは重ねて読み込むツール定義です。リポジトリ固有の lint / CI 用ツールは [`.mise.toml`](../../.mise.toml) で固定します。
+
 2026-11 に `shared` → `interactive`、`workstation` → `dev`、`workstation-unix` → `dev-posix`、`workstation-windows` → `dev-windows`、`conf.d/00-tools-common.toml` → `conf.d/00-tools-all.toml` へ改名しました。シェルおよび PowerShell の起動処理は旧トークンも除去して `MISE_ENV` を組み直すため、新しいシェルを開けばそのまま移行できます。macOS の GUI アプリ向けの値は `mise bootstrap` を再実行して更新します。
 
 環境の判定と選択順は [`shell/env.sh`](../../shell/env.sh) と [`windows/setup.ps1`](../../windows/setup.ps1) にあります。
@@ -74,13 +76,7 @@ Windows では `mise run` がツールごとに PATH へディレクトリを追
 
 ## Task Boundaries
 
-- `check` / 通常の `ci` は非破壊的に保ちます。`reset`、`clean`、`prune`、deploy、in-place restore は明示的な個別タスクに置きます。
-- `mise run ci` はローカル検証、`mise run ci:full` は検証に dotfiles の適用・確認を加えます。
-- `mise bootstrap` はマシン全体の状態を宣言どおりに収束させます。`mise dotfiles status` は配布状態を確認し、`mise dotfiles apply` は dotfiles を適用します。
-- `mise run update` は `git pull --ff-only` で最新の変更を取り込み、ツールを更新してから `biome migrate --write` で Biome の設定を書き換えます。submodule 更新や外部リポジトリの強制リセットは別タスクです。
-- `format` 系タスクはファイルを書き換えます。`format:*:check` は確認のみで、ファイルを変更しません。その他の状態変更タスクの詳細は `mise tasks info <task>` で確認してください。
-
-タスク一覧は `mise tasks`、1 件の定義は `mise tasks info ci` のように確認します。実行影響の分類は [Mise Task Safety and Discovery](mise-tasks.md) を参照してください。
+タスク名は `mise tasks`、1 件の定義は `mise tasks info ci` のように確認します。実行影響の分類と実行前の確認事項は [Mise Task Safety and Discovery](mise-tasks.md) にまとめています。
 
 ## 自動更新（LaunchAgent）
 

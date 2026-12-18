@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Mise Configuration Reference
-description: mise の設定ファイルの役割と backend 選定・バージョン固定の理由
+description: mise の backend 選定とバージョン固定の理由
 resource: docs/tools/mise-config.md
 tags:
   - category/configuration
@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-12
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -17,15 +17,6 @@ owner: dotfiles
 # Mise Configuration Reference
 
 設定ファイルの役割と `MISE_ENV` の選び方は [Mise Reference](mise.md) を参照してください。ツールのバージョンは各 mise 設定ファイルで管理します。この文書では、バージョン固定と backend 選定の理由を記録します。
-
-## Configuration Files
-
-各ファイルを読み込む環境の対応表は [Mise Reference](mise.md#configuration-structure) にあります。
-
-- 環境別のエントリ設定（settings を持つ）: [`config.dev-posix.toml`](../../mise/config.dev-posix.toml)、[`config.dev-windows.toml`](../../mise/config.dev-windows.toml)、[`config.server-pi.toml`](../../mise/config.server-pi.toml)、[`config.ci.toml`](../../mise/config.ci.toml)
-- 重ねて読み込むツール定義: [`config.interactive.toml`](../../mise/config.interactive.toml)、[`config.dev.toml`](../../mise/config.dev.toml)、[`config.bun.toml`](../../mise/config.bun.toml)
-- 全環境共通のツール定義: [`conf.d/00-tools-all.toml`](../../mise/conf.d/00-tools-all.toml)
-- このリポジトリ固有の lint / CI 用ツール `gh-actions-lock`: [`.mise.toml`](../../.mise.toml)
 
 ## Pins and Backend Choices
 

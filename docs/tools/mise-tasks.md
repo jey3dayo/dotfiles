@@ -9,7 +9,7 @@ tags:
   - tool/mise
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-12
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -17,6 +17,8 @@ owner: dotfiles
 # Mise Task Safety and Discovery
 
 タスク名と現在の定義は `mise tasks` で一覧でき、個別の動作は `mise tasks info <task>` で確認できます。定義は [`mise/local-tasks/`](../../mise/local-tasks/) と [`mise/tasks/`](../../mise/tasks/) にあります。完全なタスク一覧はこの文書へ複製しません。
+
+`check` / 通常の `ci` は非破壊的に保ち、`reset`、`clean`、`prune`、deploy、in-place restore は明示的な個別タスクに置きます。`mise bootstrap` はマシン全体の状態を宣言どおりに収束させ、`mise dotfiles status` は配布状態を確認し、`mise dotfiles apply` は dotfiles を適用します。
 
 ## Execution Impact
 

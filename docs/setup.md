@@ -73,10 +73,9 @@ exec zsh
 ```
 
 - 状態確認は `mise bootstrap status` / `mise dotfiles status`、差分プレビューは `mise bootstrap --dry-run` を使います。
-- OS 非依存の dotfiles / 共通設定は `mise/config.toml`（常時ロード）、macOS 専用の brew パッケージ・LaunchAgents・dotfiles は `mise/config.macos.toml` に定義しています。各ツールの配置先と環境別の読み込み対応表は [Mise Reference](tools/mise.md#configuration-structure) を参照してください。
+- OS 非依存の dotfiles / 共通設定は `mise/config.toml`（常時ロード）、macOS 専用の brew パッケージ・LaunchAgents・dotfiles は `mise/config.macos.toml` に定義しています。各ツールの配置先と環境ごとの `MISE_ENV` の値と読み込み対応表は [Mise Reference](tools/mise.md#configuration-structure) を参照してください。
 - すべての設定は `MISE_CONFIG_DIR` で指定したディレクトリから、`MISE_ENV` の値に応じて読み込まれます。
-  - Raspberry Pi: `MISE_ENV=interactive,server-pi` を使用し、`hadolint` など ARM / minimal 構成で意図的に除外したツールを追加しません。
-  - CI: `MISE_ENV=bun,ci` を使用し、`interactive` / `dev` を読み込みません。
+  - Raspberry Pi: `hadolint` など ARM / minimal 構成で意図的に除外したツールを追加しません。
   - Linux / WSL2: `brew bundle` は macOS 専用のため使わず、各ディストリのパッケージマネージャーを利用します。
 
 ### macOS: ai-usage-snapshot の前提（プライベートリポジトリの手動 clone）
