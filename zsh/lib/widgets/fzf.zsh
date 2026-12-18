@@ -58,8 +58,9 @@ _zsh_ssh_config_hosts() {
     shift queue
     [[ -r $file && -z ${seen[$file]} ]] || continue
     seen[$file]=1
-    while IFS=$'=\t ' read -r key rest; do
-      words=(${(Z.C.)rest})
+    # `|| [[ -n $key ]]` keeps a last line that has no trailing newline.
+    while IFS=$'=\t ' read -r key rest || [[ -n $key ]]; do
+      words=(${(Q)${(Z.C.)rest}})
       case ${(L)key} in
         include)
           for pattern in $words; do
@@ -68,7 +69,7 @@ _zsh_ssh_config_hosts() {
           done ;;
         host)
           for host in $words; do
-            [[ $host == *[*?!%]* ]] || hosts+=$host
+            [[ $host == *[*?!%]* || $host == -* ]] || hosts+=$host
           done ;;
       esac
     done < $file
@@ -102,7 +103,7 @@ _zsh_fzf_ghq_widget() {
       _zsh_fzf_pick --prompt='GHQ> ' \
         --preview 'bat --color=always --style=header,grid --line-range :80 {}/README.* 2>/dev/null || eza -la --color=always {}'
   )"
-  [[ -n "$repo" ]] || return 0
+  [[ -n "$repo" ]] || { zle reset-prompt; return 0; }
   _zsh_accept_buffer "cd ${(q)repo}"
 }
 
@@ -115,7 +116,7 @@ _zsh_fzf_ssh_widget() {
         --preview 'ssh -G {} 2>/dev/null | grep -Ei "^(hostname|user|port|proxyjump|proxycommand|identityfile) "'
   )"
   [[ -n "$host" ]] || { zle reset-prompt; return 0; }
-  _zsh_accept_buffer "ssh ${(q)host}"
+  _zsh_accept_buffer "ssh -- ${(q)host}"
 }
 
 # The pipeline runs as the buffer, so it must spell out fzf rather than call a helper.

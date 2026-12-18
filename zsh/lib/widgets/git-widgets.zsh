@@ -27,6 +27,7 @@ _zsh_git_switch_candidates() {
   for line in "${(@f)$(git worktree list --porcelain 2>/dev/null)}" ''; do
     case "$line" in
       worktree\ *) wt_path="${line#worktree }"; wt_branch='(detached)' ;;
+      bare) wt_path= ;;
       branch\ *) wt_branch="${line#branch refs/heads/}"; checked_out[$wt_branch]=1 ;;
       '')
         [[ -n "$wt_path" ]] &&
@@ -86,7 +87,7 @@ _zsh_git_switch_widget() {
   if [[ "$key" == alt-w && "$kind" != worktree ]]; then
     local wt_args="${(q)name}"
     [[ "$kind" == remote ]] && wt_args+=" ${(q)target}"
-    command_line="wt=\$(git wt --nocd ${wt_args} | tail -1) && cd \"\$wt\""
+    command_line="cd -- \"\$(git wt --nocd ${wt_args} | tail -1)\""
   else
     case "$kind" in
       worktree) command_line="cd ${(q)target}" ;;

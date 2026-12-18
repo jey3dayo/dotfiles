@@ -529,6 +529,42 @@ describe("zsh plugin bootstrap", () => {
     }
   });
 
+  it("lists SSH Host aliases from config and its includes", () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zsh-ssh-hosts-"));
+    const sshDir = path.join(tempRoot, ".ssh");
+    fs.mkdirSync(path.join(sshDir, "conf.d", "sp ace"), { recursive: true });
+    fs.writeFileSync(
+      path.join(sshDir, "config"),
+      [
+        "Include conf.d/*.conf",
+        'Include "conf.d/sp ace/*"',
+        "Include config",
+        "Host alpha beta *.wild !neg -oProxyCommand=evil",
+        "Match host gamma",
+        '  Host "quoted one"',
+        "Host last",
+      ].join("\n"),
+      "utf8",
+    );
+    fs.writeFileSync(path.join(sshDir, "conf.d", "a.conf"), "Host=included\nHost alpha", "utf8");
+    fs.writeFileSync(path.join(sshDir, "conf.d", "sp ace", "b"), "Host spaced\n", "utf8");
+
+    try {
+      const result = spawnSync("zsh", ["-fc", `source ${repoFile("zsh/lib/widgets/fzf.zsh")}; _zsh_ssh_config_hosts`], {
+        encoding: "utf8",
+        env: { HOME: tempRoot, PATH: "/usr/bin:/bin" },
+      });
+
+      expect(result.status).toBe(0);
+      expect(result.stderr).toBe("");
+      expect(result.stdout.trim().split("\n").sort()).toEqual(
+        ["alpha", "beta", "included", "last", "quoted one", "spaced"].sort(),
+      );
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
   it("finds Homebrew perman-aws-vault in non-interactive login shells", () => {
     const permanAwsVault = "/opt/homebrew/bin/perman-aws-vault";
     if (!fs.existsSync(permanAwsVault)) {
