@@ -35,7 +35,6 @@ doc/tags-*
 stash/
 
 # Language Runtimes
-## Go
 go/
 
 # Editor and IDE
@@ -47,7 +46,6 @@ go/
 .settings/
 jsconfig.json
 
-## Vim/Neovim
 Session.vim
 .vim/.VimballRecord
 .vim/dict/
@@ -63,7 +61,6 @@ nvim_startup.log
 nvim/lazy-lock.json
 *.swp
 
-## Zed Editor
 zed/conversations/
 zed/prompts/
 zed/cache/
@@ -74,7 +71,6 @@ zed/*.lock
 zed/*.log
 
 # Shell Configuration
-## Zsh
 zsh/.zsh_sessions/
 zsh/.zsh_history
 zsh/sheldon/sheldon.zsh
@@ -88,7 +84,6 @@ zsh/completions/_sheldon
 zsh/completions/_task
 
 # Version Control
-## Git
 git/local.gitconfig
 
 # SSH Configuration
@@ -126,10 +121,8 @@ ssh/ssh-agent.*
 ssh/*.sock
 
 # Security and Credentials
-## 1Password
 /1Password/
 
-## AWS
 AWS VPN Client/
 AWSVPNClient/
 .perman-aws-vault
@@ -163,6 +156,7 @@ irb/irb_history
 Autodesk/
 btop/btop.log
 codexbar/
+storybook/settings.json
 
 ## Package Managers and Tools
 NuGet/
@@ -203,7 +197,6 @@ actionlint/
 wslu/
 gogcli/
 
-## herdr
 herdr/config-gpui.toml
 herdr/config-gpui.lock
 herdr/.config.toml.gpui-lock
@@ -216,22 +209,18 @@ herdr/session-snapshots/
 herdr/plugins.json
 herdr/plugins/
 
-## browser-harness
 browser-harness/
 
 ## rclone (contains credentials)
 rclone/
 
 # AI Tools
-## Claude AI
 claude/*
 !claude/settings.json
 **/.claude/settings.local.json
 
-## Codex
 .codex/hooks.json
 
-## Claude Code
 .claude/local/
 .claude/projects/
 .claude/statsig/
