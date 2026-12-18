@@ -187,7 +187,7 @@ vim.g.loaded_python3_provider = 0 -- 同期的な mise コマンド実行を回�
 -- gzip, matchit, matchparen, netrwPlugin, tarPlugin, zipPlugin, tutor
 ```
 
-- 大ファイル対策: `lua/core/utils.lua` の `is_large_file`（既定 2MB 超）を `lua/core/ftplugin_loader.lua` が参照し、超過時は Treesitter の `vim.treesitter.start` をスキップします。
+- 大ファイル対策: `lua/core/utils.lua` の `is_large_file`（既定 2 MiB 超）を `lua/core/ftplugin_loader.lua` が参照し、超過時は Treesitter の `vim.treesitter.start` をスキップします。
 
 ## カスタマイズ
 
@@ -214,7 +214,7 @@ vim.keymap.set('n', '<leader>ll', '<cmd>checkhealth<CR>')
 # フォーマット / Lint バンドル（リポジトリ共通、mise タスク）
 mise run format
 mise run lint
-mise run ci   # フル CI 相当
+mise run ci   # check + test:ts + test:lua + gitleaks（test:nvim は含まない）
 ```
 
 - `blink.cmp` の `:checkhealth` で「Some providers may show up as "disabled"」と表示されるのは仕様であり、設定側で info 扱いへ変換しています。
