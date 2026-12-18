@@ -12,4 +12,4 @@ corepack = false
 [tools]
 # 共通 tools: conf.d/00-tools-all.toml
 # bun: config.bun.toml (via MISE_ENV)
-# CI 専用 tools はなし（共通 tools と repo ルートの .mise.toml で充足）
+neovim = "latest"

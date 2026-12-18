@@ -135,6 +135,13 @@ const allowedOverlaps = new Map([
       reason: "macOS は GUI アプリから gh を呼べるように Homebrew で導入し、Linux と Windows は mise で導入する。",
     },
   ],
+  [
+    "brew:neovim",
+    {
+      declarations: ["mise bootstrap packages: mise/config.macos.toml", "mise tools: mise/config.ci.toml"],
+      reason: "CI は mise、macOS は Homebrew で Neovim を導入し、別々の環境で使うため PATH が競合しない。",
+    },
+  ],
 ]);
 
 const homebrewFormulaAliases = new Map([
