@@ -9,7 +9,7 @@ tags:
   - tool/wezterm
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-05
+timestamp: 2026-12-18
 audience: developer
 owner: dotfiles
 ---
@@ -24,7 +24,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/wezterm.md`](../../.cla
 
 - パフォーマンス: OpenGL フロントエンド（`max_fps = 60`）
 - UI: Gruvbox テーマ、不透明度 92%、カスタムタブスタイル
-- 多重化: tmux スタイルのリーダーキー（`Ctrl+x`）
+- 多重化: tmux スタイルのリーダーキー（`Ctrl+X`）
 - コピーモード: Vim 風のナビゲーションとテキスト選択
 
 ## 設定構造
@@ -45,19 +45,19 @@ wezterm/
 
 ## 主要キーバインド
 
-### リーダーキー: `Ctrl+x`
+### リーダーキー: `Ctrl+X`
 
 ```lua
-Ctrl+x c               -- 新しいタブ
-Ctrl+x n/p             -- 次 / 前のタブ
-Cmd+w                  -- タブを閉じる（確認あり）
-Ctrl+x |               -- 水平分割
-Ctrl+x -               -- 垂直分割
-Ctrl+x z               -- ペイン拡大
-Ctrl+x x               -- ペインを閉じる
+Ctrl+X c               -- 新しいタブ
+Ctrl+X n/p             -- 次 / 前のタブ
+Cmd+W                  -- タブを閉じる（確認あり）
+Ctrl+X |               -- 水平分割
+Ctrl+X -               -- 垂直分割
+Ctrl+X z               -- ペイン拡大
+Ctrl+X x               -- ペインを閉じる
 ```
 
-### コピーモード: `Ctrl+x [`
+### コピーモード: `Ctrl+X [`
 
 ```lua
 h/j/k/l                -- ナビゲーション
@@ -65,7 +65,7 @@ w/b/e                  -- 単語移動
 ^/$                    -- 行頭 / 行末
 v/V                    -- 選択 / 行選択
 y                      -- コピー（選択範囲）
-Shift+y                -- 行末まで選択してコピー
+Shift+Y                -- 行末まで選択してコピー
 /                      -- 検索
 n/N                    -- 次 / 前の一致
 q/Escape               -- 終了
@@ -75,20 +75,20 @@ q/Escape               -- 終了
 
 ```lua
 Alt+Tab / Alt+Shift+Tab -- タブ切り替え（順 / 逆）
-Alt+h/j/k/l             -- ペインナビゲーション
-Alt+Shift+Ctrl+h/j/k/l  -- ペインリサイズ
+Alt+H/J/K/L             -- ペインナビゲーション
+Alt+Shift+Ctrl+H/J/K/L  -- ペインリサイズ
 Ctrl+plus/minus         -- フォントサイズ変更
 Cmd/Ctrl+Click          -- リンクを開く
 ```
 
-### リサイズモード: `Alt+r`
+### リサイズモード: `Alt+R`
 
 `resize_pane` キーテーブルに入ります（タイムアウト 3000ms、1 回の操作では解除されません）。
 
 ```lua
 h/j/k/l                -- ペインリサイズ（1 マス）
 +/-/0                  -- 不透明度を上げる / 下げる / リセット（0.05 刻み、0.1〜1.0）
-Escape/q/Ctrl+c        -- 終了
+Escape/q/Ctrl+C        -- 終了
 ```
 
 ## コア設定
