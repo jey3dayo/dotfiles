@@ -9,7 +9,7 @@ tags:
   - tool/zsh
   - environment/cross-platform
   - audience/advanced
-timestamp: 2026-12-14
+timestamp: 2026-12-18
 audience: advanced
 owner: dotfiles
 ---
@@ -61,49 +61,13 @@ Claude 向けの短いルールは [`.claude/rules/tools/zsh.md`](../../.claude/
    - Interactive input integrations: `lib/integrations/abbr.zsh`, `lib/integrations/atuin.zsh`, `lib/integrations/zoxide.zsh`, `lib/widgets/autosuggestions.zsh`
    - Platform-specific setup: `lib/platform/wsl.zsh`
    - Prompt and final ZLE decorators: `lib/core/prompt.zsh`, `lib/widgets/syntax-highlighting.zsh`
+5. ログインシェルでは最後に `zsh/.zlogin` を読み込みます。起動時にメンテナンスを行わないため、処理は記述していません。
 
-## ディレクトリ構成
+補完やプラグインの設定と、起動時間の計測やキャッシュ更新に使うコマンドは次の場所にあります。
 
-```text
-zsh/
-├── .zshenv
-├── .zprofile
-├── .zshrc
-├── .zlogin
-├── bin/
-│   ├── zsh-benchmark
-│   ├── zsh-fzf-refresh
-│   ├── zsh-gh-completion-refresh
-│   └── zsh-sheldon-refresh
-├── completions/
-├── lib/
-│   ├── completion/
-│   │   ├── completion.zsh
-│   │   ├── gh-completion.zsh
-│   │   └── ni.zsh
-│   ├── core/
-│   │   ├── history.zsh
-│   │   ├── options.zsh
-│   │   ├── path.zsh
-│   │   └── prompt.zsh
-│   ├── integrations/
-│   │   ├── abbr.zsh
-│   │   ├── aicommits.zsh
-│   │   ├── atuin.zsh
-│   │   ├── codex.zsh
-│   │   ├── secrets.zsh
-│   │   └── zoxide.zsh
-│   ├── platform/
-│   │   └── wsl.zsh
-│   └── widgets/
-│       ├── autosuggestions.zsh
-│       ├── fzf-tab.zsh
-│       ├── fzf.zsh
-│       ├── git-widgets.zsh
-│       └── syntax-highlighting.zsh
-└── sheldon/
-    └── plugins.toml
-```
+- `zsh/completions/` には補完ファイルを置きます。`lib/completion/completion.zsh` がこのディレクトリを `fpath` に追加します。
+- `zsh/sheldon/plugins.toml` で Sheldon が管理するプラグインを指定します。
+- `zsh/bin/` には起動時間を計測する `zsh-benchmark` と、キャッシュを更新する `zsh-fzf-refresh`、`zsh-gh-completion-refresh`、`zsh-sheldon-refresh` があります。
 
 ## Sheldon と abbr の運用
 
