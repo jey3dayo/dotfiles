@@ -26,6 +26,7 @@ run = [
   ] },
 ]
 
+# lint と lint:quick は同じチェックを実行する。通常実行・CI・Git hook の既存の呼び出し名を両方維持する。
 [lint]
 description = "静的解析・構文チェックの集約タスク（書き込みなし）"
 depends = ["lint:quick"]
