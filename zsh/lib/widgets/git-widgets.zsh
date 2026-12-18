@@ -199,6 +199,16 @@ _zsh_register_git_widgets() {
       bindkey -M "$keymap" '^gz' fzf-git-stashes-widget
       bindkey -M "$keymap" '^g^z' fzf-git-stashes-widget
     fi
+
+    # ^gh / ^g^h belong to the SSH host picker in fzf.zsh; fzf-git hashes
+    # move to the uppercase key.
+    if (( $+widgets[fzf-git-hashes-widget] )); then
+      bindkey -M "$keymap" '^gH' fzf-git-hashes-widget
+    fi
+    if (( $+widgets[_zsh_fzf_ssh_widget] )); then
+      bindkey -M "$keymap" '^gh' _zsh_fzf_ssh_widget
+      bindkey -M "$keymap" '^g^h' _zsh_fzf_ssh_widget
+    fi
   done
 }
 

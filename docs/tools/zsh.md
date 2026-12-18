@@ -119,7 +119,7 @@ zsh-fzf-refresh
 zsh-gh-completion-refresh
 ZSH_LOAD_PLUGINS=1 zsh -lic 'abbr expand gst'
 ZSH_LOAD_FZF=1 ZSH_LOAD_GH=1 zsh -lic 'bindkey "^]"; bindkey "^T"; bindkey "^gx"; whence _gh'
-ZSH_LOAD_GIT_WIDGETS=1 zsh -lic 'bindkey "^gg"; bindkey "^gs"; bindkey "^ga"; bindkey "^gb"; bindkey "^gB"; bindkey "^gW"; bindkey "^gz"; bindkey "^g^f"; bindkey "^g?"'
+ZSH_LOAD_GIT_WIDGETS=1 zsh -lic 'bindkey "^gg"; bindkey "^gs"; bindkey "^ga"; bindkey "^gb"; bindkey "^gB"; bindkey "^gW"; bindkey "^gh"; bindkey "^gz"; bindkey "^g^f"; bindkey "^g?"'
 ZSH_LOAD_FZF_TAB=1 ZSH_LOAD_AUTOSUGGESTIONS=1 ZSH_LOAD_SYNTAX_HIGHLIGHTING=1 zsh -lic 'bindkey "^I"; whence _zsh_autosuggest_start; whence fast-theme'
 ```
 

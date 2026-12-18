@@ -160,7 +160,12 @@ describe("zsh plugin bootstrap", () => {
     try {
       const result = spawnSync(
         "zsh",
-        ["-lic", ['bindkey "^]"', 'bindkey "^T"', 'bindkey "^[c"', 'bindkey "^gx"', 'bindkey "^g^x"'].join("; ")],
+        [
+          "-lic",
+          ['bindkey "^]"', 'bindkey "^T"', 'bindkey "^[c"', 'bindkey "^gx"', 'bindkey "^g^x"', 'bindkey "^gh"'].join(
+            "; ",
+          ),
+        ],
         {
           encoding: "utf8",
           cwd: os.homedir(),
@@ -186,6 +191,7 @@ describe("zsh plugin bootstrap", () => {
       expect(result.stdout).toContain('"^[c" _zsh_fzf_cd_widget');
       expect(result.stdout).toContain('"^Gx" _zsh_fzf_kill_widget');
       expect(result.stdout).toContain('"^G^X" _zsh_fzf_kill_widget');
+      expect(result.stdout).toContain('"^Gh" _zsh_fzf_ssh_widget');
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true });
     }

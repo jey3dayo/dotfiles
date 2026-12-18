@@ -28,6 +28,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | ------------------------ | ------------------------------------- | -------------------------------- |
 | `^]`                     | ghq リポジトリ選択                    | `zsh/lib/widgets/fzf.zsh`        |
 | `^gx` / `^g^x`           | プロセス選択・kill                    | `zsh/lib/widgets/fzf.zsh`        |
+| `^gh` / `^g^h`           | SSH ホスト選択・接続                  | `zsh/lib/widgets/fzf.zsh`        |
 | `^T`                     | ファイル選択                          | `zsh/lib/widgets/fzf.zsh`        |
 | `Alt+C` / `^gc` / `^g^c` | ディレクトリ選択・移動                | `zsh/lib/widgets/fzf.zsh`        |
 | `^R`                     | コマンド履歴検索（atuin、FZF 不使用） | `zsh/lib/integrations/atuin.zsh` |
@@ -44,6 +45,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | `^gW` / `^g^W` | worktree メニュー（開く・作成・一覧・整理）               | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gw` / `^g^w` | fzf-git の worktree 一覧（自動移動せず、`Ctrl+X` で削除） | `fzf-git.sh`                      |
 | `^gz` / `^g^z` | fzf-git の stash 一覧（`Ctrl+X` で削除）                  | `fzf-git.sh`                      |
+| `^gH`          | fzf-git のコミット一覧（`^gh` は SSH 選択に使う）         | `zsh/lib/widgets/git-widgets.zsh` |
 | `^g^f`         | fzf-git の Git file / diff picker                         | `fzf-git.sh`                      |
 | `^g?`          | fzf-git のキーバインド一覧                                | `fzf-git.sh`                      |
 
