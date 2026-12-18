@@ -21,7 +21,7 @@ should_normalize_text_file() {
   extension=${file_name##*.}
 
   case "$file_name" in
-    AGENTS.md | CLAUDE.md | README.md | .mise.toml | .markdownlint-cli2.jsonc | .markdown-link-check.json | .luacheckrc | .editorconfig | .gitignore | .gitattributes | .fdignore | .ignore | .prettierignore | .shellcheckrc | Brewfile)
+    AGENTS.md | CLAUDE.md | README.md | .mise.toml | .markdownlint-cli2.jsonc | .luacheckrc | .editorconfig | .gitignore | .gitattributes | .fdignore | .ignore | .prettierignore | .shellcheckrc | Brewfile)
       return 0
       ;;
   esac

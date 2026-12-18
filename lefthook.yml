@@ -85,7 +85,6 @@ pre-push:
         - "*.toml"
         - "*.py"
       run: mise run check:format
-    # CI の check:lint との差は lint:links（ネットワーク依存で遅い）を外していること
     - name: lint
       glob:
         - "*.{js,jsx,ts,tsx,json,jsonc}"

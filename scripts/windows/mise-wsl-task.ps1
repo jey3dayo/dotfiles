@@ -90,7 +90,7 @@ function Test-TextFileForNormalization {
   $extension = [System.IO.Path]::GetExtension($Path).ToLowerInvariant()
   return $textExtensions -contains $extension -or $name -in @(
     "AGENTS.md", "CLAUDE.md", "README.md", ".mise.toml", ".markdownlint-cli2.jsonc",
-    ".markdown-link-check.json", ".luacheckrc", ".editorconfig", ".gitignore",
+    ".luacheckrc", ".editorconfig", ".gitignore",
     ".gitattributes", ".fdignore", ".ignore", ".prettierignore", ".shellcheckrc",
     "Brewfile"
   )

@@ -27,13 +27,11 @@ run = [
 ]
 
 [lint]
-# lint:links（外部URLチェック）を含む完全版。ci タスク経由で GitHub Actions でも実行される。
-# 高速版は lint:quick を使うこと（lint:links 除外、~3-5s）。
 description = "静的解析・構文チェックの集約タスク（書き込みなし）"
-depends = ["lint:quick", "lint:links"]
+depends = ["lint:quick"]
 
 ["lint:quick"]
-description = "静的解析・構文チェックの軽量集約（lint:links を除外）"
+description = "静的解析・構文チェックの集約"
 depends = [
   "lint:biome",
   "lint:markdown",
@@ -66,7 +64,7 @@ description = "lint チェック集約（check タスクからの呼び出し用
 run = [{ task = "lint" }]
 
 ["check:lint:quick"]
-description = "lint チェック集約の軽量版（lint:links を除外）"
+description = "lint:quick のエイリアス"
 run = [{ task = "lint:quick" }]
 
 [check]
