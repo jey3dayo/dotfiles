@@ -26,7 +26,7 @@ function Save-OpServiceAccountToken {
 
   dotenvx set OP_SERVICE_ACCOUNT_TOKEN $env:OP_SERVICE_ACCOUNT_TOKEN.Trim() `
     -f $opDotenvEnvFile `
-    -fk "$opDotenvEnvFile.keys" `
+    -fk (Join-Path $configRoot ".env.keys") `
     --encrypt
   Write-Host "Saved OP_SERVICE_ACCOUNT_TOKEN to dotenvx env file."
 }
