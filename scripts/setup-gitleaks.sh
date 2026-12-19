@@ -131,29 +131,27 @@ create_baseline() (
 
   work=$(mktemp -d "$CONFIG_ROOT/.gitleaks-baseline.XXXXXX")
   scan_dir=""
-  trap 'if [ -f "$work/previous" ]; then mv -f "$work/previous" "$GITLEAKS_IGNORE" || exit 1; fi
-        rm -rf "$work" "${scan_dir:-}"' EXIT
+  trap 'rm -rf "$work" "$scan_dir"' EXIT
   scan_dir=$(mktemp -d "${TMPDIR:-/tmp}/gitleaks-scan.XXXXXX")
   trap 'exit 1' HUP INT TERM
   : >"$work/empty"
-  if [ -f "$GITLEAKS_IGNORE" ]; then
-    mv "$GITLEAKS_IGNORE" "$work/previous"
-  fi
 
   scan_status=0
   run_gitleaks_detect \
+    --source "$CONFIG_ROOT" \
     --gitleaks-ignore-path "$work/empty" \
     --report-format json \
     --report-path "$scan_dir/report" >"$scan_dir/log" 2>&1 || scan_status=$?
 
-  if [ -f "$work/previous" ]; then
-    mv "$work/previous" "$GITLEAKS_IGNORE"
-  fi
   if [ "$scan_status" -eq 0 ] && [ -s "$scan_dir/report" ]; then
     write_gitleaksignore_header "$work/next"
   elif [ "$scan_status" -eq 1 ] && [ -s "$scan_dir/report" ]; then
     sed -n 's/.*"Fingerprint"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$scan_dir/report" >"$work/fingerprints"
-    awk 'NF { if (!seen[$0]++) print $0 }' "$work/fingerprints" >"$work/next"
+    ROOT_PREFIX="$CONFIG_ROOT/" awk '
+      BEGIN { prefix = ENVIRON["ROOT_PREFIX"] }
+      index($0, prefix) == 1 { $0 = substr($0, length(prefix) + 1) }
+      NF && !seen[$0]++
+    ' "$work/fingerprints" >"$work/next"
   fi
 
   if [ ! -s "$work/next" ]; then

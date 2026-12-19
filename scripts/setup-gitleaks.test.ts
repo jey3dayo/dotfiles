@@ -61,6 +61,7 @@ fi
 if [ "$1" = "detect" ]; then
   report_path=""
   ignore_path=.gitleaksignore
+  source_dir=.
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --gitleaks-ignore-path|-i)
@@ -69,6 +70,14 @@ if [ "$1" = "detect" ]; then
         ;;
       --gitleaks-ignore-path=*)
         ignore_path="\${1#*=}"
+        shift
+        ;;
+      --source|-s)
+        source_dir="$2"
+        shift 2
+        ;;
+      --source=*)
+        source_dir="\${1#*=}"
         shift
         ;;
       --report-path)
@@ -88,10 +97,14 @@ if [ "$1" = "detect" ]; then
       printf '[]\\n' > "$report_path"
       exit 0
     fi
+    if [ -f .gitleaksignore ]; then
+      cp .gitleaksignore "${path.join(logsDir, "during-scan")}"
+    fi
     separator=""
     printf '[' > "$report_path"
     for fingerprint in fingerprint-a fingerprint-a fingerprint-b; do
-      if grep -Fxq "$fingerprint" "$ignore_path" .gitleaksignore 2>/dev/null; then continue; fi
+      if [ "$source_dir" != . ]; then fingerprint="$source_dir/$fingerprint"; fi
+      if grep -Fxq "$fingerprint" "$ignore_path" "$source_dir/.gitleaksignore" 2>/dev/null; then continue; fi
       printf '%s\\n  {"Fingerprint":"%s"}' "$separator" "$fingerprint" >> "$report_path"
       separator=","
     done
@@ -144,7 +157,7 @@ describe("scripts/setup-gitleaks.sh", () => {
         installFakeGitleaks(repo.fakeBin, repo.logsDir);
         const missingHook = scenario === "missing pre-commit";
         if (missingHook) {
-          for (const command of ["dirname", "sh", "rm", "mktemp", "sed", "awk", "grep", "mv"]) {
+          for (const command of ["dirname", "sh", "rm", "mktemp", "sed", "awk", "grep", "mv", "cp"]) {
             const executable = Bun.which(command);
             if (!executable) throw new Error(`Missing test prerequisite: ${command}`);
             fs.symlinkSync(executable, path.join(repo.fakeBin, command));
@@ -211,7 +224,8 @@ describe("scripts/setup-gitleaks.sh", () => {
       const repo = createTempRepo();
       try {
         const baseline = path.join(repo.root, ".gitleaksignore");
-        fs.writeFileSync(baseline, known.join("\n") + "\n");
+        const original = `${known.join("\n")}\n`;
+        fs.writeFileSync(baseline, original);
         installFakeGitleaks(repo.fakeBin, repo.logsDir);
         installFakePreCommit(repo.fakeBin, repo.logsDir);
         const result = runSetupGitleaks({
@@ -222,6 +236,7 @@ describe("scripts/setup-gitleaks.sh", () => {
           stdin: "y\n",
         });
         expect(result.status).toBe(0);
+        expect(fs.readFileSync(path.join(repo.logsDir, "during-scan"), "utf8")).toBe(original);
         const lines = fs.readFileSync(baseline, "utf8").split("\n");
         expect(lines).toContain("fingerprint-a");
         expect(lines).toContain("fingerprint-b");
