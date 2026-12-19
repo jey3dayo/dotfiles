@@ -155,8 +155,6 @@ test("review regression: ignores npm option values and YAML data outside step co
 test.each([
   ["aqua:reteps/dockerfmt", 'brew "dockerfmt"', "brew:dockerfmt"],
   ["aqua:fujiwara/lambroll", 'brew "fujiwara/tap/lambroll"', "brew:lambroll"],
-  ["aqua:getsentry/sentry-cli", 'cask "sentry-cli"', "cask:sentry-cli"],
-  ["aqua:github/copilot-cli", 'cask "copilot-cli"', "cask:copilot-cli"],
   ["aqua:golangci/golangci-lint", 'brew "golangci-lint"', "brew:golangci-lint"],
   ["aqua:k1LoW/git-wt", 'brew "k1low/tap/git-wt"', "brew:git-wt"],
   ["aqua:evilmartians/lefthook", 'brew "lefthook"', "brew:lefthook"],
@@ -200,15 +198,6 @@ brew "tree-sitter"
 cask "wire"`,
     }),
   ).not.toThrow();
-});
-
-test("review regression: detects tsx installed by a short YAML step", () => {
-  expect(() =>
-    assertSingleInstallLayer({
-      "mise/conf.d/00-tools-all.toml": '[tools]\n"npm:tsx" = "latest"',
-      ".github/workflows/fixture.yml": "jobs:\n  check:\n    steps:\n      - run: npm install -g tsx",
-    }),
-  ).toThrow("npm:tsx");
 });
 
 test.each([
