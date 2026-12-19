@@ -37,6 +37,9 @@ const installFakePreCommit = (fakeBin: string, logsDir: string): void => {
     path.join(fakeBin, "pre-commit"),
     `#!/usr/bin/env sh
 echo "$*" >> "${path.join(logsDir, "pre-commit.log")}"
+for arg do
+  if [ "$arg" = install ]; then : > "${path.join(logsDir, "installed")}"; fi
+done
 if [ "$1" = "--version" ]; then
   echo "pre-commit 3.0.0"
   exit 0
@@ -71,6 +74,7 @@ if [ "$1" = "detect" ]; then
 
   if [ -n "$report_path" ]; then
     mode="\${FAKE_GITLEAKS_BASELINE_MODE:-findings}"
+    if [ "$mode" = "missing" ]; then exit 2; fi
     if [ "$mode" = "clean" ]; then
       printf '[]\\n' > "$report_path"
       exit 0
@@ -105,18 +109,57 @@ const runSetupGitleaks = ({
   stdin?: string;
   env?: Record<string, string>;
 }) =>
-  spawnSync("sh", [scriptPath, ...args], {
+  spawnSync("/bin/sh", [scriptPath, ...args], {
     cwd: repoRoot,
     encoding: "utf8",
     input: stdin,
     env: {
-      ...process.env,
+      HOME: repoRoot,
+      TMPDIR: repoRoot,
       PATH: [...pathPrefix, "/usr/bin", "/bin"].join(":"),
       ...env,
     },
   });
 
 describe("scripts/setup-gitleaks.sh", () => {
+  for (const scenario of ["declined overwrite", "missing pre-commit", "missing report"]) {
+    it(`preserves the baseline on ${scenario}`, () => {
+      const repo = createTempRepo();
+      try {
+        const baseline = path.join(repo.root, ".gitleaksignore");
+        fs.writeFileSync(baseline, "prior-fingerprint\n");
+        installFakeGitleaks(repo.fakeBin, repo.logsDir);
+        const missingHook = scenario === "missing pre-commit";
+        if (missingHook) {
+          for (const command of ["dirname", "sh", "rm", "mktemp", "sed", "awk"]) {
+            const executable = Bun.which(command);
+            if (!executable) throw new Error(`Missing test prerequisite: ${command}`);
+            fs.symlinkSync(executable, path.join(repo.fakeBin, command));
+          }
+        } else {
+          installFakePreCommit(repo.fakeBin, repo.logsDir);
+        }
+        const declined = scenario === "declined overwrite";
+        const result = runSetupGitleaks({
+          repoRoot: repo.root,
+          scriptPath: repo.scriptPath,
+          pathPrefix: [repo.fakeBin],
+          args: ["--create-baseline"],
+          stdin: declined ? "n\n" : "y\n",
+          env: {
+            ...(missingHook ? { PATH: repo.fakeBin } : {}),
+            FAKE_GITLEAKS_BASELINE_MODE: scenario === "missing report" ? "missing" : "findings",
+          },
+        });
+        expect(result.status).toBe(declined ? 0 : 1);
+        expect(fs.readFileSync(baseline, "utf8")).toBe("prior-fingerprint\n");
+        expect(fs.existsSync(path.join(repo.logsDir, "installed"))).toBe(declined);
+      } finally {
+        fs.rmSync(repo.root, { recursive: true, force: true });
+      }
+    });
+  }
+
   it("prints help with --help", () => {
     const repo = createTempRepo();
     try {

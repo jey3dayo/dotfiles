@@ -118,7 +118,7 @@ create_baseline() {
     read -r response
     case "$response" in
       [yY][eE][sS] | [yY])
-        rm "$GITLEAKS_IGNORE"
+        :
         ;;
       *)
         print_info "Skipping baseline creation"
@@ -140,18 +140,19 @@ create_baseline() {
     scan_status=$?
   fi
 
+  if [ "$scan_status" -ne 0 ] && [ ! -s "$baseline_tmp" ]; then
+    print_error "Failed to create baseline report"
+    sed -n '1,20p' "$baseline_log" >&2
+    rm -f "$baseline_tmp" "$baseline_log"
+    return 1
+  fi
+
+  rm -f "$GITLEAKS_IGNORE"
   if [ "$scan_status" -eq 0 ]; then
     write_gitleaksignore_header
     print_success "No secrets found - baseline not needed"
     rm -f "$baseline_tmp" "$baseline_log"
     return 0
-  fi
-
-  if [ ! -s "$baseline_tmp" ]; then
-    print_error "Failed to create baseline report"
-    sed -n '1,20p' "$baseline_log" >&2
-    rm -f "$baseline_tmp" "$baseline_log"
-    return 1
   fi
 
   sed -n 's/.*"Fingerprint"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$baseline_tmp" \
