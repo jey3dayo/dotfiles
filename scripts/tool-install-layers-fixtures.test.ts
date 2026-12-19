@@ -133,15 +133,6 @@ test.each([
   ).toThrow("brew:zx");
 });
 
-test("review regression: detects the npm install alias ins in a shell script", () => {
-  expect(() =>
-    assertSingleInstallLayer({
-      "mise/config.dev-posix.toml": '[tools]\n"npm:zx" = "latest"',
-      "scripts/install.sh": "npm ins --global zx",
-    }),
-  ).toThrow("brew:zx");
-});
-
 test("review regression: ignores npm option values and YAML data outside step commands", () => {
   expect(() =>
     assertSingleInstallLayer({

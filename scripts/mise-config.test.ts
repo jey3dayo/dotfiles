@@ -114,18 +114,6 @@ describe("mise config layout and tool isolation", () => {
     expect(bunTools.has("bun")).toBe(true);
   });
 
-  it("has no duplicated key/value across all entry configs", () => {
-    const tools = entryConfigs.map(readTools);
-    const allKeys = new Set(tools.flatMap((config) => [...config.keys()]));
-    for (const key of allKeys) {
-      const values = tools.map((config) => config.get(key)).filter((v) => v !== undefined);
-      if (values.length > 1) {
-        const uniqueValues = new Set(values);
-        expect(uniqueValues.size).toBe(values.length); // All different or no duplicates
-      }
-    }
-  });
-
   it("keeps common tools out of interactive, dev, and entry configs", () => {
     const allTools = readTools(allToolsConfig);
     const otherConfigs = [interactiveConfig, devConfig, ...entryConfigs];

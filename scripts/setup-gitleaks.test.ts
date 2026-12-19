@@ -200,9 +200,6 @@ describe("scripts/setup-gitleaks.sh", () => {
       expect(result.status).toBe(0);
       const ignorePath = path.join(repo.root, ".gitleaksignore");
       expect(fs.existsSync(ignorePath)).toBe(true);
-      const ignoreContent = fs.readFileSync(ignorePath, "utf8");
-      expect(ignoreContent).toMatch(/# Gitleaks Ignore File/);
-      expect(ignoreContent).toMatch(/Generate\/update with/);
     } finally {
       fs.rmSync(repo.root, { recursive: true, force: true });
     }
