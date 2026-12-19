@@ -2,7 +2,7 @@
 
 import { afterAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { repoFile } from "./repo-file.ts";
@@ -21,7 +21,7 @@ type Fixture = {
   enabledPlugins: Record<string, boolean>;
 };
 
-const run = (f: Fixture) => {
+const run = (f: Fixture, ...args: string[]) => {
   const dir = mkdtempSync(join(tmpdir(), "claude-plugins-test-"));
   dirs.push(dir);
   writeFileSync(join(dir, "plugins.toml"), f.list);
@@ -30,24 +30,61 @@ const run = (f: Fixture) => {
   writeFileSync(join(dir, "settings.json"), JSON.stringify({ enabledPlugins: f.enabledPlugins }));
   makeExecutable(
     join(dir, "claude"),
-    `#!/bin/sh\nif [ "$2" = marketplace ]; then cat "${dir}/markets.json"; else cat "${dir}/plugins.json"; fi\n`,
+    `#!/bin/sh
+case " $* " in
+  *" list "*)
+    case " $* " in
+      *" marketplace "*) cat markets.json ;;
+      *) cat plugins.json ;;
+    esac ;;
+  *)
+    touch changed
+    case " $* " in *" install "*) ;; *) exit 1 ;; esac
+    for arg do
+      case "$arg" in *@*) plugin=$arg ;; esac
+    done
+    printf '[{"id":"%s","scope":"user","enabled":true}]' "$plugin" > plugins.json
+    printf '{"enabledPlugins":{"%s":true}}' "$plugin" > settings.json ;;
+esac
+`,
   );
-  return spawnSync("python3", [scriptPath], {
+  const result = spawnSync("python3", [scriptPath, ...args], {
+    cwd: dir,
     encoding: "utf8",
     env: {
       ...process.env,
+      HOME: dir,
       PATH: `${dir}:${process.env.PATH}`,
       CLAUDE_PLUGINS_PUBLIC: join(dir, "plugins.toml"),
       CLAUDE_PLUGINS_LOCAL: join(dir, "plugins.toml"),
       CLAUDE_CONFIG_DIR: dir,
     },
   });
+  return { ...result, dir };
 };
 
 const list = `[marketplaces.m]\nsource = "Org/Repo#stable"\n\n[plugins]\nuser = ["p@m"]\n`;
 const market = { name: "m", source: "github", repo: "org/repo", ref: "stable" };
 
 describe("claude-plugins.py", () => {
+  it("--apply installs a missing plugin from the declared marketplace", () => {
+    const { status, dir } = run({ list, markets: [market], plugins: [], enabledPlugins: {} }, "--apply");
+    expect(status).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, "plugins.json"), "utf8"))).toContainEqual(
+      expect.objectContaining({ id: "p@m", scope: "user" }),
+    );
+  }, 30_000);
+
+  it("--apply stops before any mutation when the marketplace ref differs", () => {
+    const { status, dir } = run(
+      { list, markets: [{ ...market, ref: "main" }], plugins: [], enabledPlugins: {} },
+      "--apply",
+    );
+    expect(status).toBe(1);
+    expect(existsSync(join(dir, "changed"))).toBe(false);
+    expect(JSON.parse(readFileSync(join(dir, "settings.json"), "utf8"))).toEqual({ enabledPlugins: {} });
+  }, 30_000);
+
   it("ref 付き marketplace を repo#ref で比較して一致とみなす", () => {
     const r = run({
       list,

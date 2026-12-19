@@ -30,6 +30,18 @@ describe("replace-bold-headings: conversion rules", () => {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   });
 
+  it("preserves fenced examples and resumes conversion after the closing fence", () => {
+    const example = "````md\n```\n**Example**\n````";
+    check(`${example}\n**Overview**`, `${example}\n### Overview`);
+  });
+
+  it("rejects a missing path before rewriting earlier targets", () => {
+    fs.writeFileSync(tmpFile, "**Overview**\n");
+    const result = spawnSync("node", [scriptPath, tmpFile, "missing.md"], { cwd: tmpRoot });
+    expect(result.status).toBe(1);
+    expect(fs.readFileSync(tmpFile, "utf8")).toBe("**Overview**\n");
+  });
+
   it("converts standalone bold heading", () => check("**Overview**", "### Overview"));
 
   it("converts bold label with trailing colon into a heading", () =>
@@ -141,6 +153,19 @@ describe("replace-bold-headings: directory exclusion", () => {
     path.join("opencode", "agents"),
     path.join("opencode", "commands"),
   ];
+
+  it("leaves submodule Markdown untouched while converting adjacent files", () => {
+    const submodule = path.join(tmpRoot, "vendor");
+    fs.mkdirSync(submodule);
+    fs.writeFileSync(path.join(submodule, ".git"), "gitdir: ../.git/modules/vendor\n");
+    const nested = path.join(submodule, "guide.md");
+    const local = path.join(tmpRoot, "guide.md");
+    fs.writeFileSync(nested, boldContent);
+    fs.writeFileSync(local, boldContent);
+    runScript(tmpRoot);
+    expect(fs.readFileSync(nested, "utf8")).toBe(boldContent);
+    expect(fs.readFileSync(local, "utf8")).toBe("### Overview\n");
+  });
 
   it.each(excludedDirs)("skips %s/", (dir) => {
     const file = path.join(tmpRoot, dir, "test.md");
