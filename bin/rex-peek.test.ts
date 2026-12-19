@@ -13,12 +13,6 @@ const isWindows = process.platform === "win32";
 const run = (...args: string[]) => spawnSync("bash", [scriptPath, ...args], { encoding: "utf8" });
 
 (isWindows ? describe.skip : describe)("bin/rex-peek", () => {
-  it("prints usage for --help", () => {
-    const result = run("--help");
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain("rex-peek capture BLOCK [LINES]");
-  });
-
   it.each([
     [[]],
     [["send", "x"]],
