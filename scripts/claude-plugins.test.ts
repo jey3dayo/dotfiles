@@ -40,10 +40,15 @@ case " $* " in
   *)
     touch changed
     case " $* " in *" install "*) ;; *) exit 1 ;; esac
-    for arg do
-      case "$arg" in *@*) plugin=$arg ;; esac
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --scope) shift; scope=$1 ;;
+        --scope=*) scope=\${1#*=} ;;
+        *@*) plugin=$1 ;;
+      esac
+      shift
     done
-    printf '[{"id":"%s","scope":"user","enabled":true}]' "$plugin" > plugins.json
+    printf '[{"id":"%s","scope":"%s","enabled":true}]' "$plugin" "$scope" > plugins.json
     printf '{"enabledPlugins":{"%s":true}}' "$plugin" > settings.json ;;
 esac
 `,
@@ -76,13 +81,25 @@ describe("claude-plugins.py", () => {
   }, 30_000);
 
   it("--apply stops before any mutation when the marketplace ref differs", () => {
+    const enabledPlugins = { "disabled@m": false };
     const { status, dir } = run(
-      { list, markets: [{ ...market, ref: "main" }], plugins: [], enabledPlugins: {} },
+      {
+        list: `[marketplaces.m]
+source = "Org/Repo#stable"
+[marketplaces.pending]
+source = "Org/Pending"
+[plugins]
+user = ["p@m", "disabled@m"]
+`,
+        markets: [{ ...market, ref: "main" }],
+        plugins: [{ id: "disabled@m", scope: "user", enabled: false }],
+        enabledPlugins,
+      },
       "--apply",
     );
     expect(status).toBe(1);
     expect(existsSync(join(dir, "changed"))).toBe(false);
-    expect(JSON.parse(readFileSync(join(dir, "settings.json"), "utf8"))).toEqual({ enabledPlugins: {} });
+    expect(JSON.parse(readFileSync(join(dir, "settings.json"), "utf8"))).toEqual({ enabledPlugins });
   }, 30_000);
 
   it("ref 付き marketplace を repo#ref で比較して一致とみなす", () => {
