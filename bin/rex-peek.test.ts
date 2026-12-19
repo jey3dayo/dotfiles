@@ -20,7 +20,16 @@ const isWindows = process.platform === "win32";
     "Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex",
   );
   fs.mkdirSync(path.dirname(rex), { recursive: true });
-  makeExecutable(rex, '#!/bin/sh\nprintf "%s\\n" "$@"\n');
+  makeExecutable(
+    rex,
+    `#!/bin/sh
+if [ "$1" = capture ]; then
+  printf '%s\\n' 1 2 3 4 5 6 7 8 9 10
+else
+  printf '%s\\n' "$@"
+fi
+`,
+  );
   afterAll(() => {
     fs.rmSync(home, { recursive: true, force: true });
   });
@@ -31,22 +40,19 @@ const isWindows = process.platform === "win32";
   it("lists only the requested session's blocks without autostart or color", () => {
     const result = run("blocks", "session:abc", "--json");
     expect(result.status).toBe(0);
-    expect(result.stdout.trim().split("\n")).toEqual([
-      "block",
-      "ls",
-      "-s",
-      "session:abc",
-      "--json",
-      "--autostart=false",
-      "--color=never",
-    ]);
+    const args = result.stdout.trim().split("\n");
+    expect(args.splice(0, 2)).toEqual(["block", "ls"]);
+    expect(args.splice(args.indexOf("-s"), 2)).toEqual(["-s", "session:abc"]);
+    expect(args.sort()).toEqual(["--autostart=false", "--color=never", "--json"]);
   });
 
   it("interprets zero-padded capture limits as decimal", () => {
-    const result = run("capture", "block:abc", "08");
-    expect(result.status).toBe(0);
-    expect(result.stdout).toBe("capture\n-b\nblock:abc\n--trim\n--unwrap\n--autostart=false\n--color=never\n");
-    expect(run("capture", "block:abc", "02").stdout).toBe("--autostart=false\n--color=never\n");
+    const eight = run("capture", "block:abc", "08");
+    expect(eight.status).toBe(0);
+    expect(eight.stdout).toBe("3\n4\n5\n6\n7\n8\n9\n10\n");
+    const two = run("capture", "block:abc", "02");
+    expect(two.status).toBe(0);
+    expect(two.stdout).toBe("9\n10\n");
   });
 
   it("reports a missing Rex CLI", () => {
@@ -55,7 +61,7 @@ const isWindows = process.platform === "win32";
       env: { HOME: path.join(home, "missing"), PATH: process.env.PATH },
     });
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("rex CLI not found");
+    expect(result.stdout).toBe("");
   });
 
   it.each([

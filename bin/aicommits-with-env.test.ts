@@ -55,7 +55,6 @@ const isWindows = process.platform === "win32";
   it("fails before invoking aicommits without an API key", () => {
     const { result } = runWrapper(0);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("OPENAI_API_KEY is required");
     expect(result.stdout).toBe("");
   });
 

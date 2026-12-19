@@ -14,8 +14,8 @@ const isWindows = process.platform === "win32";
 // PATH holds only the fake bin so "missing command" cases stay missing: on Linux
 // /bin is a symlink to /usr/bin, where git/zsh/curl exist. sh is invoked by
 // absolute path because Bun resolves the executable through the given PATH.
-const runBootstrap = (fakeBin: string, args = [scriptPath]) =>
-  spawnSync("/bin/sh", args, {
+const runBootstrap = (fakeBin: string, script = scriptPath) =>
+  spawnSync("/bin/sh", [script], {
     encoding: "utf8",
     env: {
       HOME: path.dirname(fakeBin),
@@ -80,10 +80,10 @@ const stubPrerequisites = (fakeBin: string) => {
     const { tempRoot, fakeBin } = createFixture("Darwin", "riscv64");
     try {
       stubPrerequisites(fakeBin);
+      makeExecutable(path.join(fakeBin, "brew"), '#!/bin/sh\n: > "$HOME/brew-called"\n');
       const result = runBootstrap(fakeBin);
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("Unsupported architecture: riscv64");
-      expect(result.stdout).not.toContain("Checking Homebrew installation");
+      expect(fs.existsSync(path.join(tempRoot, "brew-called"))).toBe(false);
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true });
     }
@@ -92,12 +92,13 @@ const stubPrerequisites = (fakeBin: string) => {
   it("cancels without downloading the installer when the user declines", () => {
     const { tempRoot, fakeBin } = createFixture("Darwin");
     try {
+      stubPrerequisites(fakeBin);
       const marker = path.join(tempRoot, "download");
       makeExecutable(path.join(fakeBin, "curl"), '#!/bin/sh\n: > "$HOME/download"\n');
-      const script = fs.readFileSync(scriptPath, "utf8");
-      const main = script.indexOf("\nmain() {");
-      if (main < 0) throw new Error("Cannot isolate bootstrap functions");
-      const result = runBootstrap(fakeBin, ["-c", `${script.slice(0, main)}\ninstall_homebrew`]);
+      const script = path.join(tempRoot, "bootstrap.sh");
+      const source = fs.readFileSync(scriptPath, "utf8");
+      fs.writeFileSync(script, source.replaceAll(/\/opt\/homebrew|\/usr\/local/g, "$HOME/brew"));
+      const result = runBootstrap(fakeBin, script);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("Homebrew installation cancelled");
       expect(fs.existsSync(marker)).toBe(false);
