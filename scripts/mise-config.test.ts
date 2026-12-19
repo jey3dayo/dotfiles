@@ -267,4 +267,11 @@ describe("mise config layout and tool isolation", () => {
     expect(ciSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.ci.toml")).toBe(true);
     expect(piSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.server-pi.toml")).toBe(true);
   });
+
+  it("keeps the legacy conf.d file from overriding Node.js in all environments", () => {
+    const file = "conf.d/00-tools-common.toml";
+    if (fs.existsSync(path.join(configDir, file))) {
+      throw new Error(`${file} should be removed`);
+    }
+  });
 });
