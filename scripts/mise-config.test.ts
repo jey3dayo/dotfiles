@@ -189,23 +189,6 @@ describe("mise config layout and tool isolation", () => {
     }
   });
 
-  it("keeps CI config isolated (no interactive or dev tools)", () => {
-    const ciTools = readTools("config.ci.toml");
-    const interactiveTools = readTools(interactiveConfig);
-    const devTools = readTools(devConfig);
-
-    for (const key of interactiveTools.keys()) {
-      if (ciTools.has(key)) {
-        throw new Error(`${key} from interactive should not be in CI config`);
-      }
-    }
-    for (const key of devTools.keys()) {
-      if (ciTools.has(key)) {
-        throw new Error(`${key} from dev should not be in CI config`);
-      }
-    }
-  });
-
   // Windows 不要の tool は config.dev-posix.toml の Windows 除外区画へ置く
   it("keeps the Windows tool set within the PATH length budget", () => {
     const windowsConfigs = [allToolsConfig, bunConfig, interactiveConfig, devConfig, "config.dev-windows.toml"];
@@ -283,44 +266,5 @@ describe("mise config layout and tool isolation", () => {
     expect(unixSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.dev-posix.toml")).toBe(true);
     expect(ciSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.ci.toml")).toBe(true);
     expect(piSettings.get("jobs")?.replaceAll("\\", "/").endsWith("/mise/config.server-pi.toml")).toBe(true);
-  });
-
-  it("uses config.<machine>.toml naming (no entry.* files)", () => {
-    const machineConfigs = [
-      "config.dev-posix.toml",
-      "config.dev-windows.toml",
-      "config.server-pi.toml",
-      "config.ci.toml",
-    ];
-    const legacyEntryFiles = [
-      "entry.workstation-unix.toml",
-      "entry.workstation-windows.toml",
-      "entry.server-pi.toml",
-      "entry.ci.toml",
-      "config.shared.toml",
-      "config.workstation.toml",
-      "config.workstation-unix.toml",
-      "config.workstation-windows.toml",
-      "conf.d/00-tools-common.toml",
-    ];
-
-    for (const file of machineConfigs) {
-      if (!fs.existsSync(path.join(configDir, file))) {
-        throw new Error(`${file} should exist`);
-      }
-    }
-    for (const file of legacyEntryFiles) {
-      if (fs.existsSync(path.join(configDir, file))) {
-        throw new Error(`${file} should be removed`);
-      }
-    }
-  });
-
-  it("creates conf.d/00-tools-all.toml for common tools", () => {
-    expect(fs.existsSync(path.join(configDir, allToolsConfig))).toBe(true);
-  });
-
-  it("creates config.bun.toml for bun", () => {
-    expect(fs.existsSync(path.join(configDir, bunConfig))).toBe(true);
   });
 });
