@@ -18,7 +18,7 @@ type SetupEnvOptions = {
 };
 
 const setupEnv = ({ xdgConfigHome, pathPrefix, extraEnv = {} }: SetupEnvOptions) => ({
-  ...process.env,
+  HOME: path.dirname(xdgConfigHome),
   XDG_CONFIG_HOME: xdgConfigHome,
   PATH: [...pathPrefix, "/usr/bin", "/bin"].join(":"),
   ...extraEnv,
@@ -27,11 +27,13 @@ const setupEnv = ({ xdgConfigHome, pathPrefix, extraEnv = {} }: SetupEnvOptions)
 const runSetupEnv = (options: SetupEnvOptions) =>
   spawnSync("sh", [scriptPath], {
     encoding: "utf8",
+    cwd: options.xdgConfigHome,
     env: setupEnv(options),
   });
 
 const spawnSetupEnv = (options: SetupEnvOptions) =>
   spawn("sh", [scriptPath], {
+    cwd: options.xdgConfigHome,
     env: setupEnv(options),
   });
 
@@ -60,6 +62,41 @@ const collect = (child: ReturnType<typeof spawnSetupEnv>) =>
   });
 
 (isWindows ? describe.skip : describe)("scripts/setup-env.sh", () => {
+  for (const scenario of ["missing keys", "decrypt failure", "isolated decrypt"]) {
+    it(`protects local values on ${scenario}`, () => {
+      const { tempRoot, configHome, fakeBin } = createFixture();
+      try {
+        const local = path.join(configHome, ".env.local");
+        const marker = path.join(tempRoot, "called");
+        fs.writeFileSync(local, "VALUE=old\n");
+        fs.utimesSync(local, 1, 1);
+        fs.writeFileSync(path.join(configHome, ".env"), "VALUE=fake\n");
+        if (scenario !== "missing keys") fs.writeFileSync(path.join(configHome, ".env.keys"), "fake");
+        makeExecutable(
+          path.join(fakeBin, "dotenvx"),
+          `#!/bin/sh
+: > "${marker}"
+[ -z "$PARENT_ONLY" ] || exit 2
+echo VALUE=new
+exit ${scenario === "decrypt failure" ? 1 : 0}
+`,
+        );
+        const result = runSetupEnv({
+          xdgConfigHome: configHome,
+          pathPrefix: [fakeBin],
+          extraEnv: { PARENT_ONLY: "sentinel" },
+        });
+        const success = scenario === "isolated decrypt";
+        expect(result.status).toBe(success ? 0 : 1);
+        expect(fs.existsSync(marker)).toBe(scenario !== "missing keys");
+        expect(fs.readFileSync(local, "utf8")).toBe(success ? "VALUE=new\n" : "VALUE=old\n");
+        expect(fs.readdirSync(configHome).filter((name) => name.startsWith(".env.local"))).toEqual([".env.local"]);
+      } finally {
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+      }
+    });
+  }
+
   it("fails when .env is missing", () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-test-"));
     const configHome = path.join(tempRoot, "config");

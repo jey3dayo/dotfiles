@@ -4,7 +4,7 @@ $configRoot = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Pat
 $envFile = Join-Path $configRoot ".env"
 $envKeys = Join-Path $configRoot ".env.keys"
 $envLocal = Join-Path $configRoot ".env.local"
-$tempFile = "$envLocal.tmp.$PID"
+$tempFile = "$envLocal.tmp.$([guid]::NewGuid())"
 $opDotenvKeysVault = if ($env:OP_DOTENV_KEYS_VAULT) { $env:OP_DOTENV_KEYS_VAULT } else { "Automation" }
 $previousMiseEnv = $env:MISE_ENV
 $usingWindowsMiseEnv = $false
@@ -58,8 +58,8 @@ if (-not (Test-Path -LiteralPath $envKeys)) {
   exit 1
 }
 
-$isWindows = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
-if ($isWindows) {
+$onWindows = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
+if ($onWindows) {
   Remove-Item Env:MISE_CONFIG_FILE, Env:MISE_GLOBAL_CONFIG_FILE -ErrorAction SilentlyContinue
   $managedMiseTokens = @("macos", "bun", "interactive", "dev", "dev-posix", "dev-windows", "server-pi", "ci", "shared", "workstation", "workstation-unix", "workstation-windows")
   $miseEnvironmentTokens = @($env:MISE_ENV -split "," | Where-Object { $_ -and ($managedMiseTokens -notcontains $_) })
@@ -85,8 +85,8 @@ if ($null -eq $dotenvx) {
 }
 
 if (Test-Path -LiteralPath $envLocal) {
-  $envInfo = Get-Item -LiteralPath $envFile
-  $localInfo = Get-Item -LiteralPath $envLocal
+  $envInfo = Get-Item -Force -LiteralPath $envFile
+  $localInfo = Get-Item -Force -LiteralPath $envLocal
   if ($envInfo.LastWriteTimeUtc -le $localInfo.LastWriteTimeUtc) {
     exit 0
   }
@@ -102,13 +102,19 @@ try {
   }
 
   # Create an empty temp file first, harden ACL while empty, then write plaintext.
-  [System.IO.File]::WriteAllText($tempFile, "", (New-Object System.Text.UTF8Encoding($false)))
-  if ($isWindows) {
+  if ($onWindows) {
+    [System.IO.File]::WriteAllText($tempFile, "", (New-Object System.Text.UTF8Encoding($false)))
     Set-OwnerOnlyFileAcl -Path $tempFile
+  } else {
+    $options = [System.IO.FileStreamOptions]::new()
+    $options.Mode = "CreateNew"
+    $options.Access = "Write"
+    $options.UnixCreateMode = "UserRead, UserWrite"
+    [System.IO.File]::Open($tempFile, $options).Dispose()
   }
   [System.IO.File]::WriteAllText($tempFile, ($output -join [Environment]::NewLine), (New-Object System.Text.UTF8Encoding($false)))
   Move-Item -LiteralPath $tempFile -Destination $envLocal -Force
-  if ($isWindows) {
+  if ($onWindows) {
     Set-OwnerOnlyFileAcl -Path $envLocal
   }
   Write-Output "✓ .env.local updated successfully"

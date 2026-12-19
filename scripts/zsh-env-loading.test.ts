@@ -19,6 +19,31 @@ const localMise = path.join(os.homedir(), ".local/bin/mise");
 const homebrewMise = "/opt/homebrew/bin/mise";
 
 describe("zsh/.zshenv", () => {
+  for (const [label, flags, agent, enabled] of [
+    ["ordinary", "-c", {}, false],
+    ["empty markers", "-c", { CLAUDECODE: "", CODEX_THREAD_ID: "" }, false],
+    ["Claude", "-c", { CLAUDECODE: "1" }, true],
+    ["Codex", "-c", { CODEX_THREAD_ID: "thread" }, true],
+    ["interactive", "-ic", { CLAUDECODE: "1", CODEX_THREAD_ID: "thread" }, false],
+  ] as const) {
+    it(`uses the expected expansion options for ${label} shells`, () => {
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), "zsh-options-"));
+      try {
+        fs.copyFileSync(path.join(zdotdir, ".zshenv"), path.join(home, ".zshenv"));
+        const options = enabled
+          ? "-o shwordsplit && ! -o nomatch && ! -o equals"
+          : "! -o shwordsplit && -o nomatch && -o equals";
+        const result = spawnSync("zsh", [flags, `[[ ${options} ]]`], {
+          cwd: home,
+          env: { HOME: home, ZDOTDIR: home, XDG_CONFIG_HOME: home, PATH: "/usr/bin:/bin", ...agent },
+        });
+        expect(result.status).toBe(0);
+      } finally {
+        fs.rmSync(home, { recursive: true, force: true });
+      }
+    });
+  }
+
   it("loads .env.local for non-interactive shells", () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zsh-env-loading-"));
     const configHome = path.join(tempRoot, "config");

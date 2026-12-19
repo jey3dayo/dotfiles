@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { repoFile } from "../repo-file.ts";
+import { makeExecutable } from "../test-helpers.ts";
 
 const scriptPath = repoFile("scripts", "windows", "setup-env.ps1");
 const isWindows = process.platform === "win32";
@@ -33,8 +34,91 @@ const resolvePowerShellCommand = (): string | null => {
   return null;
 };
 
-const shellCommand = resolvePowerShellCommand();
+const shellCommand = isWindows ? resolvePowerShellCommand() : null;
 const describeSetupEnvPs1 = isWindows ? describe : describe.skip;
+
+const pwsh = Bun.which("pwsh");
+
+describe.skipIf(isWindows || !pwsh)("setup-env.ps1 with isolated pwsh", () => {
+  for (const [scenario, mask] of [
+    ["missing env", "022"],
+    ["missing keys", "022"],
+    ["missing dotenvx", "022"],
+    ["initial generation", "002"],
+    ["newer local", "022"],
+    ["equal timestamps", "022"],
+    ["stale local", "002"],
+    ["stale local", "022"],
+    ["stale local", "027"],
+    ["stale local", "077"],
+    ["decrypt failure", "022"],
+  ] as const) {
+    it(`handles ${scenario} with umask ${mask}`, () => {
+      if (!pwsh) throw new Error("pwsh unavailable");
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), "setup-env-pwsh-"));
+      try {
+        const fallback = scenario === "initial generation";
+        const config = path.join(home, fallback ? ".config" : "custom");
+        const bin = path.join(home, "bin");
+        fs.mkdirSync(config);
+        fs.mkdirSync(bin);
+        const input = path.join(config, ".env");
+        const local = path.join(config, ".env.local");
+        const marker = path.join(home, "called");
+        if (scenario !== "missing env") {
+          fs.writeFileSync(input, "VALUE=fake");
+          fs.utimesSync(input, 10, 10);
+        }
+        if (scenario !== "missing keys") fs.writeFileSync(path.join(config, ".env.keys"), "fake");
+        if (scenario !== "initial generation") {
+          fs.writeFileSync(local, "VALUE=old", { mode: 0o600 });
+          const time =
+            scenario === "newer local" || scenario === "missing dotenvx"
+              ? 20
+              : scenario === "equal timestamps"
+                ? 10
+                : 1;
+          fs.utimesSync(local, time, time);
+        }
+        if (scenario !== "missing dotenvx") {
+          makeExecutable(
+            path.join(bin, "dotenvx"),
+            `#!/bin/sh
+: > "${marker}"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -fk|--env-keys-file) keys="$2"; shift; break ;;
+  esac
+  shift
+done
+[ "$keys" = "${path.join(config, ".env.keys")}" ] || exit 2
+echo VALUE=new
+echo SECOND=ok
+exit ${scenario === "decrypt failure" ? 1 : 0}
+`,
+          );
+        }
+        const result = spawnSync(
+          "/bin/sh",
+          ["-c", 'umask "$1" && exec "$2" -NoProfile -NonInteractive -File "$3"', "sh", mask, pwsh, scriptPath],
+          {
+            cwd: home,
+            env: { HOME: home, PATH: bin, XDG_CONFIG_HOME: fallback ? "" : config, TMPDIR: home },
+          },
+        );
+        const updated = scenario === "initial generation" || scenario === "stale local";
+        const skipped = scenario === "newer local" || scenario === "equal timestamps";
+        expect(result.status).toBe(updated || skipped ? 0 : 1);
+        expect(fs.existsSync(marker)).toBe(updated || scenario === "decrypt failure");
+        expect(fs.readFileSync(local, "utf8")).toBe(updated ? "VALUE=new\nSECOND=ok" : "VALUE=old");
+        if (updated) expect(fs.statSync(local).mode & 0o777).toBe(0o600);
+        expect(fs.readdirSync(config).filter((name) => name.startsWith(".env.local"))).toEqual([".env.local"]);
+      } finally {
+        fs.rmSync(home, { recursive: true, force: true });
+      }
+    });
+  }
+});
 
 describeSetupEnvPs1("scripts/windows/setup-env.ps1", () => {
   it("allows concurrent runs without false failures", () => {
