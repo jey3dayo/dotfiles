@@ -4,7 +4,7 @@ $configRoot = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Pat
 $envFile = Join-Path $configRoot ".env"
 $envKeys = Join-Path $configRoot ".env.keys"
 $envLocal = Join-Path $configRoot ".env.local"
-$tempFile = "$envLocal.tmp.$PID"
+$tempFile = "$envLocal.tmp.$([guid]::NewGuid())"
 $opDotenvKeysVault = if ($env:OP_DOTENV_KEYS_VAULT) { $env:OP_DOTENV_KEYS_VAULT } else { "Automation" }
 $previousMiseEnv = $env:MISE_ENV
 $usingWindowsMiseEnv = $false
@@ -102,9 +102,15 @@ try {
   }
 
   # Create an empty temp file first, harden ACL while empty, then write plaintext.
-  [System.IO.File]::WriteAllText($tempFile, "", (New-Object System.Text.UTF8Encoding($false)))
   if ($onWindows) {
+    [System.IO.File]::WriteAllText($tempFile, "", (New-Object System.Text.UTF8Encoding($false)))
     Set-OwnerOnlyFileAcl -Path $tempFile
+  } else {
+    $options = [System.IO.FileStreamOptions]::new()
+    $options.Mode = "CreateNew"
+    $options.Access = "Write"
+    $options.UnixCreateMode = "UserRead, UserWrite"
+    [System.IO.File]::Open($tempFile, $options).Dispose()
   }
   [System.IO.File]::WriteAllText($tempFile, ($output -join [Environment]::NewLine), (New-Object System.Text.UTF8Encoding($false)))
   Move-Item -LiteralPath $tempFile -Destination $envLocal -Force
