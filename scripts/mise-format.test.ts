@@ -96,6 +96,42 @@ const readCalls = (log: string): Call[] =>
     });
 
 describe("mise format helper", () => {
+  it.each([
+    ["unknown", "write"],
+    ["biome", "unknown"],
+  ])("rejects %s %s without invoking a formatter", (family, mode) => {
+    withFixture((fixture) => {
+      expect(runHelper(fixture, family, mode).status).toBe(2);
+      expect(readCalls(fixture.log)).toHaveLength(0);
+    });
+  });
+
+  it("applies Biome lint fixes to the formatted file", () => {
+    withFixture((fixture) => {
+      fs.writeFileSync(
+        path.join(fixture.bin, "biome"),
+        `#!/bin/sh
+for arg do
+  case "$arg" in
+    format|lint) action=$arg ;;
+    --write) write=yes ;;
+    *.ts) file=$arg ;;
+  esac
+done
+[ "$write" = yes ] || exit 0
+case "$action" in
+  format) echo 'let n = 1;' > "$file" ;;
+  lint) if grep -qx 'let n = 1;' "$file"; then echo 'const n = 1;' > "$file"; fi ;;
+esac
+`,
+      );
+      const file = "src/one.ts";
+      fs.writeFileSync(path.join(fixture.root, file), "let n=1");
+      expect(runHelper(fixture, "biome", "write", { BIOME_FILES: file }).status).toBe(0);
+      expect(fs.readFileSync(path.join(fixture.root, file), "utf8")).toBe("const n = 1;\n");
+    });
+  });
+
   it("splits explicit paths, expands globs, and keeps biome check read-only", () => {
     withFixture((fixture) => {
       const result = runHelper(fixture, "biome", "check", { BIOME_FILES: "src/one.ts src/t*.ts" });
