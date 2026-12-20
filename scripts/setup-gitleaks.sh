@@ -72,7 +72,7 @@ write_gitleaksignore_header() {
     printf '%s\n' '# Fingerprint-only format: one fingerprint per line.'
     printf '%s\n' '# Generate/update with: sh ./scripts/setup-gitleaks.sh --create-baseline'
     printf '%s\n' '# Path-based exclusions must be defined in .gitleaks.toml [allowlist].paths.'
-  } >"$GITLEAKS_IGNORE"
+  }
 }
 
 # ==============================================================================
@@ -109,6 +109,11 @@ run_gitleaks_detect() {
   fi
 }
 
+cleanup_baseline() {
+  rm -f "$baseline_dir/report" "$baseline_dir/log" "$candidate"
+  rmdir "$baseline_dir"
+}
+
 create_baseline() {
   print_info "Creating fingerprint baseline file..."
 
@@ -118,7 +123,7 @@ create_baseline() {
     read -r response
     case "$response" in
       [yY][eE][sS] | [yY])
-        rm "$GITLEAKS_IGNORE"
+        :
         ;;
       *)
         print_info "Skipping baseline creation"
@@ -129,40 +134,48 @@ create_baseline() {
 
   cd "$CONFIG_ROOT" || exit 1
 
-  baseline_tmp=$(mktemp "${TMPDIR:-/tmp}/gitleaks-baseline.XXXXXX")
-  baseline_log=$(mktemp "${TMPDIR:-/tmp}/gitleaks-baseline-log.XXXXXX")
+  baseline_dir=$(mktemp -d "${TMPDIR:-/tmp}/gitleaks-baseline.XXXXXX")
+  candidate=""
+  trap cleanup_baseline EXIT
+  candidate=$(mktemp "$GITLEAKS_IGNORE.XXXXXX")
 
-  if run_gitleaks_detect \
+  scan_status=0
+  run_gitleaks_detect \
+    --source "$CONFIG_ROOT" \
+    --exit-code 42 \
     --report-format json \
-    --report-path "$baseline_tmp" >"$baseline_log" 2>&1; then
-    scan_status=0
-  else
-    scan_status=$?
-  fi
+    --report-path "$baseline_dir/report" >"$baseline_dir/log" 2>&1 || scan_status=$?
 
-  if [ "$scan_status" -eq 0 ]; then
-    write_gitleaksignore_header
-    print_success "No secrets found - baseline not needed"
-    rm -f "$baseline_tmp" "$baseline_log"
-    return 0
-  fi
+  case "$scan_status" in
+    0)
+      write_gitleaksignore_header >"$candidate"
+      ;;
+    42)
+      BASELINE_ROOT="$CONFIG_ROOT" awk '
+        /"Fingerprint"[[:space:]]*:/ {
+          sub(/.*"Fingerprint"[[:space:]]*:[[:space:]]*"/, "")
+          sub(/".*/, "")
+          prefix = ENVIRON["BASELINE_ROOT"] "/"
+          if (index($0, prefix) == 1) $0 = substr($0, length(prefix) + 1)
+          if (NF && !seen[$0]++) print
+        }
+      ' "$baseline_dir/report" >"$candidate"
+      if [ ! -s "$candidate" ]; then
+        print_error "Failed to extract baseline fingerprints"
+        return 1
+      fi
+      ;;
+    *)
+      print_error "Failed to create baseline report"
+      sed -n '1,20p' "$baseline_dir/log" >&2
+      return 1
+      ;;
+  esac
 
-  if [ ! -s "$baseline_tmp" ]; then
-    print_error "Failed to create baseline report"
-    sed -n '1,20p' "$baseline_log" >&2
-    rm -f "$baseline_tmp" "$baseline_log"
-    return 1
-  fi
-
-  sed -n 's/.*"Fingerprint"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$baseline_tmp" \
-    | awk 'NF { if (!seen[$0]++) print $0 }' >"$GITLEAKS_IGNORE"
-  rm -f "$baseline_tmp" "$baseline_log"
-
-  if [ -s "$GITLEAKS_IGNORE" ]; then
-    print_success "Baseline created: $GITLEAKS_IGNORE"
-  else
-    print_warning "Baseline file not created - manual review recommended"
-  fi
+  mv "$candidate" "$GITLEAKS_IGNORE"
+  trap - EXIT
+  cleanup_baseline
+  print_success "Baseline created: $GITLEAKS_IGNORE"
 }
 
 run_initial_scan() {

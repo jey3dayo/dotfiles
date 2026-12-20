@@ -56,9 +56,19 @@ if [ "$1" = "version" ]; then
   exit 0
 fi
 if [ "$1" = "detect" ]; then
+  source_path=.
+  findings_status=1
   report_path=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
+      --source|-s)
+        source_path="$2"
+        shift 2
+        ;;
+      --exit-code)
+        findings_status="$2"
+        shift 2
+        ;;
       --report-path)
         report_path="$2"
         shift 2
@@ -71,16 +81,24 @@ if [ "$1" = "detect" ]; then
 
   if [ -n "$report_path" ]; then
     mode="\${FAKE_GITLEAKS_BASELINE_MODE:-findings}"
-    if [ "$mode" = "clean" ]; then
+    if [ "$mode" = "failure" ]; then
+      exit 1
+    fi
+    if [ -f prior ] && ! [ prior -ef .gitleaksignore ]; then
+      exit 1
+    fi
+    if [ "$mode" = "clean" ] || { [ "$source_path" = . ] && [ -s .gitleaksignore ]; }; then
       printf '[]\\n' > "$report_path"
       exit 0
     fi
-    printf '%s\\n' '[' > "$report_path"
-    printf '%s\\n' '  {"Fingerprint":"fingerprint-a"},' >> "$report_path"
-    printf '%s\\n' '  {"Fingerprint":"fingerprint-a"},' >> "$report_path"
-    printf '%s\\n' '  {"Fingerprint":"fingerprint-b"}' >> "$report_path"
-    printf '%s\\n' ']' >> "$report_path"
-    exit 1
+    prefix=""
+    if [ "$source_path" != . ]; then prefix="$source_path/"; fi
+    printf '[\\n' > "$report_path"
+    printf '  {"Fingerprint":"%sfingerprint-a"},\\n' "$prefix" >> "$report_path"
+    printf '  {"Fingerprint":"%sfingerprint-a"},\\n' "$prefix" >> "$report_path"
+    printf '  {"Fingerprint":"%sfingerprint-b"}\\n' "$prefix" >> "$report_path"
+    printf ']\\n' >> "$report_path"
+    exit "$findings_status"
   fi
 
   exit "\${FAKE_GITLEAKS_SCAN_STATUS:-0}"
@@ -145,6 +163,36 @@ describe("scripts/setup-gitleaks.sh", () => {
         });
         expect(result.status).toBe(missingHook ? 1 : 0);
         expect(fs.readFileSync(baseline, "utf8")).toBe("prior-fingerprint\n");
+      } finally {
+        fs.rmSync(repo.root, { recursive: true, force: true });
+      }
+    });
+  }
+
+  for (const mode of ["failure", "findings"]) {
+    it(`preserves all fingerprints during regeneration with ${mode}`, () => {
+      const repo = createTempRepo();
+      try {
+        const baseline = path.join(repo.root, ".gitleaksignore");
+        const fingerprints = "fingerprint-a\nfingerprint-b\n";
+        const prior = fingerprints + "obsolete\n";
+        fs.writeFileSync(baseline, prior);
+        fs.linkSync(baseline, path.join(repo.root, "prior"));
+        const inode = fs.statSync(baseline).ino;
+        installFakeGitleaks(repo.fakeBin, repo.logsDir);
+        installFakePreCommit(repo.fakeBin, repo.logsDir);
+        const result = runSetupGitleaks({
+          repoRoot: repo.root,
+          scriptPath: repo.scriptPath,
+          pathPrefix: [repo.fakeBin],
+          args: ["--create-baseline"],
+          stdin: "y\n",
+          env: { FAKE_GITLEAKS_BASELINE_MODE: mode },
+        });
+
+        expect(result.status).toBe(mode === "failure" ? 1 : 0);
+        expect(fs.readFileSync(baseline, "utf8")).toBe(mode === "failure" ? prior : fingerprints);
+        if (mode === "failure") expect(fs.statSync(baseline).ino).toBe(inode);
       } finally {
         fs.rmSync(repo.root, { recursive: true, force: true });
       }
