@@ -8,5 +8,48 @@
       }
     }
   },
+  "permission": {
+    "edit": "allow",
+    "external_directory": {
+      "*": "ask",
+      "~/src/*": "allow",
+      "~/.t3/worktrees/*": "allow"
+    },
+    "bash": {
+      "*": "ask",
+      "ls": "allow",
+      "ls *": "allow",
+      "cat *": "allow",
+      "head *": "allow",
+      "tail *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "fd *": "allow",
+      "find *": "allow",
+      "pwd": "allow",
+      "echo *": "allow",
+      "which *": "allow",
+      "wc *": "allow",
+      "jq *": "allow",
+      "git *": "allow",
+      "gh *": "allow",
+      "mise *": "allow",
+      "pnpm *": "allow",
+      "npm *": "allow",
+      "npx *": "allow",
+      "node *": "allow",
+      "cargo *": "allow",
+      "python3 *": "allow",
+      "make *": "allow",
+      "rm -rf *": "deny",
+      "rm -fr *": "deny",
+      "sudo *": "deny",
+      "git push --force*": "ask",
+      "git push -f*": "ask",
+      "git reset --hard*": "ask",
+      "git clean -f*": "ask",
+      "git checkout -- *": "ask"
+    }
+  },
   "$schema": "https://opencode.ai/config.json"
 }
