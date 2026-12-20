@@ -132,7 +132,7 @@ create_baseline() {
     esac
   fi
 
-  cd "$CONFIG_ROOT" || exit 1
+  cd "$SCRIPT_DIR" || exit 1
 
   baseline_dir=$(mktemp -d "${TMPDIR:-/tmp}/gitleaks-baseline.XXXXXX")
   candidate=""
@@ -141,7 +141,7 @@ create_baseline() {
 
   scan_status=0
   run_gitleaks_detect \
-    --source "$CONFIG_ROOT" \
+    --source .. \
     --exit-code 42 \
     --report-format json \
     --report-path "$baseline_dir/report" >"$baseline_dir/log" 2>&1 || scan_status=$?
@@ -151,12 +151,11 @@ create_baseline() {
       write_gitleaksignore_header >"$candidate"
       ;;
     42)
-      BASELINE_ROOT="$CONFIG_ROOT" awk '
+      awk '
         /"Fingerprint"[[:space:]]*:/ {
           sub(/.*"Fingerprint"[[:space:]]*:[[:space:]]*"/, "")
           sub(/".*/, "")
-          prefix = ENVIRON["BASELINE_ROOT"] "/"
-          if (index($0, prefix) == 1) $0 = substr($0, length(prefix) + 1)
+          sub(/^[.][.]\//, "")
           if (NF && !seen[$0]++) print
         }
       ' "$baseline_dir/report" >"$candidate"

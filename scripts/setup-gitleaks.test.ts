@@ -10,13 +10,15 @@ import { makeExecutable } from "./test-helpers.ts";
 
 const sourceScript = repoFile("scripts", "setup-gitleaks.sh");
 
-const createTempRepo = (): {
+const createTempRepo = (
+  prefix = "setup-gitleaks-test-",
+): {
   root: string;
   scriptPath: string;
   fakeBin: string;
   logsDir: string;
 } => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "setup-gitleaks-test-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   const scriptsDir = path.join(root, "scripts");
   const fakeBin = path.join(root, "bin");
   const logsDir = path.join(root, "logs");
@@ -84,7 +86,7 @@ if [ "$1" = "detect" ]; then
     if [ "$mode" = "failure" ]; then
       exit 1
     fi
-    if [ -f prior ] && ! [ prior -ef .gitleaksignore ]; then
+    if [ -f "$source_path/prior" ] && ! [ "$source_path/prior" -ef "$source_path/.gitleaksignore" ]; then
       exit 1
     fi
     if [ "$mode" = "clean" ] || { [ "$source_path" = . ] && [ -s .gitleaksignore ]; }; then
@@ -198,6 +200,44 @@ describe("scripts/setup-gitleaks.sh", () => {
       }
     });
   }
+
+  const gitleaks = Bun.which("gitleaks");
+  it.skipIf(!gitleaks)(
+    "avoids redetection when the checkout path contains <",
+    () => {
+      if (!gitleaks) throw new Error("Missing gitleaks");
+      const repo = createTempRepo("angle<root-");
+      try {
+        installFakePreCommit(repo.fakeBin, repo.logsDir);
+        fs.symlinkSync(gitleaks, path.join(repo.fakeBin, "gitleaks"));
+        fs.writeFileSync(
+          path.join(repo.root, ".gitleaks.toml"),
+          '[[rules]]\nid="dummy"\ndescription="dummy"\nregex="DUMMYTEST[0-9]+"\n',
+        );
+        fs.writeFileSync(path.join(repo.root, "first"), "DUMMYTEST12345\n");
+        fs.writeFileSync(path.join(repo.root, "second"), "DUMMYTEST67890\n");
+        fs.writeFileSync(path.join(repo.root, ".gitleaksignore"), "first:dummy:1\n");
+        const scan = () =>
+          spawnSync(gitleaks, ["detect", "--no-git", "--exit-code", "42"], {
+            cwd: repo.root,
+            env: { HOME: repo.root, PATH: "/usr/bin:/bin" },
+          }).status;
+        expect(scan()).toBe(42);
+        const result = runSetupGitleaks({
+          repoRoot: repo.root,
+          scriptPath: repo.scriptPath,
+          pathPrefix: [repo.fakeBin],
+          args: ["--create-baseline"],
+          stdin: "y\n",
+        });
+        expect(result.status).toBe(0);
+        expect(scan()).toBe(0);
+      } finally {
+        fs.rmSync(repo.root, { recursive: true, force: true });
+      }
+    },
+    30000,
+  );
 
   it("prints help with --help", () => {
     const repo = createTempRepo();
