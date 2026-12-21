@@ -1,0 +1,274 @@
+#!/usr/bin/env bash
+
+# Manage the local llama-server instance serving Muse-Glimmer-1.5-30B for T3 Code.
+set -euo pipefail
+
+PID_FILE="/tmp/glimmer-llama-server.pid"
+LOG_FILE="/tmp/glimmer-llama-server.log"
+HOST="127.0.0.1"
+PORT="10101"
+BASE_URL="http://${HOST}:${PORT}"
+
+MODEL_HUB="$HOME/.magnitude/models/hub"
+MAIN_MODEL_DIR="${MODEL_HUB}/models--magnitudedev--Muse-Glimmer-1.5-30B-GGUF/snapshots"
+DFLASH_MODEL_DIR="${MODEL_HUB}/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots"
+
+usage() {
+  cat <<'USAGE'
+Usage: glimmer <up|down|status|logs>
+
+Commands:
+  up      Start llama-server (with DFlash-2 if present) and wait until ready
+  down    Stop llama-server, verify port 10101 is released, and show memory pressure
+  status  Show process status, PID, RSS, and /health response
+  logs    Show recent server logs (pass -f to follow)
+USAGE
+}
+
+resolve_main_model() {
+  local matches=()
+  shopt -s nullglob
+  matches=("${MAIN_MODEL_DIR}"/*/IQ3_XXS/Muse-Glimmer-1.5-30B-IQ3_XXS.gguf)
+  shopt -u nullglob
+  if [ "${#matches[@]}" -eq 0 ]; then
+    return 1
+  fi
+  printf "%s\n" "${matches[0]}"
+}
+
+resolve_dflash_model() {
+  local matches=()
+  shopt -s nullglob
+  matches=("${DFLASH_MODEL_DIR}"/*/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf)
+  shopt -u nullglob
+  if [ "${#matches[@]}" -eq 0 ]; then
+    return 1
+  fi
+  printf "%s\n" "${matches[0]}"
+}
+
+read_pid() {
+  if [ ! -f "$PID_FILE" ]; then
+    return 1
+  fi
+  local pid
+  pid="$(tr -d "[:space:]" <"$PID_FILE")"
+  if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
+    return 1
+  fi
+  printf "%s\n" "$pid"
+}
+
+is_running() {
+  local pid
+  pid="$(read_pid)" || return 1
+  kill -0 "$pid" 2>/dev/null
+}
+
+port_in_use() {
+  lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1
+}
+
+cmd_up() {
+  local pid
+  if is_running; then
+    pid="$(read_pid)"
+    echo "glimmer: already running (pid=${pid}, url=${BASE_URL})"
+    return 0
+  fi
+
+  if [ -f "$PID_FILE" ]; then
+    rm -f "$PID_FILE"
+  fi
+
+  if port_in_use; then
+    echo "glimmer: port ${PORT} is already in use by another process" >&2
+    lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >&2 || true
+    return 1
+  fi
+
+  if ! command -v llama-server >/dev/null 2>&1; then
+    echo "glimmer: llama-server not found in PATH" >&2
+    return 1
+  fi
+
+  local main_model
+  if ! main_model="$(resolve_main_model)"; then
+    echo "glimmer: main model not found under ${MAIN_MODEL_DIR}" >&2
+    return 1
+  fi
+
+  local args=(
+    -m "$main_model"
+    -ub 1024
+    -c 65536
+    -np 2
+    --reasoning-format deepseek
+    --reasoning-effort low
+    --host "$HOST"
+    --port "$PORT"
+  )
+
+  local dflash_model=""
+  if dflash_model="$(resolve_dflash_model)"; then
+    args+=(
+      --model-draft "$dflash_model"
+      --spec-type draft-dflash2
+      --spec-draft-n-max 7
+    )
+    echo "glimmer: starting llama-server with DFlash-2..."
+  else
+    echo "glimmer: DFlash-2 draft model not found; starting llama-server standalone..."
+  fi
+
+  nohup llama-server "${args[@]}" >"$LOG_FILE" 2>&1 </dev/null &
+  pid=$!
+  printf "%s\n" "$pid" >"$PID_FILE"
+
+  local waited=0
+  local timeout=180
+  while [ "$waited" -lt "$timeout" ]; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      echo "glimmer: llama-server exited unexpectedly (see ${LOG_FILE})" >&2
+      rm -f "$PID_FILE"
+      tail -n 30 "$LOG_FILE" >&2 || true
+      return 1
+    fi
+    if curl -sf --max-time 2 "${BASE_URL}/v1/models" >/dev/null 2>&1; then
+      echo "glimmer: ready (pid=${pid}, url=${BASE_URL}, waited=${waited}s, log=${LOG_FILE})"
+      return 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  echo "glimmer: timed out after ${timeout}s waiting for ${BASE_URL}/v1/models (pid=${pid}, log=${LOG_FILE})" >&2
+  return 1
+}
+
+cmd_down() {
+  local pid
+  if ! is_running; then
+    if [ -f "$PID_FILE" ]; then
+      rm -f "$PID_FILE"
+      echo "glimmer: not running (removed stale pid file)"
+    else
+      echo "glimmer: not running"
+    fi
+    if port_in_use; then
+      echo "glimmer: warning: port ${PORT} is still in use by another process" >&2
+      lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >&2 || true
+    else
+      echo "glimmer: port ${PORT} is free"
+    fi
+    memory_pressure -Q || true
+    return 0
+  fi
+
+  pid="$(read_pid)"
+  echo "glimmer: stopping llama-server (pid=${pid})..."
+  kill "$pid" 2>/dev/null || true
+
+  local waited=0
+  while [ "$waited" -lt 15 ]; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      break
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "glimmer: sending SIGKILL to pid=${pid}..."
+    kill -9 "$pid" 2>/dev/null || true
+    sleep 1
+  fi
+
+  rm -f "$PID_FILE"
+
+  local pwait=0
+  while [ "$pwait" -lt 5 ] && port_in_use; do
+    sleep 1
+    pwait=$((pwait + 1))
+  done
+
+  if port_in_use; then
+    echo "glimmer: warning: port ${PORT} is still listening" >&2
+    lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >&2 || true
+  else
+    echo "glimmer: stopped (port ${PORT} released)"
+  fi
+  memory_pressure -Q || true
+}
+
+cmd_status() {
+  local pid
+  if ! is_running; then
+    if [ -f "$PID_FILE" ]; then
+      echo "glimmer: stopped (stale pid file: ${PID_FILE})"
+    else
+      echo "glimmer: stopped"
+    fi
+    if port_in_use; then
+      echo "port ${PORT}: in use by another process"
+      lsof -nP -iTCP:"$PORT" -sTCP:LISTEN || true
+    else
+      echo "port ${PORT}: free"
+    fi
+    return 0
+  fi
+
+  pid="$(read_pid)"
+  local rss_kb rss_mb health
+  rss_kb="$(ps -o rss= -p "$pid" 2>/dev/null | tr -d "[:space:]" || echo "0")"
+  rss_mb="$(awk -v kb="${rss_kb:-0}" 'BEGIN { printf "%.1f MiB", kb / 1024 }')"
+  health="$(curl -sS --max-time 2 "${BASE_URL}/health" 2>&1 || true)"
+
+  echo "glimmer: running"
+  echo "  pid:    ${pid}"
+  echo "  url:    ${BASE_URL}"
+  echo "  rss:    ${rss_mb}"
+  echo "  health: ${health}"
+  echo "  log:    ${LOG_FILE}"
+}
+
+cmd_logs() {
+  if [ ! -f "$LOG_FILE" ]; then
+    echo "glimmer: no log file at ${LOG_FILE}"
+    return 0
+  fi
+  if [ "${1:-}" = "-f" ]; then
+    tail -f "$LOG_FILE"
+  else
+    tail -n "${1:-80}" "$LOG_FILE"
+  fi
+}
+
+main() {
+  local subcmd="${1:-}"
+  case "$subcmd" in
+    up)
+      cmd_up
+      ;;
+    down)
+      cmd_down
+      ;;
+    status)
+      cmd_status
+      ;;
+    logs)
+      shift
+      cmd_logs "$@"
+      ;;
+    -h | --help | "")
+      usage
+      ;;
+    *)
+      echo "glimmer: unknown command: ${subcmd}" >&2
+      usage >&2
+      return 1
+      ;;
+  esac
+}
+
+main "$@"
