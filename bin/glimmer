@@ -59,25 +59,37 @@ resolve_dflash_model() {
 }
 
 read_pid() {
-  if [ ! -f "$PID_FILE" ]; then
-    return 1
+  [ -f "$PID_FILE" ] || return 1
+  {
+    IFS= read -r pid || return 1
+    IFS= read -r started || return 1
+  } <"$PID_FILE"
+  [[ "$pid" =~ ^[1-9][0-9]*$ && -n "$started" ]]
+}
+
+remove_pid() {
+  if [[ -f "$PID_FILE" && "$(<"$PID_FILE")" == "$1"$'\n'"$2" ]]; then
+    rm -f "$PID_FILE"
   fi
-  local pid
-  pid="$(tr -d "[:space:]" <"$PID_FILE")"
-  if [[ ! "$pid" =~ ^[1-9][0-9]*$ ]]; then
-    return 1
-  fi
-  printf "%s\n" "$pid"
+}
+
+start_time() {
+  LC_ALL=C ps -o lstart= -p "$1"
 }
 
 is_running() {
-  local pid="$1" comm
-  if kill -0 "$pid" 2>/dev/null && comm="$(ps -o comm= -p "$pid" 2>/dev/null)" && [[ "${comm##*/}" == llama-server ]]; then
-    return 0
+  local pid="$1" started="$2" comm current
+  if kill -0 "$pid" 2>/dev/null; then
+    if ! comm="$(ps -o comm= -p "$pid")" || [[ -z "$comm" ]] \
+      || ! current="$(start_time "$pid")" || [[ -z "$current" ]]; then
+      echo "glimmer: cannot verify process (pid=${pid})" >&2
+      exit 1
+    fi
+    if [[ "${comm##*/}" == llama-server && "$current" == "$started" ]]; then
+      return 0
+    fi
   fi
-  if [[ "$(read_pid)" == "$pid" ]]; then
-    rm -f "$PID_FILE"
-  fi
+  remove_pid "$pid" "$started"
   return 1
 }
 
@@ -92,8 +104,8 @@ port_in_use() {
 }
 
 cmd_up() {
-  local pid
-  if pid="$(read_pid)" && is_running "$pid"; then
+  local pid started
+  if read_pid && is_running "$pid" "$started"; then
     if is_healthy; then
       echo "glimmer: already running (pid=${pid}, url=${BASE_URL})"
       return 0
@@ -101,7 +113,7 @@ cmd_up() {
     echo "glimmer: process is running (pid=${pid}), waiting for /health..."
     local waited_existing=0
     while [ "$waited_existing" -lt 180 ]; do
-      if ! is_running "$pid"; then
+      if ! is_running "$pid" "$started"; then
         echo "glimmer: llama-server exited while starting (see ${LOG_FILE})" >&2
         return 1
       fi
@@ -166,13 +178,17 @@ cmd_up() {
 
   nohup llama-server "${args[@]}" >"$LOG_FILE" 2>&1 </dev/null &
   pid=$!
-  printf "%s\n" "$pid" >"$PID_FILE"
+  if ! started="$(start_time "$pid")" || [[ -z "$started" ]]; then
+    echo "glimmer: cannot determine start time (pid=${pid})" >&2
+    return 1
+  fi
+  printf "%s\n%s\n" "$pid" "$started" >"$PID_FILE"
 
   sleep 1
   local waited=1
   local timeout=180
   while [ "$waited" -lt "$timeout" ]; do
-    if ! is_running "$pid"; then
+    if ! is_running "$pid" "$started"; then
       echo "glimmer: llama-server exited unexpectedly (see ${LOG_FILE})" >&2
       tail -n 30 "$LOG_FILE" >&2 || true
       return 1
@@ -236,8 +252,8 @@ cmd_run() {
 }
 
 cmd_down() {
-  local pid
-  if ! pid="$(read_pid)" || ! is_running "$pid"; then
+  local pid started
+  if ! read_pid || ! is_running "$pid" "$started"; then
     if [ -f "$PID_FILE" ]; then
       rm -f "$PID_FILE"
       echo "glimmer: not running (removed stale pid file)"
@@ -259,22 +275,20 @@ cmd_down() {
 
   local waited=0
   while [ "$waited" -lt 15 ]; do
-    if ! is_running "$pid"; then
+    if ! is_running "$pid" "$started"; then
       break
     fi
     sleep 1
     waited=$((waited + 1))
   done
 
-  if is_running "$pid"; then
+  if is_running "$pid" "$started"; then
     echo "glimmer: sending SIGKILL to pid=${pid}..."
     kill -9 "$pid" 2>/dev/null || true
     sleep 1
   fi
 
-  if [[ "$(read_pid)" == "$pid" ]]; then
-    rm -f "$PID_FILE"
-  fi
+  remove_pid "$pid" "$started"
 
   local pwait=0
   while [ "$pwait" -lt 5 ] && port_in_use; do
@@ -292,8 +306,8 @@ cmd_down() {
 }
 
 cmd_status() {
-  local pid
-  if ! pid="$(read_pid)" || ! is_running "$pid"; then
+  local pid started
+  if ! read_pid || ! is_running "$pid" "$started"; then
     if [ -f "$PID_FILE" ]; then
       echo "glimmer: stopped (stale pid file: ${PID_FILE})"
     else

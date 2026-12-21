@@ -8,17 +8,27 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 describe.skipIf(process.platform === "win32")("bin/glimmer", () => {
-  async function runWithStalePid(command: "down" | "up") {
+  async function runWithStalePid(command: "down" | "up", sameName = false) {
     const home = mkdtempSync(join(tmpdir(), "glimmer-"));
     const other = Bun.spawn(["sleep", "45"]);
     try {
       const dir = join(home, ".claude-glimmer");
       mkdirSync(dir);
       const pidFile = join(dir, "glimmer-llama-server.pid");
-      writeFileSync(pidFile, String(other.pid));
+      writeFileSync(pidFile, `${other.pid}\nMon Dec 21 10:00:00 2026\n`);
       const stub = (name: string, body: string) =>
         writeFileSync(join(home, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-      stub("ps", 'if [ "$4" = "$OTHER_PID" ]; then echo sleep; else echo llama-server; fi');
+      stub(
+        "ps",
+        `
+if [ "$2" = lstart= ]; then
+  echo "Mon Dec 21 10:00:${sameName ? "01" : "00"} 2026"
+elif [ "$4" = "$OTHER_PID" ]; then
+  echo ${sameName ? "llama-server" : "sleep"}
+else
+  echo llama-server
+fi`,
+      );
       stub("llama-server", 'echo ready > "$HOME/ready"; while [ -d "$HOME" ]; do sleep 1; done');
       stub("curl", `[ -f "$HOME/ready" ] && echo '{"status":"ok"}'`);
       const modelDir = join(
@@ -38,7 +48,7 @@ describe.skipIf(process.platform === "win32")("bin/glimmer", () => {
         expect(other.signalCode).toBeNull();
       } else {
         expect(result.stdout).toContain("glimmer: ready");
-        expect(readFileSync(pidFile, "utf8").trim()).not.toBe(String(other.pid));
+        expect(readFileSync(pidFile, "utf8").split("\n")[0]).not.toBe(String(other.pid));
       }
     } finally {
       other.kill();
@@ -48,5 +58,6 @@ describe.skipIf(process.platform === "win32")("bin/glimmer", () => {
   }
 
   it("leaves an unrelated process alive on down", () => runWithStalePid("down"), 30000);
+  it("leaves a same-name process with a different start time alive", () => runWithStalePid("down", true), 30000);
   it("starts a new server without waiting on a reused PID", () => runWithStalePid("up"), 30000);
 });
