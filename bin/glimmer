@@ -156,8 +156,12 @@ cmd_up() {
   local args=(
     -m "$main_model"
     -ub 1024
-    -c 65536
+    -c 131072
     -np 1
+    -fa on
+    -ctk q8_0
+    -ctv q8_0
+    --no-reasoning-preserve
     --reasoning-format deepseek
     --reasoning-effort low
     --host "$HOST"
