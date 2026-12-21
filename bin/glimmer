@@ -138,7 +138,7 @@ cmd_up() {
     -m "$main_model"
     -ub 1024
     -c 65536
-    -np 2
+    -np 1
     --reasoning-format deepseek
     --reasoning-effort low
     --host "$HOST"
