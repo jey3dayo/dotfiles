@@ -1,7 +1,33 @@
 {
   "permissions": {
     "defaultMode": "acceptEdits",
-    "allow": ["Bash(hash -r)", "Bash(~/.local/share/nvim/mason/packages/typos/typos:*)"]
+    "allow": [
+      "Bash(hash -r)",
+      "Bash(~/.local/share/nvim/mason/packages/typos/typos:*)",
+      "mcp__t3-code__t3_thread_list",
+      "mcp__t3-code__t3_thread_read",
+      "mcp__t3-code__t3_thread_search",
+      "mcp__t3-code__task_status",
+      "mcp__t3-code__pull_request_read",
+      "mcp__t3-code__pull_request_list",
+      "mcp__t3-code__orchestrator_capabilities",
+      "mcp__t3-code__t3_pending_request",
+      "mcp__t3-code__send_to_user",
+      "mcp__t3-code__t3_background_wait",
+      "mcp__t3-code__watch_pull_request",
+      "mcp__t3-code__unwatch_pull_request",
+      "mcp__t3-code__link_pull_request",
+      "mcp__t3-code__link_pull_requests",
+      "mcp__t3-code__t3_thread_organize",
+      "mcp__claude_ai_Slack__slack_read_channel",
+      "mcp__claude_ai_Slack__slack_read_thread",
+      "mcp__claude_ai_Slack__slack_search_channels",
+      "mcp__claude_ai_Slack__slack_search_public_and_private",
+      "mcp__sentry__search_issues",
+      "mcp__sentry__get_issue_details",
+      "mcp__claude_ai_Claude_Docs__read",
+      "mcp__claude_ai_Claude_Docs__guide"
+    ]
   },
   "cleanupPeriodDays": 120
 }
