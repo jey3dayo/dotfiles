@@ -82,7 +82,7 @@ yq = "latest"
 "cargo:similarity-css" = "0.5.0"
 "cargo:similarity-ts" = "0.5.0"
 # WSL glibc 不整合対策のため cargo backend (default-features=false) を使用
-"cargo:tree-sitter-cli" = { version = "0.27.2", default-features = "false" }
+"cargo:tree-sitter-cli" = { version = "0.27.3", default-features = "false" }
 
 # NPM Packages
 "npm:@anthropic-ai/mcpb" = "latest"
