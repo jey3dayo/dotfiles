@@ -95,7 +95,7 @@ is_running() {
 
 is_healthy() {
   local health
-  health="$(curl -sf --max-time 2 "${BASE_URL}/health" 2>/dev/null || true)"
+  health="$(curl -sf --noproxy '*' --max-time 2 "${BASE_URL}/health" 2>/dev/null || true)"
   [[ "$health" == *'"status":"ok"'* || "$health" == *'"status": "ok"'* ]]
 }
 
@@ -325,7 +325,7 @@ cmd_status() {
   local rss_kb rss_mb health
   rss_kb="$(ps -o rss= -p "$pid" 2>/dev/null | tr -d "[:space:]" || echo "0")"
   rss_mb="$(awk -v kb="${rss_kb:-0}" 'BEGIN { printf "%.1f MiB", kb / 1024 }')"
-  health="$(curl -sS --max-time 2 "${BASE_URL}/health" 2>&1 || true)"
+  health="$(curl -sS --noproxy '*' --max-time 2 "${BASE_URL}/health" 2>&1 || true)"
 
   echo "glimmer: running"
   echo "  pid:    ${pid}"
