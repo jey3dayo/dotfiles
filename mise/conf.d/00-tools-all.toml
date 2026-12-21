@@ -9,7 +9,7 @@ node = "26"
 "github:astral-sh/uv" = "latest"
 
 # Formatters / Linters
-"github:jdx/jactionlint" = "2.7.1"
+"github:jdx/jactionlint" = "2.7.2"
 biome = "latest"
 fd = "latest"
 gitleaks = "latest"
