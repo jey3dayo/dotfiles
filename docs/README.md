@@ -34,6 +34,7 @@ owner: dotfiles
   - [Config Reference](tools/mise-config.md) - backend 選定とバージョン固定の理由
 - [APM Workspace](tools/apm-workspace.md) - 共通スキル・エージェント・ガイドの編集元と配布先
 - [Claude Code プラグイン](../claude-plugins/README.md) - `claude:plugins` による設定の確認と反映
+- [Glimmer](tools/glimmer.md) - ローカル `llama.cpp` による Muse Glimmer 1.5 の機材別構成と起動スクリプト
 - [1Password CLI](tools/1password.md) - CLI 認証、環境変数の 2 層管理、service account の運用
 
 ### Shell and development tools
