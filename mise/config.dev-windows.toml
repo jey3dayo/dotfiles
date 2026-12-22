@@ -18,3 +18,6 @@ MD_EXCLUDES = "#node_modules #.worktrees #.apm/skills #.claude/skills #.claude/w
 [tools]
 # 共通 tools: conf.d/00-tools-all.toml（shellcheck / shfmt / yamllint は registry が Windows でも aqua / pipx に解決する）
 # 重ねる tools: config.interactive.toml / config.dev.toml (via MISE_ENV)
+
+[dotfiles]
+"~/models/start-glimmer-128k.bat" = { source = "~/.config/windows/start-glimmer-128k.bat", mode = "copy" }

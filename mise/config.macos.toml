@@ -160,6 +160,7 @@ cloudflare-cf = "latest"
 "~/Library/Services/RemoveQuarantine.workflow" = { source = "~/.config/macos/services/RemoveQuarantine.workflow", mode = "copy" }
 # Hammerspoon は XDG を探索せず ~/.hammerspoon/init.lua を既定で読む
 "~/.hammerspoon" = { source = "~/.config/hammerspoon", mode = "symlink" }
+"~/.local/bin/start-glimmer-llama.sh" = { source = "~/.config/bin/start-glimmer-llama.sh", mode = "symlink" }
 
 # macOS LaunchAgents（dev.mise.<name>.plist として ~/Library/LaunchAgents に配置）
 
