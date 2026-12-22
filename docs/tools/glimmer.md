@@ -59,6 +59,7 @@ Muse Glimmer 1.5 をローカルの `llama-server`（`llama.cpp`）で運用す�
 
 - リポジトリ内の配置: [`windows/start-glimmer-128k.bat`](../../windows/start-glimmer-128k.bat)
 - 配布宣言: [`mise/config.dev-windows.toml`](../../mise/config.dev-windows.toml) の `[dotfiles]` で `~/models/start-glimmer-128k.bat` へ copy として配布します（Windows の symlink 権限要件を避けるため copy）。
+- 適用コマンド: `windows/setup.ps1` は `mise install` のみを実行するため、配布を反映するには Windows 側で `mise dotfiles apply`（または `MISE_ENV=bun,interactive,dev,dev-windows mise dotfiles apply`）を実行します。
 - 既定の `llama-server.exe`: `%LOCALAPPDATA%\llama.cpp\llama-server.exe`（環境変数 `GLIMMER_LLAMA_SERVER` で上書き可能です）。
 - 既定のモデル配置: `%USERPROFILE%\models\` 配下の `*IQ3_XXS*.gguf` を先頭一致で解決します。実ファイル名は Windows 側で合わせるか、環境変数 `GLIMMER_MODEL_PATH` で明示指定します。
 - 既定のエンドポイント: `http://127.0.0.1:10101`（環境変数 `GLIMMER_LLAMA_PORT` で上書き可能です）。
