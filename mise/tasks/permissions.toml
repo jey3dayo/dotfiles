@@ -1,0 +1,14 @@
+["permissions:import"]
+description = "全ツールの shell 許可ルールを読み、policy 候補とレビューレポートを tmp/agent-permissions/ に出力"
+dir = "~/.config"
+run = "bun ./scripts/agent-permissions.ts import"
+
+["permissions:check"]
+description = "エージェント CLI の shell 許可ルールを agent-permissions/policy.json と照合"
+dir = "~/.config"
+run = "bun ./scripts/agent-permissions.ts check"
+
+["permissions:apply"]
+description = "agent-permissions/policy.json を opencode / Claude Code 系の設定へ反映"
+dir = "~/.config"
+run = "bun ./scripts/agent-permissions.ts apply"
