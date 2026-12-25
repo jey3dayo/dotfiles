@@ -80,6 +80,7 @@ Muse Glimmer 1.5 に加え、macOS では Qwen4 35B-A3B（`Qwen4-35B-A3B-UD-Q4_K
 - 既定のモデルエイリアスとエンドポイント: `qwen4-35b-a3b-ud-q4_k_xl`、`http://127.0.0.1:10103`。
 - Speculative decoding: `--spec-type draft-mtp --spec-draft-n-max 2` を使用し、ログは `~/.local/state/qwen4-llama/llama-server.log`（環境変数 `QWEN4_LOG_FILE` で上書き可能）に出力します。
 - 起動コマンド: `~/.local/bin/start-qwen4-llama.sh`
+- Claude Code からの利用: `CLAUDE_CONFIG_DIR="$HOME/.claude-qwen4" claude`（`~/.claude-qwen4/settings.json` のローカルエンドポイント設定を読み込ませる場合）
 
 ### Glimmer との使い分け
 
