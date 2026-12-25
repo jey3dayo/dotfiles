@@ -162,6 +162,7 @@ cloudflare-cf = "latest"
 "~/.hammerspoon" = { source = "~/.config/hammerspoon", mode = "symlink" }
 "~/.local/bin/start-glimmer-llama.sh" = { source = "~/.config/bin/start-glimmer-llama.sh", mode = "symlink" }
 "~/.local/bin/start-qwen4-llama.sh" = { source = "~/.config/bin/start-qwen4-llama.sh", mode = "symlink" }
+"~/.claude-glimmer/settings.json" = { source = "~/.config/claude-glimmer/settings.json", mode = "symlink" }
 "~/.claude-qwen4/settings.json" = { source = "~/.config/claude-qwen4/settings.json", mode = "symlink" }
 
 # macOS LaunchAgents（dev.mise.<name>.plist として ~/Library/LaunchAgents に配置）

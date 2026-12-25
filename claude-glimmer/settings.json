@@ -1,0 +1,14 @@
+{
+  "model": "muse-glimmer-1.5-dmix-iq3_m",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://127.0.0.1:10102",
+    "ANTHROPIC_AUTH_TOKEN": "dummy",
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "muse-glimmer-1.5-dmix-iq3_m",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "muse-glimmer-1.5-dmix-iq3_m",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "muse-glimmer-1.5-dmix-iq3_m"
+  },
+  "permissions": {
+    "allow": ["Bash(git:*)", "Bash(mise:*)", "Bash(cargo:*)", "Bash(pnpm:*)", "Bash(gh:*)", "Bash(node:*)"]
+  }
+}
