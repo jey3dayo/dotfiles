@@ -49,11 +49,18 @@ Muse Glimmer 1.5 をローカルの `llama-server`（`llama.cpp`）で運用す�
 
 ### macOS
 
-- リポジトリ内の配置: [`bin/start-glimmer-llama.sh`](../../bin/start-glimmer-llama.sh)
-- 配布宣言: [`mise/config.macos.toml`](../../mise/config.macos.toml) の `[dotfiles]` で `~/.local/bin/start-glimmer-llama.sh` へ symlink として配布します。
+- リポジトリ内の配置:
+  - 起動スクリプト: [`bin/start-glimmer-llama.sh`](../../bin/start-glimmer-llama.sh)
+  - Claude Code 向け provider 設定: [`claude-glimmer-dmix/settings.json`](../../claude-glimmer-dmix/settings.json)
+- 配布宣言: [`mise/config.macos.toml`](../../mise/config.macos.toml) の `[dotfiles]` で以下を symlink として配布します。
+  - `~/.local/bin/start-glimmer-llama.sh`
+  - `~/.claude-glimmer-dmix/settings.json`
 - 既定のモデル配置: `~/models/Muse-Glimmer-1.5-30B-12.4G-DMix-IQ3_M.gguf`（環境変数 `GLIMMER_MODEL_PATH` で上書き可能です）。
 - 既定の drafter 解決: `~/.magnitude/models/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/*/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` を自動探索します（環境変数 `GLIMMER_DRAFT_PATH` で上書き可能です）。
 - 既定のモデルエイリアスとエンドポイント: `muse-glimmer-1.5-dmix-iq3_m`、`http://127.0.0.1:10102`。
+- Claude Code からの利用: `CLAUDE_CONFIG_DIR="$HOME/.claude-glimmer-dmix" claude`（`~/.claude-glimmer-dmix/settings.json` のローカルエンドポイント設定を読み込ませる場合）
+- `~/.claude-glimmer-dmix/settings.json` はローカルエンドポイント（`http://127.0.0.1:10102`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名・`permissions.allow`（git/mise/cargo/pnpm/gh/node の Bash 許可）を含み、秘密情報は含みません。
+- `~/.claude-glimmer` は [`bin/glimmer`](../../bin/glimmer)（`glimmer` / `clg`、port `10101`）が `CLAUDE_CONFIG_DIR` として使うため、`settings.json` の `env` がランチャーの接続先を上書きしないよう 10102 用の設定は `~/.claude-glimmer-dmix` に分離しています。
 
 ### Windows
 
