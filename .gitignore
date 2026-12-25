@@ -229,6 +229,7 @@ claude/*
 cursor/cli-config.json
 cursor/chats/
 cursor/statsig-cache.json
+cursor/grok-switch-background.json
 .windsurfrules
 .clinerules
 .aider*
