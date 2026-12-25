@@ -107,6 +107,12 @@ function targetSpecs(): TargetSpec[] {
       required: false,
     },
     {
+      name: "claude-nexus",
+      path: path.join(home, ".claude-nexus", "settings.json"),
+      kind: "claude",
+      required: false,
+    },
+    {
       name: "claude-qwen4",
       path: path.join(home, ".claude-qwen4", "settings.json"),
       kind: "claude",

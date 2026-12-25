@@ -152,6 +152,30 @@ describe("agent-permissions.ts", () => {
     expect(run(root, "check").status).toBe(0);
   });
 
+  it("Nexus の接続設定を保って Bash ルールを同期する", () => {
+    const root = setup();
+    const nexusSettings = {
+      env: { ANTHROPIC_BASE_URL: "https://nexus.example" },
+      model: "nexus-test",
+      apiKeyHelper: "test-key-helper",
+    };
+    const nexus = writeFile(root, ".claude-nexus/settings.json", nexusSettings);
+
+    const check = run(root, "check");
+    expect(check.status).toBe(2);
+    expect(check.stdout).toContain("drift   claude-nexus:");
+    expect(run(root, "apply").status).toBe(0);
+    expect(readJson(nexus)).toEqual({
+      ...nexusSettings,
+      permissions: {
+        allow: ["Bash(pwd)", "Bash(git *)", "Bash(git -C * status*)"],
+        ask: ["Bash(git push --force *)"],
+        deny: ["Bash(sudo *)"],
+      },
+    });
+    expect(run(root, "check").status).toBe(0);
+  }, 30_000);
+
   it("後勝ちの規則を並べ替えると意味が変わる場合は import で報告する", () => {
     const root = setup();
     writeFile(root, ".config/opencode/opencode.json", {
