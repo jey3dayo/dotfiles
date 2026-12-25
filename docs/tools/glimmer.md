@@ -63,3 +63,26 @@ Muse Glimmer 1.5 をローカルの `llama-server`（`llama.cpp`）で運用す�
 - 既定の `llama-server.exe`: `%LOCALAPPDATA%\llama.cpp\llama-server.exe`（環境変数 `GLIMMER_LLAMA_SERVER` で上書き可能です）。
 - 既定のモデル配置: `%USERPROFILE%\models\` 配下の `*IQ3_XXS*.gguf` を先頭一致で解決します。実ファイル名は Windows 側で合わせるか、環境変数 `GLIMMER_MODEL_PATH` で明示指定します。
 - 既定のエンドポイント: `http://127.0.0.1:10101`（環境変数 `GLIMMER_LLAMA_PORT` で上書き可能です）。
+
+## Qwen4（macOS / port 10103）
+
+Muse Glimmer 1.5 に加え、macOS では Qwen4 35B-A3B（`Qwen4-35B-A3B-UD-Q4_K_XL`）もローカルの `llama-server` で運用します。
+
+### 起動方法と配布
+
+- リポジトリ内の配置:
+  - 起動スクリプト: [`bin/start-qwen4-llama.sh`](../../bin/start-qwen4-llama.sh)
+  - Claude Code 向け provider 設定: [`claude-qwen4/settings.json`](../../claude-qwen4/settings.json)
+- 配布宣言: [`mise/config.macos.toml`](../../mise/config.macos.toml) の `[dotfiles]` で以下を symlink として配布します。
+  - `~/.local/bin/start-qwen4-llama.sh`
+  - `~/.claude-qwen4/settings.json`
+- 既定のモデル配置: `~/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`（環境変数 `QWEN4_MODEL_PATH` で上書き可能です）。
+- 既定のモデルエイリアスとエンドポイント: `qwen4-35b-a3b-ud-q4_k_xl`、`http://127.0.0.1:10103`。
+- Speculative decoding: `--spec-type draft-mtp --spec-draft-n-max 2` を使用し、ログは `~/.local/state/qwen4-llama/llama-server.log`（環境変数 `QWEN4_LOG_FILE` で上書き可能）に出力します。
+- 起動コマンド: `~/.local/bin/start-qwen4-llama.sh`
+
+### Glimmer との使い分け
+
+- Glimmer (`10102`): 既定の軽量・高速なローカル推論枠（DMix `IQ3_M` + DFlash-2）。
+- Qwen4 (`10103`): `Q4_K_XL` 量子化の 35B-A3B モデルと MTP ドラフト（`draft-mtp`）を用いた別ポートのローカル推論枠。ポートが分かれているため Glimmer と独立して設定・起動できます。
+- `~/.claude-qwen4/settings.json` はローカルエンドポイント（`http://127.0.0.1:10103`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名のみを含み、秘密情報は含みません。
