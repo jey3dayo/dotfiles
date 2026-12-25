@@ -28,7 +28,7 @@ const policy = {
   shell: {
     default: "ask",
     allow: ["pwd", "git *", "git -C * status*"],
-    ask: ["git push --force *", "git push * :*"],
+    ask: ["git push --force *"],
     deny: ["sudo *"],
   },
 };
@@ -82,14 +82,13 @@ const setup = () => {
   return root;
 };
 
-describe("agent-permissions.py", () => {
+describe("agent-permissions.ts", () => {
   it("check は差分ありで 2、apply で反映し、再 check は 0 になる", () => {
     const root = setup();
 
     const check = run(root, "check");
     expect(check.status).toBe(2);
     expect(check.stdout).toContain("drift   opencode");
-    expect(check.stdout).toContain("git push * :*");
 
     const apply = run(root, "apply");
     expect(apply.status).toBe(0);
@@ -101,7 +100,6 @@ describe("agent-permissions.py", () => {
       "git *",
       "git -C * status*",
       "git push --force *",
-      "git push * :*",
       "sudo *",
     ]);
     expect(opencode.permission.bash["*"]).toBe("ask");
@@ -130,6 +128,40 @@ describe("agent-permissions.py", () => {
     expect(recheck.status).toBe(0);
     expect(recheck.stdout).toContain("差分なし");
   }, 30_000);
+
+  it("Claude で意味が変わる規則は全対象への書き込み前に拒否する", () => {
+    const root = setup();
+    const target = join(root, ".config/opencode/opencode.json");
+    const before = readFileSync(target);
+    writeFile(root, "policy.json", { ...policy, shell: { ...policy.shell, ask: ["git push * :*"] } });
+    for (const command of ["check", "apply"]) {
+      const result = run(root, command);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("git push * :*");
+    }
+    expect(readFileSync(target)).toEqual(before);
+  });
+
+  it("通常版がなくても Glimmer dmix の接続設定を保って同期する", () => {
+    const root = setup();
+    rmSync(join(root, ".claude-glimmer/settings.json"));
+    const dmix = writeFile(root, ".claude-glimmer-dmix/settings.json", { env: { endpoint: "dmix" } });
+    expect(run(root, "apply").status).toBe(0);
+    expect(readJson(dmix).env.endpoint).toBe("dmix");
+    expect(readJson(dmix).permissions.deny).toContain("Bash(sudo *)");
+    expect(run(root, "check").status).toBe(0);
+  });
+
+  it("後勝ちの規則を並べ替えると意味が変わる場合は import で報告する", () => {
+    const root = setup();
+    writeFile(root, ".config/opencode/opencode.json", {
+      permission: { bash: { "git *": "allow", "*": "ask" } },
+    });
+    expect(run(root, "import").status).toBe(0);
+    expect(readJson(join(root, "import/report.json")).unconvertible).toContainEqual(
+      expect.objectContaining({ tool: "opencode", rule: "*" }),
+    );
+  });
 
   it("opencode のルール順序だけの変更も drift として検出する", () => {
     const root = setup();

@@ -98,7 +98,13 @@ function targetSpecs(): TargetSpec[] {
       name: "claude-glimmer",
       path: path.join(home, ".claude-glimmer", "settings.json"),
       kind: "claude",
-      required: true,
+      required: false,
+    },
+    {
+      name: "claude-glimmer-dmix",
+      path: path.join(home, ".claude-glimmer-dmix", "settings.json"),
+      kind: "claude",
+      required: false,
     },
     {
       name: "claude-qwen4",
@@ -108,12 +114,20 @@ function targetSpecs(): TargetSpec[] {
     },
   ];
   if (isActiveConfigRepo()) {
-    specs.push({
-      name: "claude-qwen4-repo",
-      path: path.join(root, "claude-qwen4", "settings.json"),
-      kind: "claude",
-      required: false,
-    });
+    specs.push(
+      {
+        name: "claude-glimmer-dmix-repo",
+        path: path.join(root, "claude-glimmer-dmix", "settings.json"),
+        kind: "claude",
+        required: true,
+      },
+      {
+        name: "claude-qwen4-repo",
+        path: path.join(root, "claude-qwen4", "settings.json"),
+        kind: "claude",
+        required: false,
+      },
+    );
   }
   return specs;
 }
@@ -170,6 +184,9 @@ function loadPolicy(): { defaultEffect: Category; rules: ShellRules } {
       if (pattern === "*") {
         fail(`shell.${category} に '*' は置けない（default を使う）`);
       }
+      if (pattern.endsWith(":*")) {
+        fail(`shell.${category} の末尾 :* は Claude の予約構文と衝突する: ${pattern}`);
+      }
       if (pattern.includes("?")) {
         fail(`shell.${category} のパターンに '?' は使えない: ${pattern}`);
       }
@@ -199,12 +216,11 @@ function renderOpencode(data: JsonObject, defaultEffect: Category, rules: ShellR
   return data;
 }
 
-function renderClaude(data: JsonObject, rules: ShellRules): { data: JsonObject; skipped: string[] } {
+function renderClaude(data: JsonObject, rules: ShellRules): JsonObject {
   const existingPermissions = data.permissions ?? {};
   if (!isObject(existingPermissions)) {
     fail("Claude 設定の permissions がオブジェクトでない");
   }
-  const skipped: string[] = [];
   for (const category of CATEGORIES) {
     const existing = existingPermissions[category] ?? [];
     if (!Array.isArray(existing)) {
@@ -222,21 +238,11 @@ function renderClaude(data: JsonObject, rules: ShellRules): { data: JsonObject; 
         nonBash.push(item);
       }
     }
-    const generated: string[] = [];
-    for (const pattern of rules[category]) {
-      // Claude の末尾 :* は予約済みの prefix wildcard なので、衝突するパターンは出力しない
-      if (pattern.endsWith(":*")) {
-        if (!skipped.includes(pattern)) {
-          skipped.push(pattern);
-        }
-        continue;
-      }
-      generated.push(`Bash(${pattern})`);
-    }
+    const generated = rules[category].map((pattern) => `Bash(${pattern})`);
     existingPermissions[category] = [...generated, ...nonBash];
   }
   data.permissions = existingPermissions;
-  return { data, skipped };
+  return data;
 }
 
 function snapshotTargets(): SnapshotEntry[] {
@@ -275,37 +281,20 @@ function snapshotTargets(): SnapshotEntry[] {
   return entries;
 }
 
-function buildPlan(
-  entries: SnapshotEntry[],
-  defaultEffect: Category,
-  rules: ShellRules,
-): { plan: Array<{ entry: SnapshotEntry; updated: JsonObject }>; warnings: string[] } {
+function buildPlan(entries: SnapshotEntry[], defaultEffect: Category, rules: ShellRules) {
   const plan: Array<{ entry: SnapshotEntry; updated: JsonObject }> = [];
-  const warnings: string[] = [];
   for (const entry of entries) {
     const data = structuredClone(entry.data);
-    if (entry.kind === "opencode") {
-      const updated = renderOpencode(data, defaultEffect, rules);
-      if (JSON.stringify(updated) !== JSON.stringify(entry.data)) {
-        plan.push({ entry, updated });
-      }
-    } else {
-      const { data: updated, skipped } = renderClaude(data, rules);
-      for (const pattern of skipped) {
-        const warning = `${entry.name}: Claude の末尾 :* と衝突するためスキップ: ${pattern}`;
-        if (!warnings.includes(warning)) {
-          warnings.push(warning);
-        }
-      }
-      if (JSON.stringify(updated) !== JSON.stringify(entry.data)) {
-        plan.push({ entry, updated });
-      }
+    const updated = entry.kind === "opencode" ? renderOpencode(data, defaultEffect, rules) : renderClaude(data, rules);
+    if (JSON.stringify(updated) !== JSON.stringify(entry.data)) {
+      plan.push({ entry, updated });
     }
   }
-  return { plan, warnings };
+  return plan;
 }
 
-function replaceAtomic(file: string, content: Buffer, mode: number): void {
+function replaceAtomic(entry: SnapshotEntry, content: Buffer, expected: Buffer): void {
+  const { real: file, mode } = entry;
   const tmp = path.join(
     path.dirname(file),
     `.${path.basename(file)}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`,
@@ -318,6 +307,13 @@ function replaceAtomic(file: string, content: Buffer, mode: number): void {
     closeSync(fd);
     fd = undefined;
     chmodSync(tmp, mode);
+    if (
+      realpathSync(entry.path) !== file ||
+      (statSync(file).mode & 0o777) !== mode ||
+      !readFileSync(file).equals(expected)
+    ) {
+      fail(`並行変更を検出したため中止: ${file}`);
+    }
     renameSync(tmp, file);
   } finally {
     if (fd !== undefined) {
@@ -338,26 +334,21 @@ function replaceAtomic(file: string, content: Buffer, mode: number): void {
 }
 
 function applyPlan(plan: Array<{ entry: SnapshotEntry; updated: JsonObject }>): void {
-  for (const { entry } of plan) {
-    if (!readFileSync(entry.real).equals(entry.raw)) {
-      fail(`並行変更を検出したため中止: ${entry.real}`);
-    }
-  }
-  const backups: Array<{ real: string; raw: Buffer; mode: number }> = [];
+  const backups: Array<{ entry: SnapshotEntry; content: Buffer }> = [];
   try {
     for (const { entry, updated } of plan) {
       const content = Buffer.from(`${JSON.stringify(updated, null, 2)}\n`, "utf8");
-      replaceAtomic(entry.real, content, entry.mode);
-      backups.push({ real: entry.real, raw: entry.raw, mode: entry.mode });
+      replaceAtomic(entry, content, entry.raw);
+      backups.push({ entry, content });
       console.log(`updated ${entry.name}: ${entry.path}`);
     }
   } catch (error) {
     const rollbackFailed: string[] = [];
-    for (const backup of backups.reverse()) {
+    for (const { entry, content } of backups.reverse()) {
       try {
-        replaceAtomic(backup.real, backup.raw, backup.mode);
+        replaceAtomic(entry, entry.raw, content);
       } catch {
-        rollbackFailed.push(backup.real);
+        rollbackFailed.push(entry.real);
       }
     }
     if (rollbackFailed.length > 0) {
@@ -402,12 +393,27 @@ function parseOpencode(
     fail(`${tool}: permission.bash がない`);
   }
   let defaultEffect = "ask";
+  let highestRank = -1;
   for (const [pattern, effect] of Object.entries(bash)) {
     if (!isCategory(effect)) {
       fail(`${tool}: permission.bash の値が不正: '${pattern}' -> ${String(effect)}`);
     }
+    const rank = pattern === "*" ? 0 : RANK[effect];
+    if (rank < highestRank) {
+      unconvertible.push({
+        tool,
+        category: effect,
+        rule: pattern,
+        reason: "共通の規則順に並べ替えると優先順位が変わる可能性がある",
+      });
+    }
+    highestRank = Math.max(highestRank, rank);
     if (pattern === "*") {
       defaultEffect = effect;
+      continue;
+    }
+    if (pattern.endsWith(":*")) {
+      unconvertible.push({ tool, category: effect, rule: pattern, reason: "末尾 :* が Claude の予約構文と衝突する" });
       continue;
     }
     if (pattern.includes("?")) {
@@ -629,11 +635,8 @@ function runImport(): number {
 function runSync(apply: boolean): number {
   const { defaultEffect, rules } = loadPolicy();
   const entries = snapshotTargets();
-  const { plan, warnings } = buildPlan(entries, defaultEffect, rules);
+  const plan = buildPlan(entries, defaultEffect, rules);
   console.log(`policy: ${policyPath}`);
-  for (const warning of warnings) {
-    console.log(`warn    ${warning}`);
-  }
   const planned = new Set(plan.map(({ entry }) => entry.name));
   for (const entry of entries) {
     const state = planned.has(entry.name) ? "drift  " : "ok     ";
