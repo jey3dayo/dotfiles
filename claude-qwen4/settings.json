@@ -161,8 +161,6 @@
       "Bash(set -euo pipefail)",
       "Bash(set -o pipefail)",
       "Bash(ego-browser *)",
-      "Bash(~/.config/bin/rex-peek *)",
-      "Bash(/Users/t00114/.config/bin/rex-peek *)",
       "Bash(perman-aws-vault help *)",
       "Bash(aws iam get-role *)",
       "Bash(aws iam list-role-policies *)",
@@ -182,8 +180,6 @@
       "Bash(aws cloudformation describe-stack-events *)",
       "Bash(aws cloudformation describe-stack-resources *)",
       "Bash(aws cloudformation list-stacks *)",
-      "Bash(AWS_PROFILE=aws-caad-ndev-admin terraform plan *)",
-      "Bash(AWS_PROFILE=aws-caad-ndev-admin terraform show *)",
       "Bash(node *)"
     ],
     "ask": [

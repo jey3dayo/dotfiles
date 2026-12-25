@@ -153,8 +153,6 @@
       "set -euo pipefail",
       "set -o pipefail",
       "ego-browser *",
-      "~/.config/bin/rex-peek *",
-      "/Users/t00114/.config/bin/rex-peek *",
       "perman-aws-vault help *",
       "aws iam get-role *",
       "aws iam list-role-policies *",
@@ -174,8 +172,6 @@
       "aws cloudformation describe-stack-events *",
       "aws cloudformation describe-stack-resources *",
       "aws cloudformation list-stacks *",
-      "AWS_PROFILE=aws-caad-ndev-admin terraform plan *",
-      "AWS_PROFILE=aws-caad-ndev-admin terraform show *",
       "node *"
     ],
     "ask": [
