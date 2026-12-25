@@ -57,6 +57,11 @@ fi`,
     }
   }
 
+  it("does not distribute provider settings into the launcher CLAUDE_CONFIG_DIR", () => {
+    const macos = readFileSync(join(import.meta.dir, "../mise/config.macos.toml"), "utf8");
+    expect(macos).not.toMatch(/^"~\/\.claude-glimmer\/settings\.json"/m);
+  });
+
   it("leaves an unrelated process alive on down", () => runWithStalePid("down"), 30000);
   it("leaves a same-name process with a different start time alive", () => runWithStalePid("down", true), 30000);
   it("starts a new server without waiting on a reused PID", () => runWithStalePid("up"), 30000);
