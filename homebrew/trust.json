@@ -7,6 +7,5 @@
     "steipete/tap/peekaboo",
     "steipete/tap/remindctl"
   ],
-  "trustedtaps": ["steipete/tap", "voicevox/voicevox"],
-  "trustedcasks": ["penso/tap/herdr-gpui"]
+  "trustedtaps": ["steipete/tap", "voicevox/voicevox"]
 }
