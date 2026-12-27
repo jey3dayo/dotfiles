@@ -97,13 +97,13 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v6.1.1
         with:
-          version: "12.29.0"
+          version: "12.31.0"
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.6.1
+        uses: jdx/mise-action@v5.7.1
         with:
           # mise dotfiles / bootstrap を使うため 2026.7 以降が必要
-          version: "2026.12.5"
+          version: "2026.12.19"
           cache: true
 
       - name: Set up Lua 5.4 for luacheck
