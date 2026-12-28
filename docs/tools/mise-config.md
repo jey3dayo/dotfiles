@@ -20,7 +20,7 @@ owner: dotfiles
 
 ## Pins and Backend Choices
 
-### jactionlint
+### arbitre
 
 破壊的変更（breaking changes）に備えてバージョンを固定し、更新時に attestation を確認します。定義は [`mise/conf.d/00-tools-all.toml`](../../mise/conf.d/00-tools-all.toml) にあります。
 

@@ -150,7 +150,7 @@ test.each([
   ["aqua:k1LoW/git-wt", 'brew "k1low/tap/git-wt"', "brew:git-wt"],
   ["aqua:evilmartians/lefthook", 'brew "lefthook"', "brew:lefthook"],
   ["github:astral-sh/uv", 'brew "uv"', "brew:uv"],
-  ["github:jdx/jactionlint", 'cask "jdx/jactionlint/jactionlint"', "cask:jactionlint"],
+  ["github:jdx/arbitre", 'cask "jdx/arbitre/arbitre"', "cask:arbitre"],
   ["github:agavra/tuicr", 'brew "tuicr"', "brew:tuicr"],
   ["github:zenbu-labs/terminal-browser", 'cask "terminal-browser"', "cask:terminal-browser"],
   ["github:pranshuparmar/witr", 'brew "witr"', "brew:witr"],
@@ -181,7 +181,7 @@ test("Homebrew backend regression: accepts similarly named packages from differe
 "cargo:needle-cli" = "latest"
 "cargo:tree-sitter-cli" = "latest"
 "go:github.com/google/wire/cmd/wire" = "latest"
-"github:jdx/jactionlint" = "latest"`,
+"github:jdx/arbitre" = "latest"`,
       Brewfile: `brew "actionlint"
 brew "copilot"
 brew "needle"
