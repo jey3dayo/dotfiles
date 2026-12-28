@@ -50,7 +50,6 @@ cask "linearmouse"
 cask "mimestream"
 cask "notion"
 cask "notion-calendar"
-cask "obsidian"
 cask "ollama-app"
 cask "postman"
 cask "raycast"
@@ -74,15 +73,11 @@ mas "Apple Configurator", id: 1037126344
 mas "BetterSnapTool", id: 417375580
 mas "CommentScreen", id: 1450950860
 mas "DaisyDisk", id: 411643860
-mas "Darkroom", id: 953286746
 mas "Developer", id: 640199958
-mas "Howler Timer", id: 428846772
 mas "Keynote", id: 409183694
 mas "Kindle", id: 302584613
 mas "LINE", id: 539883307
 mas "Numbers", id: 409203825
-mas "Pages", id: 409201541
-mas "Perplexity", id: 6714467650
 mas "Reeder", id: 1529448980
 mas "Reeder", id: 6475002485
 mas "TestFlight", id: 899247664
