@@ -187,6 +187,7 @@ opencode/herdr-tui-session.js
 opencode/herdr-opencode/
 opencode/plugins/
 opencode/service.json
+opencode/opencode.jsonc
 op/
 jgit/
 raycast/
