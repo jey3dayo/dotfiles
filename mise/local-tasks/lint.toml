@@ -32,9 +32,9 @@ description = "Dockerfile をチェック（hadolint、--no-color オプショ�
 run = "bash ./mise/lib/lint-code.sh dockerfile"
 
 ["lint:actions"]
-description = "GitHub Actions ワークフローをチェック（jactionlint）"
+description = "GitHub Actions ワークフローをチェック（arbitre）"
 run = """
-jactionlint
+arbitre
 """
 
 # .github/workflows/actions.lock は手で編集せず、このタスクで再生成する。

@@ -62,9 +62,9 @@ pre-commit:
       glob: "*.toml"
       run: taplo format {staged_files}
       stage_fixed: true
-    - name: jactionlint
+    - name: arbitre
       glob: ".github/workflows/*.{yml,yaml}"
-      run: jactionlint {staged_files}
+      run: arbitre {staged_files}
     - name: biome
       glob: "*.{js,jsx,ts,tsx,json}"
       run: biome check --write --no-errors-on-unmatched {staged_files}
