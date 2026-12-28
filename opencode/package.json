@@ -5,7 +5,7 @@
   "overrides": {
     "cross-spawn": "^7.1.2",
     "toml": "^5.0.1",
-    "effect": "4.0.0-beta.103",
+    "effect": "4.2.2",
     "zod": "^4.6.6"
   }
 }
