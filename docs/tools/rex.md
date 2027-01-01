@@ -30,7 +30,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/rex.md`](../../.claude/
 ## プレフィックスの方針
 
 - プレフィックス: **`ctrl+x`** を使用します。`herdr` の `keys.prefix` を踏襲しています。
-- Ghostty との関係: Ghostty のリーダーキーは `ctrl+b` のため、Rex のプレフィックスと重なりません。
+- Ghostty との関係: Ghostty のプレフィックスは `ctrl+b` のため、Rex のプレフィックスと重なりません。
 - `Ctrl+X` の送出: `ctrl+x>ctrl+x` で、本来の `Ctrl+X` をペインへ送ります。
 
 ## `Ctrl+X` プレフィックス一覧
