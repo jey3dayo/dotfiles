@@ -1,5 +1,6 @@
 local mic_rules = require "mic_rules"
 local window_drag = require "window_drag"
+local window_keys = require "window_keys"
 
 local DEBOUNCE_SECONDS = 1.5
 local AUDIO_RETRY_LIMIT = 2
@@ -185,3 +186,4 @@ refresh_audio(AUDIO_RETRY_LIMIT)
 
 window_drag_tap = window_drag.new(hs)
 window_drag_tap:start()
+window_keys.bind(hs)

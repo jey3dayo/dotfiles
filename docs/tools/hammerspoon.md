@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Hammerspoon Configuration
-description: 接続状況に応じた既定の音声入出力の切り替えと、Ctrl+ドラッグでのウィンドウ移動を行う Hammerspoon 設定
+description: 接続状況に応じた既定の音声入出力の切り替えと、Ctrl+ドラッグやショートカットでのウィンドウ移動を行う Hammerspoon 設定
 resource: docs/tools/hammerspoon.md
 tags:
   - category/configuration
@@ -16,19 +16,21 @@ owner: dotfiles
 
 # Hammerspoon Configuration
 
-Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。また、Ctrl を押しながらの左ドラッグでウィンドウを移動します。
+Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。また、Ctrl を押しながらの左ドラッグでウィンドウを移動し、Ctrl+Shift+J/K/L/M で画面の半分に配置します。
 
 Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../.claude/rules/tools/hammerspoon.md) にあります。
 
 ## ファイル構成
 
-| ファイル                                                                               | 役割                                                                                                                                           |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`hammerspoon/init.lua`](../../hammerspoon/init.lua)                                   | ディスプレイ、オーディオデバイス、スリープ復帰、Zoom ウィンドウを監視し、既定の入出力デバイスを変更する。ウィンドウ移動の event tap を開始する |
-| [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                         | Zoom の会議状態を判定し、切り替え先の入出力デバイスを選ぶ。`hs.*` に依存しない純粋関数                                                         |
-| [`hammerspoon/window_drag.lua`](../../hammerspoon/window_drag.lua)                     | Ctrl+左ドラッグでウィンドウを移動する event tap。`hs` は引数で受け取る                                                                         |
-| [`spec/hammerspoon_window_drag_spec.lua`](../../spec/hammerspoon_window_drag_spec.lua) | ウィンドウ移動のテスト（`mise run test:lua`）                                                                                                  |
-| [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua)     | 判定ロジックのテスト（`mise run test:lua`）                                                                                                    |
+| ファイル                                                                               | 役割                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`hammerspoon/init.lua`](../../hammerspoon/init.lua)                                   | ディスプレイ、オーディオデバイス、スリープ復帰、Zoom ウィンドウを監視し、既定の入出力デバイスを変更する。ウィンドウ移動の event tap を開始し、配置ショートカットを登録する |
+| [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                         | Zoom の会議状態を判定し、切り替え先の入出力デバイスを選ぶ。`hs.*` に依存しない純粋関数                                                                                     |
+| [`hammerspoon/window_drag.lua`](../../hammerspoon/window_drag.lua)                     | Ctrl+左ドラッグでウィンドウを移動する event tap。`hs` は引数で受け取る                                                                                                     |
+| [`spec/hammerspoon_window_drag_spec.lua`](../../spec/hammerspoon_window_drag_spec.lua) | ウィンドウ移動のテスト（`mise run test:lua`）                                                                                                                              |
+| [`hammerspoon/window_keys.lua`](../../hammerspoon/window_keys.lua)                     | ウィンドウを半分に配置するショートカット。`hs` は引数で受け取る                                                                                                            |
+| [`spec/hammerspoon_window_keys_spec.lua`](../../spec/hammerspoon_window_keys_spec.lua) | 配置ショートカットのテスト（`mise run test:lua`）                                                                                                                          |
+| [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua)     | 判定ロジックのテスト（`mise run test:lua`）                                                                                                                                |
 
 ## 切り替えルール
 
@@ -67,6 +69,21 @@ Ctrl だけを押しながら、ウィンドウのどこかを左ドラッグす
 - ウィンドウ上では、アプリ独自の Ctrl+ドラッグ操作は使えません。
 - Hammerspoon にアクセシビリティ権限が必要です。権限を許可した後は「Reload Config」を実行してください。
 
+## ウィンドウの半分配置
+
+フォーカス中のウィンドウを、そのウィンドウがある画面のメニューバーと Dock を除いた領域の半分に配置します。
+
+| キー         | 配置   |
+| ------------ | ------ |
+| Ctrl+Shift+J | 左半分 |
+| Ctrl+Shift+K | 上半分 |
+| Ctrl+Shift+L | 右半分 |
+| Ctrl+Shift+M | 下半分 |
+
+- フォーカス中のウィンドウがない場合と、フルスクリーンの場合は何もしません。
+- Ctrl+Shift+J/K/L/M はグローバルに取られ、前面アプリには届きません。macOS の日本語入力で Ctrl+Shift+J/K/L を使う入力モードの切り替えも、この割り当てが優先される可能性があります。
+- アプリの最小サイズが半分より大きいウィンドウは、画面からはみ出す場合があります。
+
 ## 導入
 
 1. `brew bundle --file="$HOME/.config/Brewfile"` で `Brewfile` の cask `hammerspoon` を入れます。`mise bootstrap` は `[bootstrap.packages]` の formula だけを扱うため、この cask は入りません。
@@ -89,4 +106,4 @@ Hammerspoon 1.1.1 のソースでは、設定ファイルの既定値は `~/.ham
 - watcher、ウィンドウフィルター、ポーリングタイマー、event tap はグローバル変数に保持しています。設定の読み込み後も GC で回収されずに動作します。[Hammerspoon Getting Started](https://www.hammerspoon.org/go/)
 - 蓋を閉じて外部ディスプレイ 1 枚を使うクラムシェルでも、`DELL P3425WE` なら自宅、`DELL S3423DWC` なら会社のルールを適用します。その他の外部ディスプレイが 1 枚の場合は MacBook 単体と判定し、内蔵スピーカーの音量も 0 にします。
 - Zoom の会議ウィンドウは `hs.window.filter` が追跡した一覧から判定します。Hammerspoon の起動・再読み込み時に別の Mission Control Space にあった会議ウィンドウは、まだ追跡されず会議外と判定される場合があります。会議中に Space を移動しても、追跡済みのウィンドウは会議中のままです。
-- テストでは入出力デバイスの選択、会議タイトルの判定、watcher とタイマーの登録、オーディオデバイス増減イベントへの反応を確認します。AirPods の接続・切断、会社ディスプレイ、Zoom 会議での切り替えは実機で確認します。ウィンドウ移動はテストで状態遷移とイベントの再投入を確認し、実際のドラッグと右クリックメニューは実機で確認します。
+- テストでは入出力デバイスの選択、会議タイトルの判定、watcher とタイマーの登録、オーディオデバイス増減イベントへの反応を確認します。AirPods の接続・切断、会社ディスプレイ、Zoom 会議での切り替えは実機で確認します。ウィンドウ移動はテストで状態遷移とイベントの再投入を確認し、実際のドラッグと右クリックメニューは実機で確認します。配置ショートカットはテストで配置先の計算を確認し、キー登録と実際の配置は実機で確認します。

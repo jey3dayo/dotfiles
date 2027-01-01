@@ -19,6 +19,7 @@ local function load_config()
       watcher = watcher_api(),
     },
     caffeinate = { watcher = caffeinate },
+    hotkey = { bind = spy.new(function() end) },
     eventtap = {
       event = {
         types = { leftMouseDown = 1, leftMouseUp = 2, leftMouseDragged = 6 },
@@ -124,6 +125,11 @@ describe("hammerspoon mic watchers", function()
     assert.is_not_nil(tap)
     assert.spy(env.hs.eventtap.new).was.returned_with(tap)
     assert.spy(tap.start).was.called_with(tap)
+  end)
+
+  it("binds the window placement hotkeys", function()
+    local env = load_config()
+    assert.spy(env.hs.hotkey.bind).was.called(4)
   end)
 
   it("schedules a refresh for audio device list changes only", function()
