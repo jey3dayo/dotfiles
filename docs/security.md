@@ -73,11 +73,13 @@ gh/hosts.yml
 2. 環境固有の設定は `.gitignore` に追加し、必要に応じて `.example` ファイルを用意します。
 3. 一時ファイルやキャッシュも `.gitignore` に追加します。
 
+リポジトリのルート（`~/.config`）で、次のように除外パターンを追加し、ダミー値で設定例を作ります。
+
 ```bash
-# 新ツール newtool の例
-echo "**/.config/newtool/credentials" >> .gitignore
-echo "**/.config/newtool/*.local" >> .gitignore
-cp .config/newtool/config.local .config/newtool/config.local.example
+ls -la newtool/ | grep -E "(credential|secret|token|key)"
+echo "newtool/credentials" >> .gitignore
+echo "newtool/*.local" >> .gitignore
+printf '%s\n' 'token=YOUR_SECRET_HERE' > newtool/config.local.example
 ```
 
 ## Lefthook と gitleaks の運用
@@ -129,12 +131,7 @@ git diff --cached
 
 ### 新規ツール追加時
 
-```bash
-ls -la ~/.config/newtool/ | grep -E "(credential|secret|token|key)"
-echo "**/.config/newtool/credentials" >> .gitignore
-cp ~/.config/newtool/config.secret ~/.config/newtool/config.secret.example
-sed -i '' 's/actual_secret/YOUR_SECRET_HERE/g' ~/.config/newtool/config.secret.example
-```
+[`.gitignore` メンテナンス](#gitignore-メンテナンス)の手順で、除外パターンと設定例を確認します。
 
 ## インシデント対応手順
 

@@ -71,10 +71,14 @@ curl https://mise.run | sh     # ~/.local/bin/mise に再インストール
 
 ## シナリオ D: リポジトリ自体の消失
 
+以下は macOS の例です。Linux / WSL2 では `brew bundle` を省き、`MISE_ENV` を [Mise の環境一覧](tools/mise.md#configuration-structure) で復旧先に合う値に置き換えます。
+
 ```bash
 git clone https://github.com/jey3dayo/dotfiles ~/.config
 cd ~/.config
-brew bundle                    # macOS のみ
+brew bundle
+export MISE_CONFIG_DIR="$HOME/.config/mise"
+export MISE_ENV=macos,bun,interactive,dev,dev-posix
 mise trust && mise bootstrap --yes
 exec zsh
 ```
