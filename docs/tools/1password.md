@@ -115,6 +115,8 @@ unset OP_SERVICE_ACCOUNT_TOKEN
 
 ## 更新後の確認
 
+### Bash
+
 ```bash
 dotenvx run -f ~/.config/.env.secrets -- op vault list
 dotenvx run -f ~/.config/.env.secrets -- op item list --vault "Automation"
@@ -122,10 +124,19 @@ dotenvx run -f ~/.config/.env.secrets -- op document get "mzy4lhfwqbtbtr3rm466qh
 echo "$?"
 ```
 
-以下の結果が確認できれば正常です。
+### PowerShell
+
+```powershell
+dotenvx run -f "$HOME/.config/.env.secrets" -- op vault list
+dotenvx run -f "$HOME/.config/.env.secrets" -- op item list --vault "Automation"
+dotenvx run -f "$HOME/.config/.env.secrets" -- op document get "mzy4lhfwqbtbtr3rm466qhrouq" --vault "Automation" > $null
+$LASTEXITCODE
+```
+
+どちらのシェルでも以下の結果が確認できれば正常です。
 
 - `Automation` のみが一覧に表示されること
-- `.env.keys | dotfiles` の本文を表示せずに取得でき、直後の `echo "$?"` が `0` を表示すること
+- `.env.keys | dotfiles` の本文を表示せずに取得でき、直後に表示される終了コードが `0` であること
 - Windows Hello の認証なしで `op` コマンドが成功すること
 
 ## 注意点
