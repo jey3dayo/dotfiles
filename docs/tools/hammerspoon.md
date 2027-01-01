@@ -16,7 +16,7 @@ owner: dotfiles
 
 # Hammerspoon Configuration
 
-Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。また、Ctrl を押しながらの左ドラッグでウィンドウを移動し、Ctrl+Shift+J/K/L/M で画面の半分に配置します。
+Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。また、Ctrl を押しながらの左ドラッグでウィンドウを移動し、Ctrl+Shift+H/J/K/L で画面の半分に配置し、Ctrl+Shift+M で中央に寄せます。
 
 Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../.claude/rules/tools/hammerspoon.md) にあります。
 
@@ -28,7 +28,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../
 | [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                         | Zoom の会議状態を判定し、切り替え先の入出力デバイスを選ぶ。`hs.*` に依存しない純粋関数                                                                                     |
 | [`hammerspoon/window_drag.lua`](../../hammerspoon/window_drag.lua)                     | Ctrl+左ドラッグでウィンドウを移動する event tap。`hs` は引数で受け取る                                                                                                     |
 | [`spec/hammerspoon_window_drag_spec.lua`](../../spec/hammerspoon_window_drag_spec.lua) | ウィンドウ移動のテスト（`mise run test:lua`）                                                                                                                              |
-| [`hammerspoon/window_keys.lua`](../../hammerspoon/window_keys.lua)                     | ウィンドウを半分に配置するショートカット。`hs` は引数で受け取る                                                                                                            |
+| [`hammerspoon/window_keys.lua`](../../hammerspoon/window_keys.lua)                     | ウィンドウを配置するショートカット。`hs` は引数で受け取る                                                                                                                  |
 | [`spec/hammerspoon_window_keys_spec.lua`](../../spec/hammerspoon_window_keys_spec.lua) | 配置ショートカットのテスト（`mise run test:lua`）                                                                                                                          |
 | [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua)     | 判定ロジックのテスト（`mise run test:lua`）                                                                                                                                |
 
@@ -69,19 +69,20 @@ Ctrl だけを押しながら、ウィンドウのどこかを左ドラッグす
 - ウィンドウ上では、アプリ独自の Ctrl+ドラッグ操作は使えません。
 - Hammerspoon にアクセシビリティ権限が必要です。権限を許可した後は「Reload Config」を実行してください。
 
-## ウィンドウの半分配置
+## ウィンドウの配置ショートカット
 
-フォーカス中のウィンドウを、そのウィンドウがある画面のメニューバーと Dock を除いた領域の半分に配置します。
+フォーカス中のウィンドウを、そのウィンドウがある画面のメニューバーと Dock を除いた領域を基準に配置します。中央寄せはウィンドウのサイズを変えません。
 
 | キー         | 配置   |
 | ------------ | ------ |
-| Ctrl+Shift+J | 左半分 |
+| Ctrl+Shift+H | 左半分 |
+| Ctrl+Shift+J | 下半分 |
 | Ctrl+Shift+K | 上半分 |
 | Ctrl+Shift+L | 右半分 |
-| Ctrl+Shift+M | 下半分 |
+| Ctrl+Shift+M | 中央   |
 
 - フォーカス中のウィンドウがない場合と、フルスクリーンの場合は何もしません。
-- Ctrl+Shift+J/K/L/M はグローバルに取られ、前面アプリには届きません。macOS の日本語入力で Ctrl+Shift+J/K/L を使う入力モードの切り替えも、この割り当てが優先される可能性があります。
+- Ctrl+Shift+H/J/K/L/M はグローバルに取られ、前面アプリには届きません。macOS の日本語入力で Ctrl+Shift+J/K/L を使う入力モードの切り替えも、この割り当てが優先される可能性があります。
 - アプリの最小サイズが半分より大きいウィンドウは、画面からはみ出す場合があります。
 
 ## 導入

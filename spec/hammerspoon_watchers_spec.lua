@@ -129,7 +129,7 @@ describe("hammerspoon mic watchers", function()
 
   it("binds the window placement hotkeys", function()
     local env = load_config()
-    assert.spy(env.hs.hotkey.bind).was.called(4)
+    assert.spy(env.hs.hotkey.bind).was.called(5)
   end)
 
   it("schedules a refresh for audio device list changes only", function()

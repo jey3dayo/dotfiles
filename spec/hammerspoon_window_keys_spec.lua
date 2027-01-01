@@ -14,6 +14,9 @@ local function setup(frame)
       }
     end,
     setFrame = spy.new(function() end),
+    frame = function()
+      return { x = 10, y = 40, w = 801, h = 600 }
+    end,
   }
   context.focused = context.window
   window_keys.bind {
@@ -33,10 +36,10 @@ local function setup(frame)
 end
 
 describe("hammerspoon window keys", function()
-  it("binds only ctrl+shift J, K, L and M", function()
+  it("binds only ctrl+shift H, J, K, L and M", function()
     local context = setup()
-    assert.are.equal(4, context.count)
-    for _, key in ipairs { "J", "K", "L", "M" } do
+    assert.are.equal(5, context.count)
+    for _, key in ipairs { "H", "J", "K", "L", "M" } do
       assert.are.same({ "ctrl", "shift" }, context.bindings[key].modifiers)
     end
   end)
@@ -44,20 +47,22 @@ describe("hammerspoon window keys", function()
   for name, case in pairs {
     ["a primary screen"] = {
       screen = { x = 0, y = 25, w = 1440, h = 875 },
-      J = { x = 0, y = 25, w = 720, h = 875 },
+      H = { x = 0, y = 25, w = 720, h = 875 },
+      J = { x = 0, y = 462, w = 1440, h = 438 },
       K = { x = 0, y = 25, w = 1440, h = 437 },
       L = { x = 720, y = 25, w = 720, h = 875 },
-      M = { x = 0, y = 462, w = 1440, h = 438 },
+      M = { x = 319, y = 162, w = 801, h = 600 },
     },
     ["an external screen with a non-zero origin and odd size"] = {
       screen = { x = -1921, y = -300, w = 1921, h = 1055 },
-      J = { x = -1921, y = -300, w = 960, h = 1055 },
+      H = { x = -1921, y = -300, w = 960, h = 1055 },
+      J = { x = -1921, y = 227, w = 1921, h = 528 },
       K = { x = -1921, y = -300, w = 1921, h = 527 },
       L = { x = -961, y = -300, w = 961, h = 1055 },
-      M = { x = -1921, y = 227, w = 1921, h = 528 },
+      M = { x = -1361, y = -73, w = 801, h = 600 },
     },
   } do
-    for _, key in ipairs { "J", "K", "L", "M" } do
+    for _, key in ipairs { "H", "J", "K", "L", "M" } do
       it("places the focused window with " .. key .. " on " .. name .. " without animation", function()
         local context = setup(case.screen)
         context.bindings[key].press()
