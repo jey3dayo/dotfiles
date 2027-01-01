@@ -54,7 +54,9 @@ dotenvx set NEW_KEY '<値>' -fk .env.keys -f .env.secrets
 
 ### dotenvx が復号鍵を探す場所
 
-鍵ファイルの場所を指定するには `-fk` を使います。別のディレクトリから `dotenvx decrypt` で `~/.config/.env` を復号するときは `-fk ~/.config/.env.keys` を指定してください。
+常時注入層の `.env` を復号するときは `~/.config` で `mise run setup-env` を実行します。暗号化した `.env` を残したまま、必要に応じて `.env.local` を更新します。
+
+`dotenvx decrypt` を `--stdout` なしで実行すると、Git が追跡する `.env` を平文で上書きし、誤ってコミットすると秘密情報が漏れます。
 
 macOS で OS の秘密情報ストアを無効にし（`--no-native`）、環境変数に秘密鍵を設定せずに確認しました。Windows は未検証です。
 
@@ -66,6 +68,8 @@ macOS で OS の秘密情報ストアを無効にし（`--no-native`）、環境
 どのコマンドも、表の場所から親ディレクトリをさかのぼって `.env.keys` を探すことはありません。`-fk` に相対パスを渡すと、コマンドを実行したディレクトリが基準になります。
 
 `DOTENV_PRIVATE_KEY_PATH` に鍵ファイルのパスを設定しても、そのファイルは読み込まれません。3 コマンドとも `DOTENV_PRIVATE_KEY` や `DOTENV_PRIVATE_KEY_SECRETS` などの環境変数の値を秘密鍵の候補として使います。`DOTENV_PRIVATE_KEY_PATH` も同様で、秘密鍵そのものを設定すると復号できます。
+
+環境変数で渡した秘密鍵は `dotenvx run` が起動するコマンドにも引き継がれます。通常は秘密鍵を環境変数に設定せず、`-fk` で鍵ファイルを指定してください。
 
 ## 関連ファイル
 
@@ -114,13 +118,14 @@ unset OP_SERVICE_ACCOUNT_TOKEN
 ```bash
 dotenvx run -f ~/.config/.env.secrets -- op vault list
 dotenvx run -f ~/.config/.env.secrets -- op item list --vault "Automation"
-dotenvx run -f ~/.config/.env.secrets -- op document get "mzy4lhfwqbtbtr3rm466qhrouq" --vault "Automation"
+dotenvx run -f ~/.config/.env.secrets -- op document get "mzy4lhfwqbtbtr3rm466qhrouq" --vault "Automation" > /dev/null
+echo "$?"
 ```
 
 以下の結果が確認できれば正常です。
 
 - `Automation` のみが一覧に表示されること
-- `.env.keys | dotfiles` が取得できること
+- `.env.keys | dotfiles` の本文を表示せずに取得でき、直後の `echo "$?"` が `0` を表示すること
 - Windows Hello の認証なしで `op` コマンドが成功すること
 
 ## 注意点
