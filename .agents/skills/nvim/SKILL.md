@@ -52,7 +52,7 @@ Judge against the benchmarks above and report the gap, not a score:
 
 ## Cross-Tool Integration
 
-Check WezTerm font compatibility, Zsh environment variables, and Git editor integration. Themes differ by design. Neovim uses `mini.pick`, not the shell's FZF keybindings.
+Check terminal font compatibility, Zsh environment variables, and Git editor integration. Themes differ by design. Neovim uses `mini.pick`, not the shell's FZF keybindings.
 
 ## Common Issues & Quick Fixes
 

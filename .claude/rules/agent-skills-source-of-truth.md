@@ -15,7 +15,7 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 
 ## repo-local skill の扱い
 
-この repo の `nvim` / `wezterm` / `zsh` は managed catalog に属さない repo-local skill。
+この repo の `nvim` / `zsh` は managed catalog に属さない repo-local skill。
 
 - 正本は `.agents/skills/<name>/`。`.claude/skills/<name>` はそこへの相対 symlink で、実体を置かない。編集は `.agents/skills/**` に行い、再配布の手順は無い。
 - この repo では APM の依存・pin・lock を使わない（`apm.yml` と `apm.lock.yaml` は置かない）。

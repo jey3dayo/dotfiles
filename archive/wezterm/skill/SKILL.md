@@ -3,13 +3,13 @@ name: wezterm
 description: Use when reviewing or improving WezTerm configuration files such as `wezterm.lua`, especially for GPU frontend settings, keybinding design, theme integration, copy mode, or platform-specific behavior. Do not use for generic terminal emulator comparisons.
 ---
 
-# WezTerm Configuration Review
+# WezTerm Configuration Review（アーカイブ）
 
 ## Overview
 
 WezTerm review should start from the actual config entry point, then move through a fixed checklist. Do not begin with style opinions or terminal-app comparisons.
 
-For this dotfiles repo, read `docs/tools/wezterm.md` for the actual config structure, keybindings, and rendering settings. For other repos, use the repository's own docs/rules, Context7, or official WezTerm docs.
+For this dotfiles repo, read `archive/wezterm/configuration.md` for the actual config structure, keybindings, and rendering settings. For other repos, use the repository's own docs/rules, Context7, or official WezTerm docs.
 
 ## When to Use
 

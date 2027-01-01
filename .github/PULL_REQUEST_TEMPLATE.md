@@ -15,7 +15,7 @@
 
 - [ ] Shell (Zsh / Bash)
 - [ ] Editor (Neovim)
-- [ ] Terminal (Rex / WezTerm / Ghostty / Herdr)
+- [ ] Terminal (Rex / Ghostty / Herdr)
 - [ ] Git / SSH
 - [ ] mise / パッケージ管理
 - [ ] CI/CD

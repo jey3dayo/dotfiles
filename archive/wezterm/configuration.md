@@ -2,7 +2,7 @@
 type: reference
 title: WezTerm Configuration
 description: WezTerm の Lua モジュール構成、キーバインド、外観設定、プラットフォーム分岐
-resource: docs/tools/wezterm.md
+resource: archive/wezterm/configuration.md
 tags:
   - category/terminal
   - layer/tool
@@ -14,11 +14,11 @@ audience: developer
 owner: dotfiles
 ---
 
-# WezTerm Configuration
+# WezTerm Configuration（アーカイブ）
 
 GPU アクセラレーションに対応した、Lua ベースのモジュラー構成による WezTerm 設定です。
 
-Claude 向けの短いルールは [`.claude/rules/tools/wezterm.md`](../../.claude/rules/tools/wezterm.md) にあります。
+当時の [Claude ルール](rules.md)も保存しています。
 
 ## 主要機能
 

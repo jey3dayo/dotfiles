@@ -121,7 +121,7 @@ powershell -ExecutionPolicy Bypass -File .\windows\setup.ps1
 
 ### Windows bootstrap の対象
 
-- Chocolatey: `git`, `mise`, `wezterm`, `neovim`, `7zip`, `googlechrome`, `vscode`
+- Chocolatey: `git`, `mise`, `wezterm`（旧環境用）, `neovim`, `7zip`, `googlechrome`, `vscode`
 - mise: [Windows で読み込む設定](tools/mise.md#configuration-structure)にある CLI・ランタイム・フォーマッター（`os` で Linux / macOS に限定したツールを除く）
 
 現在の Chocolatey パッケージ一覧を manifest として書き出す場合は次を実行します。
@@ -187,7 +187,7 @@ sudo pacman -S --noconfirm git zsh curl
 
 ### Chocolatey（Windows bootstrap）
 
-- 対象: `mise` 本体、Git や WezTerm などのベースアプリ、GUI アプリケーション（Chrome / VS Code など）、`neovim` バイナリなどのアプリ本体
+- 対象: `mise` 本体、Git などのベースアプリ、GUI アプリケーション（Chrome / VS Code など）、`neovim` バイナリなどのアプリ本体
 - 理由: 初回セットアップを単純にし、開発用 CLI ツール本体の管理は `mise install` に集約するため
 
 ### レイヤーの選び方
@@ -260,7 +260,7 @@ atuin status   # Last sync / Username / Sync frequency を表示
 
 - 仕事用環境: 職場固有の Git 設定は `~/.gitconfig_local` に記述します。
 - SSH 鍵: `ssh-keygen -t ed25519 -C "email@example.com"` で生成します。
-- ターミナル: Rex は `Ctrl+X` → `r`、Ghostty は `Ctrl+B` → `r` で再読み込み、WezTerm は設定を自動再読み込みします。
+- ターミナル: Rex は `Ctrl+X` → `r`、Ghostty は `Ctrl+B` → `r` で再読み込みします。
 - 秘密情報・環境変数: `dotenvx` / `.env.keys` / 1Password service account の運用は [1Password CLI](tools/1password.md) を参照してください。
 
 ## Troubleshooting

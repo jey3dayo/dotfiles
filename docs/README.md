@@ -46,7 +46,10 @@ owner: dotfiles
 - [Rex](tools/rex.md) - Rex ターミナルの設定と `Ctrl+X` プレフィックス
 - [Ghostty](tools/ghostty.md) - Ghostty ターミナルの設定と `Ctrl+B` プレフィックス
 - [Herdr](../herdr/config.toml) - キーバインドとペインの設定
-- [WezTerm](tools/wezterm.md) - WezTerm ターミナルの設定とキーバインド
 - [Karabiner-Elements](tools/karabiner.md) - macOS のキーバインド設定とリーダーキー実装パターン
 - [Hammerspoon](tools/hammerspoon.md) - ディスプレイ接続状況などに応じた音声入出力の自動切り替え
 - [SSH](tools/ssh.md) - SSH の階層設定と診断手順
+
+## アーカイブ
+
+- [WezTerm](../archive/wezterm/README.md) - 旧環境の設定ガイド、スキル、Claude ルール
