@@ -96,9 +96,9 @@ gh repo clone jey3dayo/ai-usage-log ~/.local/share/ai-usage-log
 1. システム設定 → Spotlight →「検索のプライバシー」を開きます。
 2. `+` から `~/src` と `~/tmp` を追加します。
 
-- `~/.t3` は隠しフォルダのため、もともとインデックス対象外です。
+- `~/.t3` は隠しディレクトリのため、もともとインデックス対象外です。
 - git submodule と worktree は `~/src` 配下にあるため、`~/src` の除外でまとめて対象外になります。
-- 除外リストは macOS の保護領域にあり、`mise` やスクリプトでは書き換えられません。フォルダ内に `.metadata_never_index` を置く方法も現行の macOS では機能しません。
+- 除外リストは macOS の保護領域にあり、`mise` やスクリプトでは書き換えられません。ディレクトリ内に `.metadata_never_index` を置く方法も現行の macOS では機能しません。
 - 確認: システム設定 → Spotlight →「検索のプライバシー」に `~/src` と `~/tmp` の両方が登録されていることを確認します。
 
 ## Windows Bootstrap
