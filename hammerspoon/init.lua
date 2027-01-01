@@ -1,4 +1,5 @@
 local mic_rules = require "mic_rules"
+local window_drag = require "window_drag"
 
 local DEBOUNCE_SECONDS = 1.5
 local AUDIO_RETRY_LIMIT = 2
@@ -181,3 +182,6 @@ mic_zoom_window_filter:subscribe({
 mic_zoom_poll_timer = hs.timer.doEvery(ZOOM_POLL_SECONDS, update_zoom_meeting)
 
 refresh_audio(AUDIO_RETRY_LIMIT)
+
+window_drag_tap = window_drag.new(hs)
+window_drag_tap:start()

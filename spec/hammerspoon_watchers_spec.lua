@@ -19,6 +19,15 @@ local function load_config()
       watcher = watcher_api(),
     },
     caffeinate = { watcher = caffeinate },
+    eventtap = {
+      event = {
+        types = { leftMouseDown = 1, leftMouseUp = 2, leftMouseDragged = 6 },
+        properties = { eventSourceUserData = 42 },
+      },
+      new = spy.new(function()
+        return { start = spy.new(function() end) }
+      end),
+    },
     audiodevice = {
       allInputDevices = function()
         return {}
@@ -108,6 +117,14 @@ describe("hammerspoon mic watchers", function()
       assert.spy(watcher.start).was.called_with(watcher)
     end)
   end
+
+  it("starts the window drag event tap and retains it in the config globals", function()
+    local env = load_config()
+    local tap = rawget(env._G, "window_drag_tap")
+    assert.is_not_nil(tap)
+    assert.spy(env.hs.eventtap.new).was.returned_with(tap)
+    assert.spy(tap.start).was.called_with(tap)
+  end)
 
   it("schedules a refresh for audio device list changes only", function()
     local env, audio_callback = load_config()
