@@ -55,7 +55,7 @@ fi
 # dotenvx はプロセス環境変数をファイルの復号値より優先するため、mise の env_file 注入
 # (.env.local の旧値) を引き継ぐと古い値を書き戻してしまう。env -i + shim 迂回で実行する。
 # dotenvx の wrapper は PATH 上の node を要るので、env -i の PATH へ node の場所を足す。
-# 鍵は -fk で渡す（DOTENV_PRIVATE_KEY_PATH は dotenvx に無く、cwd の .env.keys に頼ると復号できない）
+# decrypt が cwd の .env.keys に依存しないよう -fk で鍵ファイルを指定する。DOTENV_PRIVATE_KEY_PATH は鍵自体を受け取る。
 DOTENVX_BIN="$(mise which dotenvx 2>/dev/null || command -v dotenvx)"
 NODE_BIN="$(mise which node 2>/dev/null || command -v node || true)"
 DECRYPT_PATH="${NODE_BIN:+$(dirname "$NODE_BIN"):}/opt/homebrew/bin:/usr/bin:/bin"
