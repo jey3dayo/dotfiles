@@ -16,11 +16,11 @@ Detailed Reference: See [docs/tools/1password.md](../../../docs/tools/1password.
 
 ## Hard rules
 
-- Interactive human `op` usage goes through the desktop app integration; automation and non-interactive agent flows use `OP_SERVICE_ACCOUNT_TOKEN`.
-- Service accounts cannot access built-in vaults (`Private`, `Personal`, `Employee`); automation secrets belong in the `Automation` vault only, with the minimum permissions required.
-- The dotenv private key item is `.env.keys | dotfiles` (item ID `mzy4lhfwqbtbtr3rm466qhrouq`, vault `Automation`). Keep user-facing restore hints aligned with this item title and vault name.
+- Use desktop app integration for interactive human sessions and a service account (`OP_SERVICE_ACCOUNT_TOKEN`) for automation and non-interactive agents.
+- Use only the automation vault designated in [運用方針](../../../docs/tools/1password.md#運用方針) and grant minimum permissions.
+- Keep user-facing dotenv key restore hints aligned with the item title and vault in [既定値](../../../docs/tools/1password.md#既定値).
 - Store `OP_SERVICE_ACCOUNT_TOKEN` only as an `encrypted:` value in the dotenvx-managed `~/.config/.env.secrets`; never keep a plaintext token cache under `~/.config/op/`.
 - Run service-account commands as `dotenvx run -f ~/.config/.env.secrets -- op ...` or via the shell helper wrappers. When `OP_SERVICE_ACCOUNT_TOKEN` is present, do not force `--account`; pass it only for app-integration flows.
-- macOS GUI apps do not source `~/.config/.env.local`; expose only required keys through mise bootstrap managed LaunchAgents (`[bootstrap.macos.launchd.agents]`) and `launchctl setenv`.
+- For macOS GUI apps, configure the LaunchAgent to pass only required keys to `launchctl setenv`. See [注意点](../../../docs/tools/1password.md#注意点) for setup instructions.
 
 The two-layer dotenvx layout (`.env` / `.env.secrets`), token rotation steps, and the post-rotation verification checklist live in the Detailed Reference.
