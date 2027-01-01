@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Ghostty Configuration
-description: Ghostty の設定方針、Ctrl+B リーダーキー操作一覧、キーバインド追加手順
+description: Ghostty の設定方針、Ctrl+B プレフィックス操作一覧、キーバインド追加手順
 resource: docs/tools/ghostty.md
 tags:
   - category/terminal
@@ -22,11 +22,11 @@ Ghostty ターミナルの設定とキーバインドの正本です。すべて
 
 Claude 向けの短いルールは [`.claude/rules/tools/ghostty.md`](../../.claude/rules/tools/ghostty.md) にあります。
 
-## 基本設定とリーダーキーの方針
+## 基本設定とプレフィックスの方針
 
 - テーマ・フォント: テーマは `0x96f`、背景不透明度は `0.94`、フォントは `UDEV Gothic 35NFLG` を使用しています。
 - macOS の Option キー: `macos-option-as-alt = left` により左 Option のみを Alt として扱い、右 Option は文字合成（`~` など）用に残しています。
-- リーダーキー: **`ctrl+b`** を使用します。Ghostty 内で動作する `herdr` がプレフィックスに `ctrl+x`（およびリサイズモードに `alt+r`）を使うため、競合を避ける目的で分離しています。Rex も `ctrl+x` をプレフィックスに使う（`rex/init.lua`）ため、`ctrl+b` を維持します。リーダーキーを変更する際は、`rex/init.lua` のプレフィックスと `~/.config/herdr/config.toml` の `keys.prefix` に重複しないことを必ず確認してください。
+- キーシーケンスのプレフィックスに **`ctrl+b`** を使用します。Ghostty 内で動作する `herdr` がプレフィックスに `ctrl+x`（およびリサイズモードに `alt+r`）を使うため、競合を避ける目的で分離しています。Rex も `ctrl+x` をプレフィックスに使う（`rex/init.lua`）ため、`ctrl+b` を維持します。プレフィックスを変更する際は、`rex/init.lua` のプレフィックスと `~/.config/herdr/config.toml` の `keys.prefix` に重複しないことを必ず確認してください。
 
 ## シーケンス構文の注意点
 
@@ -36,7 +36,7 @@ keybind = ctrl+b>KEY=action
 
 大文字キーは `L` ではなく `shift+l` と記述します。Ghostty では `ctrl+b>L` と `ctrl+b>l` が同一のトリガーとして扱われ、後の定義が前の定義を上書きしてしまいます。
 
-## `Ctrl+B` リーダーキー一覧
+## `Ctrl+B` プレフィックス一覧
 
 ### タブ操作
 
@@ -85,7 +85,7 @@ keybind = ctrl+b>KEY=action
 | `/`      | コマンドパレットを開く | `toggle_command_palette` |
 | `r`      | 設定を再読み込み       | `reload_config`          |
 
-## リーダーキーなしの直接バインド
+## プレフィックスなしの直接バインド
 
 | キー                | アクション           | Ghostty action                  |
 | ------------------- | -------------------- | ------------------------------- |
@@ -96,7 +96,7 @@ keybind = ctrl+b>KEY=action
 ## 新しいキーバインドの追加
 
 ```ini
-# Ctrl+B リーダー
+# Ctrl+B プレフィックス
 keybind = ctrl+b>KEY=action
 
 # Shift+KEY の場合

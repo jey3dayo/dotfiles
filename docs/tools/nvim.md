@@ -98,7 +98,7 @@ NVIM_PACK_BOOTSTRAP=1 nvim --headless -c 'lua vim.wait(1000)' -c qa
 
 ## 主要キーバインド
 
-### ファイル・ナビゲーション（Leader: `,`）
+### ファイル・ナビゲーション（リーダーキー: `,`）
 
 ```lua
 ,f              -- ファイル検索
