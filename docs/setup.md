@@ -180,7 +180,7 @@ sudo pacman -S --noconfirm git zsh curl
 
 ### 4 層
 
-1. mise `[tools]`: CLI・言語ランタイム・開発ツール・`go:` / `cargo:` / `npm:` / `pipx:` プレフィックス付きパッケージを管理します。`mise/conf.d/00-tools-all.toml`（全環境共通）、`mise/config.bun.toml`（bun）、`mise/config.interactive.toml`（CI 以外）、`mise/config.dev.toml`（開発機）、`mise/config.<machine>.toml`（機種別）で宣言します。このリポジトリ自身の lint / CI だけが使うツール（例: `gh-actions-lock`）はリポジトリルートの `.mise.toml` に置きます。npm / pnpm / bun のグローバルインストールは使いません。
+1. mise `[tools]`: CLI・言語ランタイム・開発ツール・`go:` / `cargo:` / `npm:` / `pipx:` プレフィックス付きパッケージを管理します。`mise/conf.d/00-tools-all.toml`（全環境共通）、`mise/config.<env>.toml`（OS・役割別。例: `bun`、`interactive`、`dev`、`macos`）で宣言します。このリポジトリ自身の lint / CI だけが使うツール（例: `gh-actions-lock`）はリポジトリルートの `.mise.toml` に置きます。npm / pnpm / bun のグローバルインストールは使いません。
 2. mise bootstrap `[bootstrap.packages]`: macOS の Homebrew formula を管理します。システムライブラリやネイティブバイナリ（Neovim とその依存関係、`btop` / `cmake` / `podman` / `powershell` / `rust-analyzer` など、`mise` でも導入できるものを含む）を、`mise/config.macos.toml` に `"brew:<name>" = "latest"` で宣言します。
 3. Brewfile: cask・MAS app・VS Code 拡張、および `[bootstrap.packages]` で表現できない formula の例外（install 引数付き、`restart_service` 指定、プライベート tap、メタデータのない tap）を管理します。
 4. 自己更新 standalone: `mise` 本体と自己更新機能を持つ CLI を管理します。`mise` は公式インストーラ（macOS / Linux / WSL2 は `curl https://mise.run | sh`、Windows は Chocolatey）で導入し、対象 CLI は `[bootstrap.hooks.post-tools]` → `mise/lib/ensure-standalone.sh`（Windows は `windows/setup.ps1` の `Ensure-StandaloneCli`）が未導入時のみ導入します。更新は各ツールの自己更新（`mise self-update`、CLI は `mise run update:standalone`）に任せ、二重の更新経路を避けるため `mise` `[tools]` には置きません。対象 CLI の一覧は文書に列挙せず、導入側スクリプトと `update:standalone` タスクの定義を正本とします。

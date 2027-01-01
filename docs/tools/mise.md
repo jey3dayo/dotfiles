@@ -82,7 +82,7 @@ Windows では `mise run` がツールごとに PATH へディレクトリを追
 
 LaunchAgent `dev.mise.mise-auto-upgrade`（[`scripts/launchd/mise-auto-upgrade.sh`](../../scripts/launchd/mise-auto-upgrade.sh)）が毎日 9:30 に mise 管理ツールを更新します。定義は `mise/config.macos.toml` の `[bootstrap.macos.launchd.agents.mise-auto-upgrade]` です。
 
-- `mise outdated --json` の候補のうち、patch / minor の更新だけを `mise upgrade <tool>` で 1 つずつ適用します。`minimum_release_age`（1d）は mise 側でそのまま効きます。
+- `mise outdated --json` の候補のうち、patch / minor の更新だけを `mise upgrade <tool>` で 1 つずつ適用します。待機期間には [`mise/config.toml`](../../mise/config.toml) の `minimum_release_age` が適用されます。
 - major の更新、0.x の minor 更新、数字で比べられない版は適用しません。macOS 通知で「ツール 現在→新」を知らせ、手動で上げるか判断します（同じ候補は再通知しません）。
 - 失敗したときは通知します。正常に更新できたときは通知せず、`~/Library/Logs/mise-auto-upgrade.log`（1 MiB で `.log.1` へ退避）に記録するだけです。
 

@@ -44,7 +44,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/fzf-integration.md`](..
 | `^gb` / `^g^b` | `gh browse` でリポジトリを開く                                          | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gw` / `^g^w` | worktree とブランチの一覧から移動・切り替え（`Alt+W` で worktree 作成） | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gW`          | fzf-git の worktree 一覧（自動移動せず、`Ctrl+X` で削除）               | `zsh/lib/widgets/git-widgets.zsh` |
-| `^gz` / `^g^z` | fzf-git の stash 一覧（`Ctrl+X` で削除）                                | `fzf-git.sh`                      |
+| `^gz` / `^g^z` | fzf-git の stash 一覧（`Ctrl+X` で削除）                                | `zsh/lib/widgets/git-widgets.zsh` |
 | `^gH`          | fzf-git のコミット一覧（`^gh` は SSH 選択に使う）                       | `zsh/lib/widgets/git-widgets.zsh` |
 | `^g^f`         | fzf-git の Git file / diff picker                                       | `fzf-git.sh`                      |
 | `^g?`          | fzf-git のキーバインド一覧                                              | `fzf-git.sh`                      |

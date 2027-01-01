@@ -1,7 +1,7 @@
 ---
 type: reference
-title: Glimmer Local Inference Configuration
-description: Muse Glimmer 1.5 を llama.cpp でローカル運用するための機材別モデル選定、起動設定、配布構成の正本
+title: Glimmer and Qwen4 Local Inference Configuration
+description: Muse Glimmer と Qwen4 を llama.cpp でローカル運用するための機材別モデル選定、起動設定、配布構成の正本
 resource: docs/tools/glimmer.md
 tags:
   - category/configuration
@@ -13,9 +13,9 @@ audience: developer
 owner: dotfiles
 ---
 
-# Glimmer Local Inference Configuration
+# Glimmer and Qwen4 Local Inference Configuration
 
-Muse Glimmer 1.5 をローカルの `llama-server`（`llama.cpp`）で運用するための機材別構成と起動スクリプトの正本です。`llama-server` の Anthropic 互換エンドポイント（`/v1/messages`）を T3 Code の `claudeGlimmer` から利用します。
+Muse Glimmer と Qwen4 をローカルの `llama-server`（`llama.cpp`）で運用するための機材別構成と起動スクリプトの正本です。Glimmer では `llama-server` の Anthropic 互換エンドポイント（`/v1/messages`）を T3 Code の `claudeGlimmer` から利用します。
 
 ## 機材別の構成
 
@@ -59,7 +59,7 @@ Muse Glimmer 1.5 をローカルの `llama-server`（`llama.cpp`）で運用す�
 - 既定の drafter 解決: `~/.magnitude/models/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/*/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` を自動探索します（環境変数 `GLIMMER_DRAFT_PATH` で上書き可能です）。
 - 既定のモデルエイリアスとエンドポイント: `muse-glimmer-1.5-dmix-iq3_m`、`http://127.0.0.1:10102`。
 - Claude Code からの利用: `CLAUDE_CONFIG_DIR="$HOME/.claude-glimmer-dmix" claude`（`~/.claude-glimmer-dmix/settings.json` のローカルエンドポイント設定を読み込ませる場合）
-- `~/.claude-glimmer-dmix/settings.json` はローカルエンドポイント（`http://127.0.0.1:10102`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名・`permissions.allow`（git/mise/cargo/pnpm/gh/node の Bash 許可）を含み、秘密情報は含みません。
+- `~/.claude-glimmer-dmix/settings.json` はローカルエンドポイント（`http://127.0.0.1:10102`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名・ツールの権限設定（`permissions.allow`、`permissions.ask`、`permissions.deny`）を含み、秘密情報は含みません。
 - `~/.claude-glimmer` は [`bin/glimmer`](../../bin/glimmer)（`glimmer` / `clg`、port `10101`）が `CLAUDE_CONFIG_DIR` として使うため、`settings.json` の `env` がランチャーの接続先を上書きしないよう 10102 用の設定は `~/.claude-glimmer-dmix` に分離しています。
 
 ### Windows
@@ -93,4 +93,4 @@ Muse Glimmer 1.5 に加え、macOS では Qwen4 35B-A3B（`Qwen4-35B-A3B-UD-Q4_K
 
 - Glimmer (`10102`): 既定の軽量・高速なローカル推論枠（DMix `IQ3_M` + DFlash-2）。
 - Qwen4 (`10103`): `Q4_K_XL` 量子化の 35B-A3B モデルと MTP ドラフト（`draft-mtp`）を用いた別ポートのローカル推論枠。ポートが分かれているため Glimmer と独立して設定・起動できます。
-- `~/.claude-qwen4/settings.json` はローカルエンドポイント（`http://127.0.0.1:10103`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名のみを含み、秘密情報は含みません。
+- `~/.claude-qwen4/settings.json` はローカルエンドポイント（`http://127.0.0.1:10103`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名・出力トークン数の上限（`env.CLAUDE_CODE_MAX_OUTPUT_TOKENS`）・ツールの権限設定（`permissions.allow`、`permissions.ask`、`permissions.deny`）を含み、秘密情報は含みません。

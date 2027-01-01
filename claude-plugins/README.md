@@ -9,12 +9,15 @@ Claude Code の marketplace と user scope plugin を宣言的に管理します
 | `plugins.local.toml.example` | 非公開リストの書式例         | 管理対象  |
 
 ```bash
-mise run claude:plugins             # check（読み取りのみ、不足があれば exit 2）
-mise run claude:plugins -- --apply  # 不足分の marketplace add / plugin install --scope user
+mise run claude:plugins             # check（読み取りのみ）
+mise run claude:plugins -- --apply  # 不足分の追加と無効なプラグインの有効化
 ```
 
 ## 動作仕様
 
+- 同名の marketplace の `source` が宣言と異なる場合、check と `--apply` は不足や無効化の有無にかかわらず exit 1 を返します。`source` は手動で修正してください。
+- `source` の不一致がない場合、check は宣言した marketplace や user scope plugin の不足、または宣言した user scope plugin の無効化を検出すると exit 2 を返します。
+- `--apply` は不足分を `marketplace add` と `plugin install --scope user` で追加し、無効な対象を `plugin enable --scope user` で有効にします。
 - 既存 plugin の削除は行いません。リスト外の user scope plugin と、user scope と重複する local / project 登録は報告のみ行います。
 - 何度実行しても同じ結果になる冪等な動作です（揃っていれば `--apply` は no-op になります）。
 - `skills-dir` marketplace の項目は、Claude が APM 管理のスキルディレクトリを plugin として表示しているだけでインストールできないため対象外です。リストには書かず、件数のみ info として表示します。
