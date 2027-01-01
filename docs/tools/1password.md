@@ -9,7 +9,7 @@ tags:
   - tool/1password
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-18
+timestamp: 2027-01-01
 audience: developer
 owner: dotfiles
 ---
@@ -45,12 +45,31 @@ ws aicommits                                      # 任意の CLI に注入し�
 dotenvx run -f ~/.config/.env.secrets -- <cmd>    # helper がない環境での直接実行
 ```
 
-- 定常的に使うスクリプトは helper に頼らず、「キーが未設定なら `dotenvx run -f .env.secrets` で自身を再実行する」ガードを冒頭に置きます。ガード変数は `exec` 先へ渡るよう、`export` するか `VAR=1 exec cmd` の形で指定してください（bash ではどちらも `exec` 先の環境に入ります）。鍵は `dotenvx run` が `-f` で指したファイルと同じディレクトリの `.env.keys` から読むので、鍵の場所を渡す変数は要りません（`DOTENV_PRIVATE_KEY_PATH` は dotenvx が読まない変数です）。`dotenvx decrypt` は cwd の `.env.keys` を探すため、cwd が違う場所では `-fk` で渡します。
+- 定常的に使うスクリプトは helper に頼らず、「キーが未設定なら `dotenvx run -f .env.secrets` で自身を再実行する」ガードを冒頭に置きます。ガード変数は `exec` 先へ渡るよう、`export` するか `VAR=1 exec cmd` の形で指定してください（bash ではどちらも `exec` 先の環境に入ります）。
 - 新しい秘密情報は原則 `.env.secrets` に追加します。常時注入層へ入れるのは「全プロセスから見えてよい」と判断できるものに限ります。
 
 ```sh
 dotenvx set NEW_KEY '<値>' -fk .env.keys -f .env.secrets
 ```
+
+### dotenvx が復号鍵を探す場所
+
+常時注入層の `.env` を復号するときは `~/.config` で `mise run setup-env` を実行します。暗号化した `.env` を残したまま、必要に応じて `.env.local` を更新します。
+
+`dotenvx decrypt` を `--stdout` なしで実行すると、Git が追跡する `.env` を平文で上書きし、誤ってコミットすると秘密情報が漏れます。
+
+macOS で OS の秘密情報ストアを無効にし（`--no-native`）、環境変数に秘密鍵を設定せずに確認しました。Windows は未検証です。
+
+| コマンド                     | `-fk` を省略したときに探す `.env.keys` の場所 |
+| ---------------------------- | --------------------------------------------- |
+| `dotenvx run`、`dotenvx get` | `-f` で指定したファイルと同じディレクトリ     |
+| `dotenvx decrypt`            | コマンドを実行したディレクトリ                |
+
+どのコマンドも、表の場所から親ディレクトリをさかのぼって `.env.keys` を探すことはありません。`-fk` に相対パスを渡すと、コマンドを実行したディレクトリが基準になります。
+
+`DOTENV_PRIVATE_KEY_PATH` に鍵ファイルのパスを設定しても、そのファイルは読み込まれません。3 コマンドとも `DOTENV_PRIVATE_KEY` や `DOTENV_PRIVATE_KEY_SECRETS` などの環境変数の値を秘密鍵の候補として使います。`DOTENV_PRIVATE_KEY_PATH` も同様で、秘密鍵そのものを設定すると復号できます。
+
+環境変数で渡した秘密鍵は `dotenvx run` が起動するコマンドにも引き継がれます。通常は秘密鍵を環境変数に設定せず、`-fk` で鍵ファイルを指定してください。
 
 ## 関連ファイル
 
@@ -96,16 +115,28 @@ unset OP_SERVICE_ACCOUNT_TOKEN
 
 ## 更新後の確認
 
+### Bash
+
 ```bash
 dotenvx run -f ~/.config/.env.secrets -- op vault list
 dotenvx run -f ~/.config/.env.secrets -- op item list --vault "Automation"
-dotenvx run -f ~/.config/.env.secrets -- op document get "mzy4lhfwqbtbtr3rm466qhrouq" --vault "Automation"
+dotenvx run -f ~/.config/.env.secrets -- op document get "mzy4lhfwqbtbtr3rm466qhrouq" --vault "Automation" > /dev/null
+echo "$?"
 ```
 
-以下の結果が確認できれば正常です。
+### PowerShell
+
+```powershell
+dotenvx run -f "$HOME/.config/.env.secrets" -- op vault list
+dotenvx run -f "$HOME/.config/.env.secrets" -- op item list --vault "Automation"
+dotenvx run -f "$HOME/.config/.env.secrets" -- op document get "mzy4lhfwqbtbtr3rm466qhrouq" --vault "Automation" > $null
+$LASTEXITCODE
+```
+
+どちらのシェルでも以下の結果が確認できれば正常です。
 
 - `Automation` のみが一覧に表示されること
-- `.env.keys | dotfiles` が取得できること
+- `.env.keys | dotfiles` の本文を表示せずに取得でき、直後に表示される終了コードが `0` であること
 - Windows Hello の認証なしで `op` コマンドが成功すること
 
 ## 注意点
