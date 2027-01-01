@@ -12,6 +12,10 @@ local function event(kind, x, y, flags)
     getFlags = function()
       return flags or {}
     end,
+    setFlags = function(self, updated)
+      flags = updated
+      return self
+    end,
     location = function()
       return { x = x, y = y }
     end,
@@ -234,7 +238,15 @@ describe("hammerspoon window drag", function()
     local context = setup()
     local pressed, moved = down(130, 70), drag(140, 80, {})
     assert_swallows(context, pressed)
-    assert_reposts(context, moved, { pressed, moved })
+    local delete, events = context.send(moved)
+    assert.is_true(delete)
+    assert.are.equal(2, #events)
+    assert.are.equal("down", events[1].kind)
+    assert.are.same({ x = 130, y = 70 }, events[1]:location())
+    assert.are.same({}, events[1]:getFlags())
+    assert.are.equal("drag", events[2].kind)
+    assert_passes(context, events[1])
+    assert_passes(context, events[2])
     assert_passes(context, up(140, 80, {}))
     assert.spy(context.element_at).was_not.called()
   end)

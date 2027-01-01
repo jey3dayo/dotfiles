@@ -56,7 +56,8 @@ function window_drag.new(hs)
 
     local down = pending.down
     pending = nil
-    if not event:getFlags().ctrl then return true, { down, marked_copy(event) } end
+    local flags = event:getFlags()
+    if not flags.ctrl then return true, { down:setFlags(flags), marked_copy(event) } end
 
     local ok, target, grabbed = pcall(grab, origin)
     if not ok then report(target) end
