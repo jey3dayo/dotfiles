@@ -19,12 +19,12 @@ Muse Glimmer と Qwen4 をローカルの `llama-server`（`llama.cpp`）で運�
 
 ## 機材別の構成
 
-| 機材                          | 本体モデル（取得元）                                                                                       | Drafter（取得元）                                                                      | ポート  | コンテキスト / KV / FA                           |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- | ------------------------------------------------ |
-| macOS（Apple Silicon / 64GB） | `Me-Daniel/Muse-Glimmer-1.5-30B-GGUF` / `Muse-Glimmer-1.5-30B-12.4G-DMix-IQ3_M.gguf`                       | `meta-models/Muse-Glimmer-1.5-30B-GGUF` / `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` | `10102` | `131072` / `q8_0` (`-ctk q8_0 -ctv q8_0`) / `on` |
-| Windows（単体 GPU）           | Uncensored `IQ3_XXS` GGUF（Hugging Face 配布の Uncensored `IQ3_XXS`、実ファイル名は Windows 側で合わせる） | 不採用（単体起動）                                                                     | `10101` | `131072` / `q8_0` (`-ctk q8_0 -ctv q8_0`) / `on` |
+| 機材                          | 本体モデル（取得元）                                                                                       | Drafter（取得元）                       | ポート  | コンテキスト / KV / FA                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------- | ------------------------------------------------ |
+| macOS（Apple Silicon / 64GB） | `Me-Daniel/Muse-Glimmer-1.5-30B-GGUF`                                                                      | `meta-models/Muse-Glimmer-1.5-30B-GGUF` | `10102` | `131072` / `q8_0` (`-ctk q8_0 -ctv q8_0`) / `on` |
+| Windows（単体 GPU）           | Uncensored `IQ3_XXS` GGUF（Hugging Face 配布の Uncensored `IQ3_XXS`、実ファイル名は Windows 側で合わせる） | 不採用（単体起動）                      | `10101` | `131072` / `q8_0` (`-ctk q8_0 -ctv q8_0`) / `on` |
 
-ツールの導入元はパッケージマネージャ側で管理し、この文書にはバージョン番号を固定記載しません。
+ツールの導入元はパッケージマネージャー側で管理し、この文書にはバージョン番号を固定記載しません。
 
 ## 選定判断の理由
 
@@ -50,14 +50,14 @@ Muse Glimmer と Qwen4 をローカルの `llama-server`（`llama.cpp`）で運�
 ### macOS
 
 - リポジトリ内の配置:
-  - 起動スクリプト: [`bin/start-glimmer-llama.sh`](../../bin/start-glimmer-llama.sh)
-  - Claude Code 向け provider 設定: [`claude-glimmer-dmix/settings.json`](../../claude-glimmer-dmix/settings.json)
+  - 本体の GGUF ファイル名は [`bin/start-glimmer-llama.sh`](../../bin/start-glimmer-llama.sh) の `MODEL_PATH`、モデルエイリアスは `ALIAS` で確認できます。
+  - Claude Code が使うモデル名は [`claude-glimmer-dmix/settings.json`](../../claude-glimmer-dmix/settings.json) の `model` で確認できます。
 - 配布宣言: [`mise/config.macos.toml`](../../mise/config.macos.toml) の `[dotfiles]` で以下を symlink として配布します。
   - `~/.local/bin/start-glimmer-llama.sh`
   - `~/.claude-glimmer-dmix/settings.json`
-- 既定のモデル配置: `~/models/Muse-Glimmer-1.5-30B-12.4G-DMix-IQ3_M.gguf`（環境変数 `GLIMMER_MODEL_PATH` で上書き可能です）。
-- 既定の drafter 解決: `~/.magnitude/models/hub/models--meta-models--Muse-Glimmer-1.5-30B-GGUF/snapshots/*/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` を自動探索します（環境変数 `GLIMMER_DRAFT_PATH` で上書き可能です）。
-- 既定のモデルエイリアスとエンドポイント: `muse-glimmer-1.5-dmix-iq3_m`、`http://127.0.0.1:10102`。
+- 既定のモデル配置: `~/models/`（環境変数 `GLIMMER_MODEL_PATH` で上書き可能です）。
+- drafter の GGUF ファイルは起動スクリプトの `draft_matches` にあるパターンで自動探索します（環境変数 `GLIMMER_DRAFT_PATH` で上書き可能です）。
+- 既定のエンドポイント: `http://127.0.0.1:10102`。
 - Claude Code からの利用: `CLAUDE_CONFIG_DIR="$HOME/.claude-glimmer-dmix" claude`（`~/.claude-glimmer-dmix/settings.json` のローカルエンドポイント設定を読み込ませる場合）
 - `~/.claude-glimmer-dmix/settings.json` はローカルエンドポイント（`http://127.0.0.1:10102`）・ダミーの `ANTHROPIC_AUTH_TOKEN`・モデル名・ツールの権限設定（`permissions.allow`、`permissions.ask`、`permissions.deny`）を含み、秘密情報は含みません。
 - `~/.claude-glimmer` は [`bin/glimmer`](../../bin/glimmer)（`glimmer` / `clg`、port `10101`）が `CLAUDE_CONFIG_DIR` として使うため、`settings.json` の `env` がランチャーの接続先を上書きしないよう 10102 用の設定は `~/.claude-glimmer-dmix` に分離しています。
@@ -73,18 +73,18 @@ Muse Glimmer と Qwen4 をローカルの `llama-server`（`llama.cpp`）で運�
 
 ## Qwen4（macOS / port 10103）
 
-Muse Glimmer 1.5 に加え、macOS では Qwen4 35B-A3B（`Qwen4-35B-A3B-UD-Q4_K_XL`）もローカルの `llama-server` で運用します。
+Muse Glimmer 1.5 に加え、macOS では Qwen4 35B-A3B もローカルの `llama-server` で運用します。
 
 ### 起動方法と配布
 
 - リポジトリ内の配置:
-  - 起動スクリプト: [`bin/start-qwen4-llama.sh`](../../bin/start-qwen4-llama.sh)
-  - Claude Code 向け provider 設定: [`claude-qwen4/settings.json`](../../claude-qwen4/settings.json)
+  - 本体の GGUF ファイル名は [`bin/start-qwen4-llama.sh`](../../bin/start-qwen4-llama.sh) の `MODEL_PATH`、モデルエイリアスは `ALIAS` で確認できます。
+  - Claude Code が使うモデル名は [`claude-qwen4/settings.json`](../../claude-qwen4/settings.json) の `model` で確認できます。
 - 配布宣言: [`mise/config.macos.toml`](../../mise/config.macos.toml) の `[dotfiles]` で以下を symlink として配布します。
   - `~/.local/bin/start-qwen4-llama.sh`
   - `~/.claude-qwen4/settings.json`
-- 既定のモデル配置: `~/models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf`（環境変数 `QWEN4_MODEL_PATH` で上書き可能です）。
-- 既定のモデルエイリアスとエンドポイント: `qwen4-35b-a3b-ud-q4_k_xl`、`http://127.0.0.1:10103`。
+- 既定のモデル配置: `~/models/`（環境変数 `QWEN4_MODEL_PATH` で上書き可能です）。
+- 既定のエンドポイント: `http://127.0.0.1:10103`。
 - Speculative decoding: `--spec-type draft-mtp --spec-draft-n-max 2` を使用し、ログは `~/.local/state/qwen4-llama/llama-server.log`（環境変数 `QWEN4_LOG_FILE` で上書き可能）に出力します。
 - 起動コマンド: `~/.local/bin/start-qwen4-llama.sh`
 - Claude Code からの利用: `CLAUDE_CONFIG_DIR="$HOME/.claude-qwen4" claude`（`~/.claude-qwen4/settings.json` のローカルエンドポイント設定を読み込ませる場合）

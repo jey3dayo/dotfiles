@@ -11,7 +11,7 @@ Sources: docs/documentation.md.
 
 ## Metadata
 
-- Follow the [metadata rules](../../docs/documentation.md#メタデータ規約) for OKF fields, tags, index pages, and legacy metadata.
+- Follow the [metadata rules](../../docs/documentation.md#メタデータ規約) for OKF fields, tags, and index pages. Keep document metadata in YAML frontmatter only. Remove legacy metadata blocks from the body when frontmatter is present.
 
 ## Rule authoring
 

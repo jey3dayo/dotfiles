@@ -1,11 +1,11 @@
 # AI 開発協働ガイド
 
-この `AGENTS.md` は `~/.config` リポジトリ固有のプロジェクトルールと上書き事項の正本です。作業前にこの文書を確認し、共通の作業原則・DoD・Failure Policy・基本ワークフローは runtime ごとの共通ガイドを参照してください。
+この `AGENTS.md` は `~/.config` リポジトリ固有のプロジェクトルールと上書き事項の正本である。作業前にこの文書を確認し、共通の作業原則・DoD・Failure Policy・基本ワークフローは runtime ごとの共通ガイドを参照する。
 
 ## ドキュメントの役割分担
 
-- 共通ガイド: Codex は `~/.codex/AGENTS.md`、Claude は `~/.claude/rules/ai-collaboration.md` を読み込みます。両者は同じ内容です。編集元と配布先は [APM Workspace Reference](docs/tools/apm-workspace.md#置き場所) を参照してください。
-- 詳細手順の正本、Claude 向けの圧縮ルールと入口の役割は [Documentation Governance](docs/documentation.md#役割分担) を参照してください。
+- 共通ガイド: Codex は `~/.codex/AGENTS.md`、Claude は `~/.claude/rules/ai-collaboration.md` を読み込む。両者の内容は同じである。編集元と配布先は [APM Workspace Reference](docs/tools/apm-workspace.md#置き場所) を参照する。
+- 詳細手順の正本、Claude 向けの圧縮ルールと入口の役割は [Documentation Governance](docs/documentation.md#役割分担) を参照する。
 
 ## 優先順位
 
@@ -16,11 +16,11 @@
 5. `CLAUDE.md`
 6. 共通ガイド（`~/.codex/AGENTS.md` / `~/.claude/rules/ai-collaboration.md`）
 
-## この Repo の追加ルール
+## このリポジトリの追加ルール
 
-- `docs/` 配下の手順・運用・設計は、この repo では正本として扱う
+- `docs/` 配下の手順・運用・設計は、このリポジトリでは正本として扱う
 - パッケージ管理の責務分離（どの層でツールを管理するか）は `docs/setup.md` の Package Management Philosophy を正本とし、他の文書へ再掲しない
-- apm-workspace の共通ガイドは全 repo 共通の配布元であり、この repo 固有の運用判断には使わない
+- apm-workspace の共通ガイドは全リポジトリ共通の配布元であり、このリポジトリ固有の運用判断には使わない
 - 非軽微な変更の独立レビューは、Claude セッションからは組み込み `/code-review`、または `orchestrator-worker` スキルの verdict review 経路（`codex exec -s read-only`）で Codex reviewer を起動する。Codex セッション内では手動差分確認または別プロセスの `codex exec` で代替可
 - 共通ルールをこのファイルへ再掲しない。必要な場合は共通ガイドを参照する
 - 番号付き選択肢は、スクロールなしで意味が分かる短さに保つ
@@ -38,7 +38,7 @@
 
 | ルール                                                                                                                                     | 強制                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| repo-local skill の実体は `.agents/skills/<name>/` の 1 か所に置き、`.claude/skills/<name>` は相対 symlink にする                          | `scripts/repo-local-skills.test.ts`                                                                                                  |
+| リポジトリ固有のスキルの実体は `.agents/skills/<name>/` の 1 か所に置き、`.claude/skills/<name>` は相対 symlink にする                     | `scripts/repo-local-skills.test.ts`                                                                                                  |
 | Ghostty のキーバインドは重複させず、Rex と Herdr のプレフィックスをそろえる。Ghostty はそのプレフィックスと Herdr のリサイズキーを使わない | `scripts/terminal-key-checks.test.ts`（`mise run test:ts`、`ci` に含まれる）                                                         |
 | 追跡ファイル上の mise、Brewfile、npm グローバル、standalone の二重宣言を検査する。OS 別に導入する `gh` は例外                              | `scripts/tool-install-layers-tracked.test.ts`、`scripts/tool-install-layers-fixtures.test.ts`（`mise run test:ts`、`ci` に含まれる） |
 
