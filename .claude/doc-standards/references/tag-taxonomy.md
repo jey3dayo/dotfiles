@@ -40,7 +40,6 @@
 
 - tool/zsh
 - tool/nvim
-- tool/wezterm
 - tool/ghostty
 - tool/rex
 - tool/karabiner
