@@ -10,8 +10,8 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 ## 編集場所
 
 - managed asset は [APM Workspace Reference の置き場所](../../docs/tools/apm-workspace.md#置き場所) にある authoring checkout の正本を編集する。
-- この `.config` repo から apm-workspace の catalog や global 配布（`~/.apm` の consumer state を含む）を操作しない。必要なら説明文書だけ更新する。repo-local skill の再配布は下記の例外。
-- `~/.claude/skills/**` は配布物。検証対象にはしてよいが、修正対象にはしない。
+- この `.config` repo から apm-workspace の catalog や global 配布（`~/.apm` を含む）を操作しない。必要なら説明文書だけ更新する。repo-local skill は次節に従う。
+- `~/.claude/skills/**` などの配布先は配布結果の検証に使い、直接編集しない。
 
 ## repo-local skill の扱い
 
@@ -24,18 +24,9 @@ Purpose: スキル配布と編集元の混線を防ぎ、どこを編集する�
 ## 判断基準
 
 - 同名 skill が複数箇所にある場合は ownership を確認してから編集する。まず `.agents/skills/<name>/` に実体があるかを見る。あれば repo-local、なければ managed catalog。
-- routing 監査や patch 提案が `~/.claude/skills/**` などの配布先を指していても、そのまま適用せず編集元の path に引き直す。
+- routing 監査や patch 提案が配布先を指している場合は、編集元のパスに引き直してから適用する。
 - local fix が必要でも、まず apm-workspace checkout の `catalog/**` を正本として扱えるかを確認する。
-
-## 重複時の扱い
-
-- 同名 asset が複数箇所に見えても、配布先を直接編集しない。
-- 原則は managed catalog を残し、配布差分は rollout 側で解消する。
-
-## 配布物の見方
-
-- 配布内容の正本は apm-workspace checkout の `catalog/**` と `apm.yml` / `apm.lock.yaml` で決める。`~/.apm` は install 結果の consumer state で、編集元ではない。
-- 配布後の `~/.claude/skills/**` に見える差分は、配布結果の確認材料であって編集元ではない。
+- 同名 asset が重複した場合は原則として managed catalog を残し、配布差分は rollout 側で解消する。
 
 ## スキルが配布されない・古いとき
 

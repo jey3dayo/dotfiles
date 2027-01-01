@@ -156,7 +156,7 @@ gt / gT         -- タブ切り替え（次 / 前）
 
 ### 補完
 
-- `blink.cmp` + `friendly-snippets`
+- `blink.cmp` + `friendly-snippets`。補完の定義は `nvim/lua/plugins/editor.lua`、設定は `nvim/lua/config/blink-cmp-simple.lua` にあります。
 
 ### 構文
 
@@ -182,9 +182,6 @@ vim.g.loaded_ruby_provider = 0
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_python3_provider = 0 -- 同期的な mise コマンド実行を回避
-
--- 不要な内蔵プラグインを loaded_* ガード変数で無効化（lua/pack/init.lua）
--- gzip, matchit, matchparen, netrwPlugin, tarPlugin, zipPlugin, tutor
 ```
 
 - 大ファイル対策: `lua/core/utils.lua` の `is_large_file`（既定 2 MiB 超）を `lua/core/ftplugin_loader.lua` が参照し、超過時は Treesitter の `vim.treesitter.start` をスキップします。

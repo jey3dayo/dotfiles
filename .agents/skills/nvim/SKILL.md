@@ -25,11 +25,11 @@ For this dotfiles repo, read `docs/tools/nvim.md` for the actual structure, keyb
 ## Review Workflow
 
 1. Measure: `nvim --startuptime startup.log` (or `nvim/measure_startup.sh`), plugin count via `:lua print(#vim.pack.get())`
-2. Structure: `init.lua` → `lua/settings/` → `lua/pack/` → `lua/plugins/`, plus `lua/config/` / `core/` / `lsp/` layers. Naming varies by repo; verify the actual layout before flagging a deviation
+2. Structure: for these dotfiles, check [設定構造](../../../docs/tools/nvim.md#設定構造) for the layout and load order. Verify each repo’s actual layout before flagging a deviation
 3. Plugins: count, `nvim-pack-lock.json` tracked in git, event/cmd/ft triggers on specs
 4. LSP: server list, mason `ensure_installed` coverage, and how servers are activated (`vim.lsp.config` / `vim.lsp.enable` with `after/lsp/<server>.lua`, or `lspconfig.<server>.setup`)
 5. Keybindings: confirm the actual leader key in the repo's own config, no conflicts
-6. AI/completion: blink.cmp spec in `lua/plugins/editor.lua` (config `lua/config/blink-cmp-simple.lua`), <50ms latency (verify with profiling)
+6. AI/completion: for these dotfiles, locate the blink.cmp spec and config via [補完](../../../docs/tools/nvim.md#補完). Profile completion latency against the <50ms target
 7. Performance: compare against the benchmarks below
 8. Health: `:checkhealth` for providers/LSP
 9. Micro-level polish: Treesitter query tuning, custom-command documentation, explicit plugin dependencies — flag these only after the structural checks above are clean
@@ -52,7 +52,7 @@ Judge against the benchmarks above and report the gap, not a score:
 
 ## Cross-Tool Integration
 
-Check terminal font compatibility, Zsh environment variables, and Git editor integration. Themes differ by design. Neovim uses `mini.pick`, not the shell's FZF keybindings.
+Check terminal font compatibility, Zsh environment variables, and Git editor integration. Themes differ by design. For these dotfiles, check the [Neovim picker](../../../docs/tools/nvim.md#主要機能) separately from the shell's FZF keybindings.
 
 ## Common Issues & Quick Fixes
 
