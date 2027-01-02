@@ -68,7 +68,9 @@ local function load_config()
   }, { __index = _G })
   env._G = env
 
-  assert(loadfile("hammerspoon/init.lua", "t", env))()
+  local chunk = assert(loadfile("hammerspoon/init.lua", "t", env))
+  if setfenv then setfenv(chunk, env) end
+  chunk()
 
   return env, audio_callback
 end
