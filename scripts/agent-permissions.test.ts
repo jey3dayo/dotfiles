@@ -88,7 +88,7 @@ describe("agent-permissions.ts", () => {
 
     const check = run(root, "check");
     expect(check.status).toBe(2);
-    expect(check.stdout).toContain("drift   opencode");
+    expect(check.stdout).toMatch(/drift[ \t]+opencode/);
 
     const apply = run(root, "apply");
     expect(apply.status).toBe(0);
@@ -198,7 +198,7 @@ describe("agent-permissions.ts", () => {
 
     const check = run(root, "check");
     expect(check.status).toBe(2);
-    expect(check.stdout).toContain("drift   opencode");
+    expect(check.stdout).toMatch(/drift[ \t]+opencode/);
     expect(run(root, "apply").status).toBe(0);
     expect(Object.keys(readJson(target).permission.bash)[0]).toBe("*");
   }, 30_000);
