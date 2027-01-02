@@ -36,7 +36,7 @@ owner: dotfiles
 ### 前準備と自己更新ツールの扱い
 
 - Homebrew の前準備: `scripts/bootstrap.sh` は、初期状態の macOS に Homebrew を導入するためだけのスクリプトです。Homebrew 導入済みのマシンでは実行不要です。
-- `mise` 本体の導入と更新: macOS / Linux / WSL2 では公式インストーラ（`curl https://mise.run | sh` → `~/.local/bin/mise`）、Windows では Chocolatey（`windows/chocolatey/packages.config`）で導入し、更新は `mise self-update` を使います。Homebrew formula は adhoc 署名かつバージョン付きパスのため、macOS Tahoe 以降の TCC（「他のアプリからのデータ」など）の許可が更新のたびに失効して再確認を求められます。公式バイナリは Developer ID 署名のため、更新後も許可が維持されます。
+- `mise` 本体の導入と更新: macOS / Linux / WSL2 では公式インストーラ（`curl https://mise.run | sh` → `~/.local/bin/mise`）で導入し、`mise self-update` で更新します。Windows では Chocolatey（`windows/chocolatey/packages.config`）で導入し、`choco upgrade mise` で更新します。Homebrew formula は adhoc 署名かつバージョン付きパスのため、macOS Tahoe 以降の TCC（「他のアプリからのデータ」など）の許可が更新のたびに失効して再確認を求められます。公式バイナリは Developer ID 署名のため、更新後も許可が維持されます。
 - `claude` / `codex` などの自己更新 CLI も、同じ理由で公式インストーラを使います。導入と更新の手順は「[4 層](#4-層)」の「自己更新 standalone」を参照してください。
 - `pam-reattach`: `[bootstrap.packages]` で宣言しています。`/etc/pam.d/sudo_local` の `auth optional /opt/homebrew/lib/pam/pam_reattach.so` 行はこのリポジトリの管理対象外のため、手動で設定します。
 
@@ -184,7 +184,7 @@ sudo pacman -S --noconfirm git zsh curl
 1. mise `[tools]`: CLI・言語ランタイム・開発ツール・`go:` / `cargo:` / `npm:` / `pipx:` プレフィックス付きパッケージを管理します。`mise/conf.d/00-tools-all.toml`（全環境共通）、`mise/config.<env>.toml`（OS・役割別。例: `bun`、`interactive`、`dev`、`macos`）で宣言します。このリポジトリ自身の lint / CI だけが使うツール（例: `gh-actions-lock`）はリポジトリルートの `.mise.toml` に置きます。npm / pnpm / bun のグローバルインストールは使いません。
 2. mise bootstrap `[bootstrap.packages]`: macOS の Homebrew formula を管理します。システムライブラリやネイティブバイナリ（Neovim とその依存関係、`btop` / `cmake` / `podman` / `powershell` / `rust-analyzer` など、`mise` でも導入できるものを含む）を、`mise/config.macos.toml` に `"brew:<name>" = "latest"` で宣言します。
 3. Brewfile: cask・MAS app・VS Code 拡張、および `[bootstrap.packages]` で表現できない formula の例外（install 引数付き、`restart_service` 指定、プライベート tap、メタデータのない tap）を管理します。
-4. 自己更新 standalone: `mise` 本体と自己更新機能を持つ CLI を管理します。`mise` は公式インストーラ（macOS / Linux / WSL2 は `curl https://mise.run | sh`、Windows は Chocolatey）で導入し、対象 CLI は `[bootstrap.hooks.post-tools]` → `mise/lib/ensure-standalone.sh`（Windows は `windows/setup.ps1` の `Ensure-StandaloneCli`）が未導入時のみ導入します。更新は各ツールの自己更新（`mise self-update`、CLI は `mise run update:standalone`）に任せ、二重の更新経路を避けるため `mise` `[tools]` には置きません。対象 CLI の一覧は文書に列挙せず、導入側スクリプトと `update:standalone` タスクの定義を正本とします。
+4. 自己更新 standalone: `mise` 本体と自己更新機能を持つ CLI を管理します。`mise` は公式インストーラ（macOS / Linux / WSL2 は `curl https://mise.run | sh`、Windows は Chocolatey）で導入し、対象 CLI は `[bootstrap.hooks.post-tools]` → `mise/lib/ensure-standalone.sh`（Windows は `windows/setup.ps1` の `Ensure-StandaloneCli`）が未導入時のみ導入します。`mise` 本体は macOS / Linux / WSL2 では `mise self-update`、Windows では Chocolatey の `choco upgrade mise` で更新します。対象 CLI は `mise run update:standalone` で更新します。二重の更新経路を避けるため `mise` `[tools]` には置きません。対象 CLI の一覧は文書に列挙せず、導入側スクリプトと `update:standalone` タスクの定義を正本とします。
 
 ### Chocolatey（Windows bootstrap）
 
