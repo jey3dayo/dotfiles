@@ -85,6 +85,7 @@ zsh/completions/_task
 
 # Version Control
 git/local.gitconfig
+/git/template/hooks/post-checkout
 
 # SSH Configuration
 ## Private Keys and Certificates
