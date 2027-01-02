@@ -10,6 +10,13 @@ if [ ! -f "$hook" ] || [ ! -x "$hook" ]; then
   exit 1
 fi
 
+for dir in "$git_dir/template" "$git_dir/template/hooks"; do
+  if [ -L "$dir" ]; then
+    echo "Refusing to write through symlink: $dir" >&2
+    exit 1
+  fi
+done
+
 mkdir -p "$git_dir/template/hooks"
 if [ -L "$link" ]; then
   [ "$(readlink "$link")" = "$hook" ] && exit 0

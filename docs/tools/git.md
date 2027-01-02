@@ -34,7 +34,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 ├── hooks/
 │   └── post-checkout           # 新規 worktree へ gitignore 対象の .env 系を symlink するフック
 ├── template/
-│   └── hooks/post-checkout     # mise bootstrap が生成する絶対パスの symlink（Git 管理外）
+│   └── hooks/post-checkout     # セットアップ時に生成する絶対パスの symlink（Git 管理外）
 └── wt-hook.sh                  # git-wt で新規 worktree 作成時に mise / 依存を導入するフック
 
 ~/.gitconfig_local              # Git 管理外。ユーザー / 職場ごとの上書き用
@@ -49,9 +49,11 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 
 ## worktree フック
 
-macOS / Linux / WSL2 では `mise bootstrap` が同じチェックアウト内の `git/hooks/post-checkout` を指すリンクを作ります。`git init` や `git clone` で別の場所にコピーされてもリンク先が変わらないよう、絶対パスを使います。
+初回は [Quick Setup](../setup.md#quick-setup) で dotfiles の clone 直後に、同じチェックアウト内の `git/hooks/post-checkout` を指すリンクを作ります。`git init` や `git clone` で別の場所にコピーされてもリンク先が変わらないよう、絶対パスを使います。
 
-追跡済みのリンクが pull で削除された場合は `sh ~/.config/mise/lib/ensure-git-template.sh` で再生成します。リンク先が違えば修復し、実ファイルがあればそのまま残して警告します。Windows ネイティブのセットアップでは生成しません。
+開発用の macOS / Linux / WSL2（`dev-posix`）では `mise bootstrap` でも自動生成します。`server-pi` と Windows ネイティブは自動生成の対象外です。Raspberry Pi で必要な場合は次の再生成コマンドを使えます。
+
+pull でリンクが削除されたら `sh ~/.config/mise/lib/ensure-git-template.sh` で再生成します。リンク先が違えば修復し、実ファイルがあればそのまま残して警告します。再生成までの間に作成したリポジトリでは、再生成後にリポジトリのルートで `git init` を再実行すると、不足しているフックが追加されます。
 
 - `git/hooks/post-checkout`（`init.templateDir = ~/.config/git/template` で配布）: 新しいリンク worktree を作成した際、メイン側にある `.gitignore` 対象の `.env` 系ファイルを symlink で引き継ぎます。既存ファイルは上書きせず、失敗しても checkout 自体は止めません。
 - `git/wt-hook.sh`（`wt.hook` で実行）: `git-wt` で新しい worktree を作成した際、信頼済みの `mise` 設定があれば `mise install` と lockfile に応じた依存関係のインストールを実行します。

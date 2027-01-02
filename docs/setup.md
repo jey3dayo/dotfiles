@@ -50,6 +50,7 @@ owner: dotfiles
 # 1. リポジトリをクローン
 git clone https://github.com/jey3dayo/dotfiles ~/.config
 cd ~/.config
+sh mise/lib/ensure-git-template.sh
 
 # 2. Git のローカルユーザー設定を作成（必須）
 cat > ~/.gitconfig_local << EOF
