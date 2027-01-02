@@ -285,10 +285,11 @@ describe("agent-permissions.ts", () => {
     rmSync(link);
     symlinkSync(real, link);
     chmodSync(real, 0o600);
+    const originalMode = statSync(real).mode & 0o777;
 
     expect(run(root, "apply").status).toBe(0);
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
-    expect(statSync(real).mode & 0o777).toBe(0o600);
+    expect(statSync(real).mode & 0o777).toBe(originalMode);
     expect(readJson(real).permissions.allow).toContain("Bash(git *)");
   }, 30_000);
 
