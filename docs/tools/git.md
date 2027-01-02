@@ -55,6 +55,15 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 
 pull でリンクが削除されたら `sh ~/.config/mise/lib/ensure-git-template.sh` で再生成します。リンク先が違えば修復し、実ファイルがあればそのまま残して警告します。再生成までの間に作成したリポジトリでは、再生成後にリポジトリのルートで `git init` を再実行すると、不足しているフックが追加されます。
 
+旧版の壊れたリンクが残っている場合、`git init` は既存のリンクを置き換えません。テンプレートの再生成後、対象リポジトリのメイン作業ツリーのルートで、リンク先が存在しない場合だけリンクを削除して再初期化します。
+
+```sh
+hook=.git/hooks/post-checkout
+if [ -L "$hook" ] && [ ! -e "$hook" ]; then
+  unlink "$hook" && git init
+fi
+```
+
 - `git/hooks/post-checkout`（`init.templateDir = ~/.config/git/template` で配布）: 新しいリンク worktree を作成した際、メイン側にある `.gitignore` 対象の `.env` 系ファイルを symlink で引き継ぎます。既存ファイルは上書きせず、失敗しても checkout 自体は止めません。
 - `git/wt-hook.sh`（`wt.hook` で実行）: `git-wt` で新しい worktree を作成した際、信頼済みの `mise` 設定があれば `mise install` と lockfile に応じた依存関係のインストールを実行します。
 
