@@ -208,6 +208,35 @@ function loadPolicy(): { defaultEffect: Category; rules: ShellRules } {
 }
 
 function renderOpencode(data: JsonObject, defaultEffect: Category, rules: ShellRules): JsonObject {
+  if (Array.isArray(data.permissions)) {
+    if (data.permission !== undefined) fail("opencode: permission と permissions は併用できない");
+    const existing = data.permissions;
+    for (const item of existing) {
+      if (
+        !isObject(item) ||
+        typeof item.action !== "string" ||
+        typeof item.resource !== "string" ||
+        !isCategory(item.effect)
+      ) {
+        fail("opencode: permissions の規則が不正");
+      }
+      if (/[*?]/.test(item.action)) {
+        fail("opencode: permissions の action のワイルドカードは扱えない");
+      }
+    }
+    const generated = [{ action: "shell", resource: "*", effect: defaultEffect }];
+    for (const category of CATEGORIES) {
+      for (const pattern of rules[category]) generated.push({ action: "shell", resource: pattern, effect: category });
+    }
+    const first = existing.findIndex((item) => isObject(item) && item.action === "shell");
+    const position = first < 0 ? existing.length : first;
+    data.permissions = [
+      ...existing.slice(0, position).filter((item) => isObject(item) && item.action !== "shell"),
+      ...generated,
+      ...existing.slice(position).filter((item) => isObject(item) && item.action !== "shell"),
+    ];
+    return data;
+  }
   const permission = data.permission;
   if (!isObject(permission)) {
     fail("opencode 設定に permission オブジェクトがない");
@@ -390,17 +419,33 @@ function parseOpencode(
   current: Map<string, CurrentRules>,
   unconvertible: Unconvertible[],
 ): string {
-  const permission = data.permission;
-  if (!isObject(permission)) {
-    fail(`${tool}: permission オブジェクトがない`);
-  }
-  const bash = permission.bash;
-  if (!isObject(bash)) {
-    fail(`${tool}: permission.bash がない`);
+  let entries: Array<[string, unknown]>;
+  if (Array.isArray(data.permissions)) {
+    if (data.permission !== undefined) fail(`${tool}: permission と permissions は併用できない`);
+    entries = [];
+    for (const item of data.permissions) {
+      if (
+        !isObject(item) ||
+        typeof item.action !== "string" ||
+        typeof item.resource !== "string" ||
+        !isCategory(item.effect)
+      ) {
+        fail(`${tool}: permissions の規則が不正`);
+      }
+      if (/[*?]/.test(item.action)) {
+        fail(`${tool}: permissions の action のワイルドカードは扱えない`);
+      }
+      if (item.action === "shell") entries.push([item.resource, item.effect]);
+    }
+  } else {
+    const permission = data.permission;
+    if (!isObject(permission)) fail(`${tool}: permission オブジェクトがない`);
+    if (!isObject(permission.bash)) fail(`${tool}: permission.bash がない`);
+    entries = Object.entries(permission.bash);
   }
   let defaultEffect = "ask";
   let highestRank = -1;
-  for (const [pattern, effect] of Object.entries(bash)) {
+  for (const [pattern, effect] of entries) {
     if (!isCategory(effect)) {
       fail(`${tool}: permission.bash の値が不正: '${pattern}' -> ${String(effect)}`);
     }

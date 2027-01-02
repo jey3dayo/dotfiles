@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -83,6 +84,66 @@ const setup = () => {
 };
 
 describe("agent-permissions.ts", () => {
+  it("新形式の shell を同期し他の権限と順序を保つ", () => {
+    const root = setup();
+    const file = writeFile(root, ".config/opencode/opencode.json", {
+      permissions: [
+        { action: "edit", resource: "*", effect: "allow" },
+        { action: "shell", resource: "*", effect: "ask" },
+        { action: "shell", resource: "stale", effect: "allow" },
+        { action: "external_directory", resource: "*", effect: "ask" },
+      ],
+    });
+    expect(run(root, "apply").status).toBe(0);
+    const result = readJson(file).permissions;
+    expect(result[0]).toEqual({ action: "edit", resource: "*", effect: "allow" });
+    expect(result.slice(1, -1).map((rule: { resource: string }) => rule.resource)).toEqual([
+      "*",
+      "pwd",
+      "git *",
+      "git -C * status*",
+      "git push --force *",
+      "sudo *",
+    ]);
+    expect(result.at(-1)).toEqual({ action: "external_directory", resource: "*", effect: "ask" });
+    expect(run(root, "check").status).toBe(0);
+    expect(run(root, "import").status).toBe(0);
+  });
+
+  it("旧形式と新形式の併用は書き込み前に拒否する", () => {
+    const root = setup();
+    const file = join(root, ".config/opencode/opencode.json");
+    const data = readJson(file);
+    data.permissions = [{ action: "shell", resource: "*", effect: "ask" }];
+    writeFileSync(file, JSON.stringify(data));
+    const before = readFileSync(file);
+    expect(run(root, "apply").status).toBe(1);
+    expect(readFileSync(file)).toEqual(before);
+  });
+
+  it.each([
+    ["apply", "*"],
+    ["apply", "sh?ll"],
+    ["import", "*"],
+    ["import", "sh?ll"],
+  ])("%s は action %s を含む設定を変更せずに拒否する", (command, action) => {
+    const root = setup();
+    const file = writeFile(root, ".config/opencode/opencode.json", {
+      permissions: [
+        { action: "shell", resource: "*", effect: "ask" },
+        { action, resource: "*", effect: "deny" },
+        { action: "shell", resource: "pwd", effect: "allow" },
+      ],
+    });
+    const files = [file, join(root, ".claude/settings.json"), join(root, "policy.json")];
+    const before = files.map((path) => readFileSync(path));
+    const result = run(root, command);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("action のワイルドカード");
+    expect(files.map((path) => readFileSync(path))).toEqual(before);
+    expect(existsSync(join(root, "import"))).toBe(false);
+  });
+
   it("check は差分ありで 2、apply で反映し、再 check は 0 になる", () => {
     const root = setup();
 
