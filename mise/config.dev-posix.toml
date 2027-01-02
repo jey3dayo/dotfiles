@@ -124,7 +124,12 @@ fzf = "latest"
 # 自己更新 CLI は [tools] に置かず、ensure-standalone.sh で未導入のものだけをインストールする。
 # 更新対象は mise/local-tasks/updates.toml の update:standalone を参照。
 [bootstrap.hooks.post-tools]
-run = "sh ~/.config/mise/lib/ensure-standalone.sh"
+run = """
+hook_status=0
+sh ~/.config/mise/lib/ensure-git-template.sh || hook_status=$?
+sh ~/.config/mise/lib/ensure-standalone.sh || exit $?
+exit "$hook_status"
+"""
 
 # import されるライブラリは `pipx:` で表現できない(隔離 venv の CLI 用)。導入保証のみ。
 [bootstrap.hooks.final]
