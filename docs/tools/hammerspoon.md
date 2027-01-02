@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Hammerspoon Configuration
-description: ディスプレイ、Zoom 会議、AirPods の接続状況に応じて既定の音声入出力を切り替える Hammerspoon 設定
+description: 接続状況に応じた既定の音声入出力の切り替えと、Ctrl+ドラッグやショートカットでのウィンドウ移動を行う Hammerspoon 設定
 resource: docs/tools/hammerspoon.md
 tags:
   - category/configuration
@@ -9,24 +9,28 @@ tags:
   - tool/hammerspoon
   - environment/macos
   - audience/developer
-timestamp: 2026-12-07
+timestamp: 2027-01-01
 audience: developer
 owner: dotfiles
 ---
 
 # Hammerspoon Configuration
 
-Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。
+Hammerspoon はディスプレイの接続状況、Zoom の会議状態、AirPods の接続状況に応じて、macOS の既定の入出力デバイスを切り替えます。また、Ctrl を押しながらの左ドラッグでウィンドウを移動し、Ctrl+Shift+H/J/K/L で画面の半分に配置し、Ctrl+Shift+M で中央に寄せます。
 
 Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../.claude/rules/tools/hammerspoon.md) にあります。
 
 ## ファイル構成
 
-| ファイル                                                                           | 役割                                                                                                    |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [`hammerspoon/init.lua`](../../hammerspoon/init.lua)                               | ディスプレイ、オーディオデバイス、スリープ復帰、Zoom ウィンドウを監視し、既定の入出力デバイスを変更する |
-| [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                     | Zoom の会議状態を判定し、切り替え先の入出力デバイスを選ぶ。`hs.*` に依存しない純粋関数                  |
-| [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua) | 判定ロジックのテスト（`mise run test:lua`）                                                             |
+| ファイル                                                                               | 役割                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`hammerspoon/init.lua`](../../hammerspoon/init.lua)                                   | ディスプレイ、オーディオデバイス、スリープ復帰、Zoom ウィンドウを監視し、既定の入出力デバイスを変更する。ウィンドウ移動の event tap を開始し、配置ショートカットを登録する |
+| [`hammerspoon/mic_rules.lua`](../../hammerspoon/mic_rules.lua)                         | Zoom の会議状態を判定し、切り替え先の入出力デバイスを選ぶ。`hs.*` に依存しない純粋関数                                                                                     |
+| [`hammerspoon/window_drag.lua`](../../hammerspoon/window_drag.lua)                     | Ctrl+左ドラッグでウィンドウを移動する event tap。`hs` は引数で受け取る                                                                                                     |
+| [`spec/hammerspoon_window_drag_spec.lua`](../../spec/hammerspoon_window_drag_spec.lua) | ウィンドウ移動のテスト（`mise run test:lua`）                                                                                                                              |
+| [`hammerspoon/window_keys.lua`](../../hammerspoon/window_keys.lua)                     | ウィンドウを配置するショートカット。`hs` は引数で受け取る                                                                                                                  |
+| [`spec/hammerspoon_window_keys_spec.lua`](../../spec/hammerspoon_window_keys_spec.lua) | 配置ショートカットのテスト（`mise run test:lua`）                                                                                                                          |
+| [`spec/hammerspoon_mic_rules_spec.lua`](../../spec/hammerspoon_mic_rules_spec.lua)     | 判定ロジックのテスト（`mise run test:lua`）                                                                                                                                |
 
 ## 切り替えルール
 
@@ -55,6 +59,32 @@ Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../
 - ウィンドウの生成・破棄・タイトル変更を監視し、見逃したイベントを補うため 5 秒ごとにも確認します。会議状態が変わったときだけ、1.5 秒のデバウンスを経て切り替え処理を呼びます。
 - Zoom に切り替えを反映するには、Zoom のマイク設定を「システム設定と同じ」にします。
 
+## ウィンドウのドラッグ移動
+
+Ctrl だけを押しながら、ウィンドウのどこかを左ドラッグすると、そのウィンドウが移動します。Command、Option、Shift を併用した操作は、そのままアプリに渡します。
+
+- 押した位置から約 4px を超えて動かすと移動を始めます。その前に Ctrl を離すと、通常のドラッグとしてアプリに渡します。移動中に Ctrl を離しても、マウスボタンを離すまで移動します。
+- ドラッグせずに離すと、通常の Ctrl+クリックとして扱います。コンテキストメニューはボタンを離した時点で開くため、押したままメニュー項目へドラッグして選ぶ操作はできません。
+- デスクトップなどウィンドウがない場所と、フルスクリーンのウィンドウでは、操作をそのまま渡します。
+- ウィンドウ上では、アプリ独自の Ctrl+ドラッグ操作は使えません。
+- Hammerspoon にアクセシビリティ権限が必要です。権限を許可した後は「Reload Config」を実行してください。
+
+## ウィンドウの配置ショートカット
+
+フォーカス中のウィンドウを、そのウィンドウがある画面のメニューバーと Dock を除いた領域を基準に配置します。中央寄せはウィンドウのサイズを変えません。
+
+| キー         | 配置   |
+| ------------ | ------ |
+| Ctrl+Shift+H | 左半分 |
+| Ctrl+Shift+J | 下半分 |
+| Ctrl+Shift+K | 上半分 |
+| Ctrl+Shift+L | 右半分 |
+| Ctrl+Shift+M | 中央   |
+
+- フォーカス中のウィンドウがない場合と、フルスクリーンの場合は何もしません。
+- Ctrl+Shift+H/J/K/L/M はグローバルに取られ、前面アプリには届きません。macOS の日本語入力で Ctrl+Shift+J/K/L を使う入力モードの切り替えも、この割り当てが優先される可能性があります。
+- アプリの最小サイズが半分より大きいウィンドウは、画面からはみ出す場合があります。
+
 ## 導入
 
 1. `brew bundle --file="$HOME/.config/Brewfile"` で `Brewfile` の cask `hammerspoon` を入れます。`mise bootstrap` は `[bootstrap.packages]` の formula だけを扱うため、この cask は入りません。
@@ -73,7 +103,8 @@ Claude 向けの短いルールは [`.claude/rules/tools/hammerspoon.md`](../../
 
 ## 既知の限界
 
-- watcher、ウィンドウフィルター、ポーリングタイマーはグローバル変数に保持しています。設定の読み込み後も GC で回収されずに動作します。[Hammerspoon Getting Started](https://www.hammerspoon.org/go/)
+- ウィンドウの特定と移動は event tap の中でアクセシビリティ API を同期的に呼びます。応答の遅いアプリでは、移動がポインタに遅れたり、左ボタンの入力が一時的に滞ったりする可能性があります。
+- watcher、ウィンドウフィルター、ポーリングタイマー、event tap はグローバル変数に保持しています。設定の読み込み後も GC で回収されずに動作します。[Hammerspoon Getting Started](https://www.hammerspoon.org/go/)
 - 蓋を閉じて外部ディスプレイ 1 枚を使うクラムシェルでも、`DELL P3425WE` なら自宅、`DELL S3423DWC` なら会社のルールを適用します。その他の外部ディスプレイが 1 枚の場合は MacBook 単体と判定し、内蔵スピーカーの音量も 0 にします。
 - Zoom の会議ウィンドウは `hs.window.filter` が追跡した一覧から判定します。Hammerspoon の起動・再読み込み時に別の Mission Control Space にあった会議ウィンドウは、まだ追跡されず会議外と判定される場合があります。会議中に Space を移動しても、追跡済みのウィンドウは会議中のままです。
-- テストでは入出力デバイスの選択、会議タイトルの判定、watcher とタイマーの登録、オーディオデバイス増減イベントへの反応を確認します。AirPods の接続・切断、会社ディスプレイ、Zoom 会議での切り替えは実機で確認します。
+- テストでは入出力デバイスの選択、会議タイトルの判定、watcher とタイマーの登録、オーディオデバイス増減イベントへの反応を確認します。AirPods の接続・切断、会社ディスプレイ、Zoom 会議での切り替えは実機で確認します。ウィンドウ移動はテストで状態遷移とイベントの再投入を確認し、実際のドラッグと右クリックメニューは実機で確認します。配置ショートカットはテストで配置先の計算を確認し、キー登録と実際の配置は実機で確認します。
