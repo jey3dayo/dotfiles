@@ -227,7 +227,10 @@ describe("mise config layout and tool isolation", () => {
   });
 
   it("loads Windows overlays (entry goes last)", () => {
-    const paths = configPaths({ MISE_ENV: "bun,interactive,dev,dev-windows" });
+    const paths = configPaths({
+      MISE_ENV: "bun,interactive,dev,dev-windows",
+      USERPROFILE: process.env.USERPROFILE ?? repoRoot,
+    });
 
     expect(hasConfig(paths, "config.dev-windows.toml")).toBe(true);
     expect(hasConfig(paths, bunConfig)).toBe(true);
