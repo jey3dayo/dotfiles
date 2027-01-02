@@ -220,8 +220,8 @@ function renderOpencode(data: JsonObject, defaultEffect: Category, rules: ShellR
       ) {
         fail("opencode: permissions の規則が不正");
       }
-      if (item.action.includes("*") || item.action.includes("?")) {
-        fail("opencode: ワイルドカードを含む action は安全に同期できない");
+      if (/[*?]/.test(item.action)) {
+        fail("opencode: permissions の action のワイルドカードは扱えない");
       }
     }
     const generated = [{ action: "shell", resource: "*", effect: defaultEffect }];
@@ -432,8 +432,8 @@ function parseOpencode(
       ) {
         fail(`${tool}: permissions の規則が不正`);
       }
-      if (item.action.includes("*") || item.action.includes("?")) {
-        fail(`${tool}: ワイルドカードを含む action は安全に取り込めない`);
+      if (/[*?]/.test(item.action)) {
+        fail(`${tool}: permissions の action のワイルドカードは扱えない`);
       }
       if (item.action === "shell") entries.push([item.resource, item.effect]);
     }

@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -120,18 +121,27 @@ describe("agent-permissions.ts", () => {
     expect(readFileSync(file)).toEqual(before);
   });
 
-  it("新形式の action ワイルドカードは順序変更前に拒否する", () => {
+  it.each([
+    ["apply", "*"],
+    ["apply", "sh?ll"],
+    ["import", "*"],
+    ["import", "sh?ll"],
+  ])("%s は action %s を含む設定を変更せずに拒否する", (command, action) => {
     const root = setup();
     const file = writeFile(root, ".config/opencode/opencode.json", {
       permissions: [
         { action: "shell", resource: "*", effect: "ask" },
-        { action: "*", resource: "*", effect: "deny" },
+        { action, resource: "*", effect: "deny" },
+        { action: "shell", resource: "pwd", effect: "allow" },
       ],
     });
-    const before = readFileSync(file);
-    expect(run(root, "apply").status).toBe(1);
-    expect(run(root, "import").status).toBe(1);
-    expect(readFileSync(file)).toEqual(before);
+    const files = [file, join(root, ".claude/settings.json"), join(root, "policy.json")];
+    const before = files.map((path) => readFileSync(path));
+    const result = run(root, command);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("action のワイルドカード");
+    expect(files.map((path) => readFileSync(path))).toEqual(before);
+    expect(existsSync(join(root, "import"))).toBe(false);
   });
 
   it("check は差分ありで 2、apply で反映し、再 check は 0 になる", () => {
