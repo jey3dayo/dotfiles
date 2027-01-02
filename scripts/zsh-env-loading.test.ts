@@ -197,7 +197,7 @@ describe("zsh plugin bootstrap", () => {
             'bindkey "^gc"',
             'bindkey -M viins "^T"',
             'bindkey -M vicmd "^]"',
-            'print -r -- "fzf_loaded=${ZSH_FZF_LOADED:-unset}"',
+            `print -r -- "fzf_loaded=\${ZSH_FZF_LOADED:-unset}"`,
             'print -r -- "ssh_fn=$+functions[_zsh_fzf_ssh_widget]"',
             'print -r -- "ghq_fn=$+functions[_zsh_fzf_ghq_widget]"',
             'print -r -- "kill_fn=$+functions[_zsh_fzf_kill_widget]"',
