@@ -9,7 +9,7 @@ tags:
   - tool/git
   - environment/cross-platform
   - audience/developer
-timestamp: 2026-12-18
+timestamp: 2027-01-02
 audience: developer
 owner: dotfiles
 ---
@@ -30,7 +30,6 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 ├── ghq.gitconfig               # ghq のルート設定
 ├── 1password.gitconfig         # 1Password 署名設定（任意で include）
 ├── attributes                  # グローバル gitattributes
-├── local.gitconfig             # 個人の [user] 設定（.gitignore に除外指定あり、追跡済み、自動読み込みなし）
 ├── hooks/
 │   └── post-checkout           # 新規 worktree へ gitignore 対象の .env 系を symlink するフック
 ├── template/
@@ -54,7 +53,7 @@ Claude 向けの短いルールは [`.claude/rules/tools/git.md`](../../.claude/
 
 ## ローカル上書きの扱い
 
-`~/.gitconfig_local` に個人情報や職場固有の設定を記載します。初期化例は次のとおりです。
+新しいマシンでは、次の例を参考に `~/.gitconfig_local` を作成します。`~/.config/git/local.gitconfig` は Git の追跡対象外で、共通設定からも読み込まれないため、作成は不要です。
 
 ```ini
 [user]
