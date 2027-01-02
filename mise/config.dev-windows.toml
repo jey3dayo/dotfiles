@@ -12,6 +12,8 @@ windows_default_file_shell_args = "cmd /c"
 corepack = false
 
 [env]
+APM_HOME = "{{ env.USERPROFILE }}/.apm-windows"
+APM_CACHE_DIR = "{{ env.USERPROFILE }}/.cache/apm-windows"
 # MD_EXCLUDES は共通の除外から fisher と zsh/.zinit を外している。他の環境変数は config.toml が共通値を持つ
 MD_EXCLUDES = "#node_modules #.worktrees #.apm/skills #.claude/skills #.claude/worktrees #.codex/skills #result #result-* #tmp #.kiro #opencode/agents/*.md #opencode/commands/*.md"
 
