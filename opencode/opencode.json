@@ -8,301 +8,1457 @@
       }
     }
   },
-  "permission": {
-    "edit": "allow",
-    "external_directory": {
-      "*": "ask",
-      "~/src/*": "allow",
-      "~/.t3/worktrees/*": "allow"
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
     },
-    "bash": {
-      "*": "ask",
-      "abbr *": "allow",
-      "alias *": "allow",
-      "awk *": "allow",
-      "aws acm describe-certificate *": "allow",
-      "aws cloudformation describe-stack-events *": "allow",
-      "aws cloudformation describe-stack-resources *": "allow",
-      "aws cloudformation describe-stacks *": "allow",
-      "aws cloudformation list-stacks *": "allow",
-      "aws ecs describe-services *": "allow",
-      "aws ecs describe-task-definition *": "allow",
-      "aws ecs list-task-definitions *": "allow",
-      "aws iam get-role *": "allow",
-      "aws iam get-role-policy *": "allow",
-      "aws iam list-attached-role-policies *": "allow",
-      "aws iam list-role-policies *": "allow",
-      "aws logs put-retention-policy --log-group-name * --retention-in-days 180": "allow",
-      "aws logs tail *": "allow",
-      "aws secretsmanager describe-secret *": "allow",
-      "aws secretsmanager list-secrets *": "allow",
-      "aws ssm describe-parameters *": "allow",
-      "aws ssm get-parameter *": "allow",
-      "aws ssm get-parameters *": "allow",
-      "aws ssm get-parameters-by-path *": "allow",
-      "aws sts get-caller-identity *": "allow",
-      "bat *": "allow",
-      "bc *": "allow",
-      "biome *": "allow",
-      "brew *": "allow",
-      "buf *": "allow",
-      "bun *": "allow",
-      "cal *": "allow",
-      "cargo *": "allow",
-      "cat *": "allow",
-      "cd *": "allow",
-      "claude --version": "allow",
-      "claude mcp *": "allow",
-      "cmake *": "allow",
-      "codex *": "allow",
-      "cp *": "allow",
-      "curl *": "allow",
-      "cut *": "allow",
-      "date *": "allow",
-      "defaults *": "allow",
-      "dev-browser *": "allow",
-      "df *": "allow",
-      "dig *": "allow",
-      "dirs": "allow",
-      "docker *": "allow",
-      "docker-compose *": "allow",
-      "du *": "allow",
-      "echo *": "allow",
-      "ego-browser *": "allow",
-      "eslint *": "allow",
-      "expr *": "allow",
-      "eza *": "allow",
-      "false": "allow",
-      "fc *": "allow",
-      "fd *": "allow",
-      "find *": "allow",
-      "gh *": "allow",
-      "gh pr view *": "allow",
-      "gh workflow run \"Deploy ECS\" *": "allow",
-      "gh workflow run \"Production DB Migrate\" *": "allow",
-      "git *": "allow",
-      "git -C * branch --show-current*": "allow",
-      "git -C * rev-parse*": "allow",
-      "git -C * status*": "allow",
-      "git add *": "allow",
-      "git branch -a --list *": "allow",
-      "git log --oneline *": "allow",
-      "git rev-parse *": "allow",
-      "git status *": "allow",
-      "glab *": "allow",
-      "go *": "allow",
-      "gofmt *": "allow",
-      "golangci-lint *": "allow",
-      "grep *": "allow",
-      "groups": "allow",
-      "grpcurl *": "allow",
-      "head *": "allow",
-      "history *": "allow",
-      "id": "allow",
-      "java *": "allow",
-      "javac *": "allow",
-      "jobs *": "allow",
-      "jq *": "allow",
-      "kill *": "allow",
-      "kubectl *": "allow",
-      "ln *": "allow",
-      "ls": "allow",
-      "ls *": "allow",
-      "ls -la": "allow",
-      "lsof *": "allow",
-      "make *": "allow",
-      "markdown-link-check *": "allow",
-      "mise *": "allow",
-      "mise run check*": "allow",
-      "mise run deploy:production:apply": "allow",
-      "mise run deploy:production:init": "allow",
-      "mise run deploy:production:plan": "allow",
-      "mise run deploy:staging:apply": "allow",
-      "mise run deploy:staging:init": "allow",
-      "mise run deploy:staging:plan": "allow",
-      "mkdir *": "allow",
-      "mv *": "allow",
-      "mysql *": "allow",
-      "node *": "allow",
-      "npm *": "allow",
-      "npx prettier *": "allow",
-      "nslookup *": "allow",
-      "perman-aws-vault help *": "allow",
-      "ping *": "allow",
-      "pnpm *": "allow",
-      "pnpm exec biome*": "allow",
-      "pnpm exec tsc*": "allow",
-      "pnpm exec vitest *": "allow",
-      "pnpx *": "allow",
-      "popd": "allow",
-      "prettier *": "allow",
-      "printf *": "allow",
-      "protoc *": "allow",
-      "ps *": "allow",
-      "pushd *": "allow",
-      "pwd": "allow",
-      "pwd *": "allow",
-      "rg *": "allow",
-      "rsync *": "allow",
-      "rustc *": "allow",
-      "sed *": "allow",
-      "set -e": "allow",
-      "set -eu": "allow",
-      "set -euo pipefail": "allow",
-      "set -o pipefail": "allow",
-      "sheldon *": "allow",
-      "sleep *": "allow",
-      "sort *": "allow",
-      "source *": "allow",
-      "tail *": "allow",
-      "tee *": "allow",
-      "terraform fmt -check *": "allow",
-      "terraform output *": "allow",
-      "terraform plan *": "allow",
-      "terraform show *": "allow",
-      "terraform state list *": "allow",
-      "terraform validate *": "allow",
-      "terraform version *": "allow",
-      "test *": "allow",
-      "tmux *": "allow",
-      "touch *": "allow",
-      "tr *": "allow",
-      "tree *": "allow",
-      "true": "allow",
-      "tsc *": "allow",
-      "type *": "allow",
-      "ulimit *": "allow",
-      "umask *": "allow",
-      "unalias *": "allow",
-      "uniq *": "allow",
-      "unset *": "allow",
-      "uptime": "allow",
-      "uvx *": "allow",
-      "vitest *": "allow",
-      "wait *": "allow",
-      "wc *": "allow",
-      "wezterm *": "allow",
-      "which *": "allow",
-      "whoami": "allow",
-      "yarn *": "allow",
-      "yq *": "allow",
-      "zsh-benchmark *": "allow",
-      "APP_ENV=production *": "ask",
-      "ENV=production *": "ask",
-      "aws secretsmanager *get-secret-value*": "ask",
-      "chgrp *": "ask",
-      "chown *": "ask",
-      "codex *--dangerously*": "ask",
-      "codex *--yolo*": "ask",
-      "codex *danger-full-access*": "ask",
-      "crontab *": "ask",
-      "doas *": "ask",
-      "firewall-cmd *": "ask",
-      "git -* clean *": "ask",
-      "git -* push * +*": "ask",
-      "git -* push * -f*": "ask",
-      "git -* push * -uf*": "ask",
-      "git -* push * -vf*": "ask",
-      "git -* push * -qf*": "ask",
-      "git -* push * -df*": "ask",
-      "git -* push * -4f*": "ask",
-      "git -* push * -6f*": "ask",
-      "git -* push *--force*": "ask",
-      "git -* push *--mirror*": "ask",
-      "git -* push -f*": "ask",
-      "git -* push -uf*": "ask",
-      "git -* push -vf*": "ask",
-      "git -* push -qf*": "ask",
-      "git -* push -df*": "ask",
-      "git -* push -4f*": "ask",
-      "git -* push -6f*": "ask",
-      "git -* reset *--hard*": "ask",
-      "git -* stash clear": "ask",
-      "git -* stash clear *": "ask",
-      "git clean *": "ask",
-      "git push * +*": "ask",
-      "git push * -f*": "ask",
-      "git push * -uf*": "ask",
-      "git push * -vf*": "ask",
-      "git push * -qf*": "ask",
-      "git push * -df*": "ask",
-      "git push * -4f*": "ask",
-      "git push * -6f*": "ask",
-      "git push *--force*": "ask",
-      "git push *--mirror*": "ask",
-      "git push -f*": "ask",
-      "git push -uf*": "ask",
-      "git push -vf*": "ask",
-      "git push -qf*": "ask",
-      "git push -df*": "ask",
-      "git push -4f*": "ask",
-      "git push -6f*": "ask",
-      "git reset *--hard*": "ask",
-      "git stash clear": "ask",
-      "git stash clear *": "ask",
-      "herdr server *": "ask",
-      "ip6tables *": "ask",
-      "iptables *": "ask",
-      "mount *": "ask",
-      "service *": "ask",
-      "su *": "ask",
-      "terraform *workspace delete*": "ask",
-      "terraform -chdir=* apply*": "ask",
-      "terraform -chdir=* destroy*": "ask",
-      "terraform apply *": "ask",
-      "terraform destroy *": "ask",
-      "terraform output *-json*": "ask",
-      "terraform output *-raw*": "ask",
-      "terraform show *-json*": "ask",
-      "ufw *": "ask",
-      "umount *": "ask",
-      "bat *.env*": "deny",
-      "dd *": "deny",
-      "ego-browser import *": "deny",
-      "fdisk *": "deny",
-      "fsck *": "deny",
-      "gh pr merge *--admin*": "deny",
-      "git -* commit * -an*": "deny",
-      "git -* commit * -n*": "deny",
-      "git -* commit *--no-verify*": "deny",
-      "git -* commit -an*": "deny",
-      "git -* commit -n*": "deny",
-      "git -* filter-branch*": "deny",
-      "git -* gc --prune*": "deny",
-      "git -* prune*": "deny",
-      "git -* push *--no-verify*": "deny",
-      "git -* reflog expire*": "deny",
-      "git commit * -an*": "deny",
-      "git commit * -n*": "deny",
-      "git commit *--no-verify*": "deny",
-      "git commit -an*": "deny",
-      "git commit -n*": "deny",
-      "git filter-branch *": "deny",
-      "git filter-branch*": "deny",
-      "git gc --prune *": "deny",
-      "git gc --prune*": "deny",
-      "git prune *": "deny",
-      "git prune*": "deny",
-      "git push *--no-verify*": "deny",
-      "git reflog expire *": "deny",
-      "git reflog expire*": "deny",
-      "halt": "deny",
-      "init *": "deny",
-      "mkfs *": "deny",
-      "passwd *": "deny",
-      "poweroff": "deny",
-      "reboot": "deny",
-      "rg *.env*": "deny",
-      "rm -fr *": "deny",
-      "rm -rf *": "deny",
-      "rm -rf /": "deny",
-      "rm -rf /*": "deny",
-      "rm -rf ~": "deny",
-      "rm -rf ~/*": "deny",
-      "shutdown *": "deny",
-      "sudo *": "deny",
-      "telinit *": "deny"
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/src/*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "~/.t3/worktrees/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "abbr *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "alias *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "awk *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws acm describe-certificate *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws cloudformation describe-stack-events *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws cloudformation describe-stack-resources *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws cloudformation describe-stacks *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws cloudformation list-stacks *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ecs describe-services *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ecs describe-task-definition *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ecs list-task-definitions *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws iam get-role *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws iam get-role-policy *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws iam list-attached-role-policies *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws iam list-role-policies *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws logs put-retention-policy --log-group-name * --retention-in-days 180",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws logs tail *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws secretsmanager describe-secret *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws secretsmanager list-secrets *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ssm describe-parameters *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ssm get-parameter *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ssm get-parameters *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws ssm get-parameters-by-path *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "aws sts get-caller-identity *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "bat *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "bc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "biome *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "brew *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "buf *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "bun *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cal *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cargo *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cat *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cd *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "claude --version",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "claude mcp *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cmake *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "codex *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cp *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "curl *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "cut *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "date *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "defaults *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "dev-browser *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "df *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "dig *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "dirs",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "docker *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "docker-compose *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "du *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "echo *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ego-browser *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "eslint *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "expr *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "eza *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "false",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "fc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "fd *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "find *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr view *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh workflow run \"Deploy ECS\" *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gh workflow run \"Production DB Migrate\" *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git -C * branch --show-current*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git -C * rev-parse*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git -C * status*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git add *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git branch -a --list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git log --oneline *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git rev-parse *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git status *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "glab *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "go *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "gofmt *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "golangci-lint *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "grep *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "groups",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "grpcurl *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "head *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "history *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "id",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "java *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "javac *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "jobs *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "jq *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "kill *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "kubectl *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ln *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ls",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ls *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ls -la",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "lsof *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "make *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "markdown-link-check *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run check*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run deploy:production:apply",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run deploy:production:init",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run deploy:production:plan",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run deploy:staging:apply",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run deploy:staging:init",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mise run deploy:staging:plan",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mkdir *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mv *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "mysql *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "node *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "npm *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "npx prettier *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "nslookup *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "perman-aws-vault help *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ping *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec biome*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec tsc*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec vitest *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpx *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "popd",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "prettier *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "printf *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "protoc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ps *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pushd *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pwd",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pwd *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rg *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rsync *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rustc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sed *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "set -e",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "set -eu",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "set -euo pipefail",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "set -o pipefail",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sheldon *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sleep *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sort *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "source *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tail *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tee *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform fmt -check *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform output *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform plan *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform show *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform state list *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform validate *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform version *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "test *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tmux *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "touch *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tr *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tree *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "true",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "tsc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "type *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "ulimit *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "umask *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "unalias *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "uniq *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "unset *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "uptime",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "uvx *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "vitest *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "wait *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "wc *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "wezterm *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "which *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "whoami",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "yarn *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "yq *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "zsh-benchmark *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "APP_ENV=production *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ENV=production *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "aws secretsmanager *get-secret-value*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "chgrp *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "chown *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "codex *--dangerously*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "codex *--yolo*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "codex *danger-full-access*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "crontab *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "doas *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "firewall-cmd *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * +*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -uf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -vf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -qf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -df*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -4f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push * -6f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push *--force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push *--mirror*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -uf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -vf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -qf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -df*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -4f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push -6f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* reset *--hard*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* stash clear",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* stash clear *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * +*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -uf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -vf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -qf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -df*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -4f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push * -6f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *--force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *--mirror*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -uf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -vf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -qf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -df*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -4f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -6f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset *--hard*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git stash clear",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git stash clear *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "herdr server *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ip6tables *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "iptables *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "mount *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "service *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "su *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform *workspace delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform -chdir=* apply*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform -chdir=* destroy*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform apply *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform destroy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform output *-json*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform output *-raw*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform show *-json*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "ufw *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "umount *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bat *.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "dd *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "ego-browser import *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "fdisk *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "fsck *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr merge *--admin*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* commit * -an*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* commit * -n*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* commit *--no-verify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* commit -an*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* commit -n*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* filter-branch*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* gc --prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* push *--no-verify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git -* reflog expire*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit * -an*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit * -n*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit *--no-verify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit -an*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit -n*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git filter-branch *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git filter-branch*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git gc --prune *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git gc --prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git prune *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git prune*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *--no-verify*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog expire *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog expire*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "halt",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "init *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "mkfs *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "passwd *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "poweroff",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "reboot",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rg *.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf /",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf /*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf ~",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf ~/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "shutdown *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "telinit *",
+      "effect": "deny"
     }
-  },
-  "$schema": "https://opencode.ai/config.json"
+  ]
 }

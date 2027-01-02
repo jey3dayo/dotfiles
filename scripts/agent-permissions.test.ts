@@ -83,6 +83,57 @@ const setup = () => {
 };
 
 describe("agent-permissions.ts", () => {
+  it("新形式の shell を同期し他の権限と順序を保つ", () => {
+    const root = setup();
+    const file = writeFile(root, ".config/opencode/opencode.json", {
+      permissions: [
+        { action: "edit", resource: "*", effect: "allow" },
+        { action: "shell", resource: "*", effect: "ask" },
+        { action: "shell", resource: "stale", effect: "allow" },
+        { action: "external_directory", resource: "*", effect: "ask" },
+      ],
+    });
+    expect(run(root, "apply").status).toBe(0);
+    const result = readJson(file).permissions;
+    expect(result[0]).toEqual({ action: "edit", resource: "*", effect: "allow" });
+    expect(result.slice(1, -1).map((rule: { resource: string }) => rule.resource)).toEqual([
+      "*",
+      "pwd",
+      "git *",
+      "git -C * status*",
+      "git push --force *",
+      "sudo *",
+    ]);
+    expect(result.at(-1)).toEqual({ action: "external_directory", resource: "*", effect: "ask" });
+    expect(run(root, "check").status).toBe(0);
+    expect(run(root, "import").status).toBe(0);
+  });
+
+  it("旧形式と新形式の併用は書き込み前に拒否する", () => {
+    const root = setup();
+    const file = join(root, ".config/opencode/opencode.json");
+    const data = readJson(file);
+    data.permissions = [{ action: "shell", resource: "*", effect: "ask" }];
+    writeFileSync(file, JSON.stringify(data));
+    const before = readFileSync(file);
+    expect(run(root, "apply").status).toBe(1);
+    expect(readFileSync(file)).toEqual(before);
+  });
+
+  it("新形式の action ワイルドカードは順序変更前に拒否する", () => {
+    const root = setup();
+    const file = writeFile(root, ".config/opencode/opencode.json", {
+      permissions: [
+        { action: "shell", resource: "*", effect: "ask" },
+        { action: "*", resource: "*", effect: "deny" },
+      ],
+    });
+    const before = readFileSync(file);
+    expect(run(root, "apply").status).toBe(1);
+    expect(run(root, "import").status).toBe(1);
+    expect(readFileSync(file)).toEqual(before);
+  });
+
   it("check は差分ありで 2、apply で反映し、再 check は 0 になる", () => {
     const root = setup();
 
@@ -224,10 +275,11 @@ describe("agent-permissions.ts", () => {
     rmSync(link);
     symlinkSync(real, link);
     chmodSync(real, 0o600);
+    const originalMode = statSync(real).mode & 0o777;
 
     expect(run(root, "apply").status).toBe(0);
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
-    expect(statSync(real).mode & 0o777).toBe(0o600);
+    expect(statSync(real).mode & 0o777).toBe(originalMode);
     expect(readJson(real).permissions.allow).toContain("Bash(git *)");
   }, 30_000);
 
