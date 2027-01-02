@@ -36,7 +36,7 @@ owner: dotfiles
 ### 前準備と自己更新ツールの扱い
 
 - Homebrew の前準備: `scripts/bootstrap.sh` は、初期状態の macOS に Homebrew を導入するためだけのスクリプトです。Homebrew 導入済みのマシンでは実行不要です。
-- `mise` 本体の導入と更新: macOS / Linux / WSL2 では公式インストーラ（`curl https://mise.run | sh` → `~/.local/bin/mise`）で導入し、`mise self-update` で更新します。Windows では Chocolatey（`windows/chocolatey/packages.config`）で導入し、`choco upgrade mise` で更新します。Homebrew formula は adhoc 署名かつバージョン付きパスのため、macOS Tahoe 以降の TCC（「他のアプリからのデータ」など）の許可が更新のたびに失効して再確認を求められます。公式バイナリは Developer ID 署名のため、更新後も許可が維持されます。
+- `mise` 本体の導入と更新: macOS / Linux / WSL2 では公式インストーラ（`curl https://mise.run | sh` → `~/.local/bin/mise`）で導入し、`mise self-update` で更新します。Windows では Chocolatey（`windows/chocolatey/packages.config`）で導入し、管理者として起動した PowerShell で `choco upgrade mise` を実行して更新します。Homebrew formula は adhoc 署名かつバージョン付きパスのため、macOS Tahoe 以降の TCC（「他のアプリからのデータ」など）の許可が更新のたびに失効して再確認を求められます。公式バイナリは Developer ID 署名のため、更新後も許可が維持されます。
 - `claude` / `codex` などの自己更新 CLI も、同じ理由で公式インストーラを使います。導入と更新の手順は「[4 層](#4-層)」の「自己更新 standalone」を参照してください。
 - `pam-reattach`: `[bootstrap.packages]` で宣言しています。`/etc/pam.d/sudo_local` の `auth optional /opt/homebrew/lib/pam/pam_reattach.so` 行はこのリポジトリの管理対象外のため、手動で設定します。
 
