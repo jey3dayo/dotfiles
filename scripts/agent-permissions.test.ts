@@ -163,7 +163,7 @@ describe("agent-permissions.ts", () => {
 
     const check = run(root, "check");
     expect(check.status).toBe(2);
-    expect(check.stdout).toContain("drift   claude-nexus:");
+    expect(check.stdout).toMatch(/drift[ \t]+claude-nexus:/);
     expect(run(root, "apply").status).toBe(0);
     expect(readJson(nexus)).toEqual({
       ...nexusSettings,
