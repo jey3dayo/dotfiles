@@ -29,7 +29,7 @@ if ((${#search_roots[@]} > 0)); then
   }
 
   while IFS= read -r -d '' file; do
-    test_files+=("${file}")
+    test_files+=("./${file#./}")
   done <"$test_file_list"
 fi
 
